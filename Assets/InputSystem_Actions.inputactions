@@ -17,6 +17,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "ControllerAim",
+                    "type": "Value",
+                    "id": "e8f04cba-d742-43f5-9aa7-d08763529d11",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
                     "name": "CursorPosition",
                     "type": "Value",
                     "id": "96d048c8-a48d-4de2-a693-9cf0f6211b85",
@@ -118,6 +128,18 @@
                 }
             ],
             "bindings": [
+                {
+                    "name": "",
+                    "id": "bf804d15-8035-4630-b32a-b22ecc88dc23",
+                    "path": "<Gamepad>/rightStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "ControllerAim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+
                 {
                     "name": "",
                     "id": "12b76488-e01a-4c12-98fb-53d575c83d0b",
@@ -308,7 +330,7 @@
                 {
                     "name": "",
                     "id": "143bb1cd-cc10-4eca-a2f0-a3664166fe91",
-                    "path": "<Gamepad>/buttonWest",
+                    "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",

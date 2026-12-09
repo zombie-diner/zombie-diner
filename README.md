@@ -59,12 +59,12 @@ We are still deciding how wave timers, revenue quotas, and failure conditions wi
 
 ### Current
 
-| Action | Keyboard and mouse |
-| --- | --- |
-| Move | WASD or arrow keys |
-| Aim | Hold right mouse button and move the mouse |
-| Shoot | Left mouse button |
-| Pick up, place, or drop food | E |
+| Action | Keyboard and mouse | PlayStation controller |
+| --- | --- | --- |
+| Move | WASD or arrow keys | Left stick |
+| Aim | Hold right mouse button and move the mouse | Right stick |
+| Shoot | Hold left mouse button | Hold R2 |
+| Pick up, place, or drop food | E | Cross (×) |
 
 ### Planned
 
@@ -72,7 +72,7 @@ We are still deciding how wave timers, revenue quotas, and failure conditions wi
 | --- | --- | --- |
 | Move | Left stick | WASD |
 | Aim | Right stick | Hold right mouse button |
-| Shoot | To be decided | Left mouse button |
-| Pick up item | A | Space |
-| Interact | X | E |
-| Dash | Left bumper | Shift |
+| Shoot | R2 | Left mouse button |
+| Pick up item | Cross | Space |
+| Interact | Square | E |
+| Dash | L1 | Shift |

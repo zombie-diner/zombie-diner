@@ -7,17 +7,21 @@ public class PlayerAiming : MonoBehaviour
     private Camera aimCamera;
     [SerializeField] private InputActionReference aimActionReference;
     [SerializeField] private InputActionReference cursorPositionActionReference;
+    [SerializeField] private InputActionReference controllerAimActionReference;
     [SerializeField] private Transform aimPivot;
 
     private PlayerMovement movement;
     private Rigidbody body;
 
 
+
     public Vector3 AimDirection { get; private set; }
-    public bool IsAiming => aimActionReference.action.IsPressed();
+    public bool IsAiming => aimActionReference.action.IsPressed()
+        || SignificantChange(controllerAimActionReference.action.ReadValue<Vector2>().sqrMagnitude);
 
     private void Awake()
     {
+
         aimCamera = Camera.main;
         movement = GetComponent<PlayerMovement>();
         body = GetComponent<Rigidbody>();
@@ -29,12 +33,14 @@ public class PlayerAiming : MonoBehaviour
     {
         aimActionReference.action.Enable();
         cursorPositionActionReference.action.Enable();
+        controllerAimActionReference.action.Enable();
     }
 
     private void OnDisable()
     {
         aimActionReference.action.Disable();
         cursorPositionActionReference.action.Disable();
+        controllerAimActionReference.action.Disable();
     }
 
     private bool SignificantChange(float f)
@@ -44,6 +50,13 @@ public class PlayerAiming : MonoBehaviour
 
     private void Update()
     {
+        Vector2 stickInput = controllerAimActionReference.action.ReadValue<Vector2>();
+        if (SignificantChange(stickInput.sqrMagnitude))
+        {
+            AimDirection = new Vector3(stickInput.x, 0f, stickInput.y).normalized;
+            return;
+        }
+
         // if the player is not aiming, point the aiming cone in the
         // direction of their current intended movement direction
         if (!IsAiming)
@@ -56,7 +69,8 @@ public class PlayerAiming : MonoBehaviour
             return;
         }
 
-        // while aiming, point toward the mouse cursor
+
+        // while aiming with mouse, point toward cursor
         Plane plane = new(Vector3.up, transform.position);
         Ray ray = aimCamera.ScreenPointToRay(cursorPositionActionReference.action.ReadValue<Vector2>());
         if (plane.Raycast(ray, out float distance))

@@ -20,6 +20,17 @@
             "bindings": [
                 {
                     "name": "",
+                    "id": "35adf1dc-e741-49b1-b3d9-bb80626263e9",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "e4476dd1-0320-4855-b942-abfa33c7e807",
                     "path": "<Keyboard>/e",
                     "interactions": "",

@@ -722,6 +722,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &472135799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 472135801}
+  - component: {fileID: 472135800}
+  m_Layer: 0
+  m_Name: HurtVignette
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &472135800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472135799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 90a70095087d02bd599c2c4a70a9653d, type: 2}
+--- !u!4 &472135801
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472135799}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.97000015, z: 2.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &506373760
 GameObject:
   m_ObjectHideFlags: 0
@@ -1549,7 +1598,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -2103,6 +2152,7 @@ GameObject:
   - component: {fileID: 1474443173}
   - component: {fileID: 1474443174}
   - component: {fileID: 1474443175}
+  - component: {fileID: 1474443176}
   m_Layer: 0
   m_Name: TestPlayer
   m_TagString: Player
@@ -2221,6 +2271,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAiming
   aimActionReference: {fileID: 8073322856382958179, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   cursorPositionActionReference: {fileID: 4991226098264170382, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  controllerAimActionReference: {fileID: 4779996463585705214, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   aimPivot: {fileID: 2032494794}
 --- !u!114 &1474443171
 MonoBehaviour:
@@ -2277,6 +2328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   gameManager: {fileID: 323230619}
+  hurtVignette: {fileID: 1474443176}
 --- !u!114 &1474443174
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2310,6 +2362,45 @@ MonoBehaviour:
   interactAction: {fileID: 7742800501727907704, guid: a4fd7c96bc55844199bf8cf50baff8f4, type: 3}
   holdPoint: {fileID: 1724492728}
   interactRange: 2
+--- !u!114 &1474443176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1474443164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e35dfe4713fd5f31d99a2645de6f83b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HurtVigenette
+  volume: {fileID: 472135800}
+  intensity: 0.45
+  duration: 0.6
+  fadeCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: -3.0256183
+      outSlope: -3.0256183
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.07917437
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0.028045934
+      outSlope: 0.028045934
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.13058269
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1652293326
 GameObject:
   m_ObjectHideFlags: 0
@@ -3374,3 +3465,4 @@ SceneRoots:
   - {fileID: 1158454227}
   - {fileID: 1158503480}
   - {fileID: 71371322}
+  - {fileID: 472135801}

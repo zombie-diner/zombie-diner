@@ -759,6 +759,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAiming
   aimActionReference: {fileID: 989478959872718329, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   cursorPositionActionReference: {fileID: -6957816803298973525, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  controllerAimActionReference: {fileID: 4779996463585705214, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
