@@ -21,12 +21,14 @@ public class GameManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (waveSpawner == null) return;
         waveSpawner.OnWaveStarted += HandleWaveStarted;
         waveSpawner.OnWaveCleared += HandleWaveCleared;
     }
 
     private void OnDisable()
     {
+        if (waveSpawner == null) return;
         waveSpawner.OnWaveStarted -= HandleWaveStarted;
         waveSpawner.OnWaveCleared -= HandleWaveCleared;
         CancelInvoke(nameof(StartNextWave));
@@ -35,7 +37,7 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         UpdateHealthHud();
-        StartNextWave();
+        if (waveSpawner != null) StartNextWave();
     }
 
     private void StartNextWave()
@@ -66,7 +68,7 @@ public class GameManager : MonoBehaviour
         if (IsPlayerDead)
         {
             CancelInvoke(nameof(StartNextWave));
-            waveSpawner.StopWave();
+            if (waveSpawner != null) waveSpawner.StopWave();
             PlayerDied?.Invoke();
             Invoke(nameof(RestartScene), deathRestartDelay);
         }

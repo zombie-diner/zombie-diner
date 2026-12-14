@@ -2841,9 +2841,9 @@ MonoBehaviour:
   - {fileID: 736508721}
   startNormalCount: 4
   normalPerWave: 2
-  explodingStartWave: 6
+  explodingStartWave: 3
   explodingPerWave: 1
-  foodZomStartWave: 4
+  foodZomStartWave: 2
   foodZomPerWave: 1
   spawnInterval: 1.5
   maxAlive: 8
