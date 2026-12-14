@@ -49,7 +49,7 @@ public class Edible : MonoBehaviour
 
     public bool CanBeClaimedBy(ZombieAI zombie)
     {
-        return IsOnTable && (ClaimedBy == null || ClaimedBy == zombie);
+        return IsOnTable && IsEdible && (ClaimedBy == null || ClaimedBy == zombie);
     }
 
     public void Claim(ZombieAI zombie)
@@ -68,6 +68,6 @@ public class Edible : MonoBehaviour
     public void Consume()
     {
         onEaten?.Invoke();
-        Destroy(gameObject);
+        if (destroyOnConsume) Destroy(gameObject);
     }
 }
