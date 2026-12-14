@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class CookingPan : TableSlot
 {
+    [SerializeField] private AudioClip readySound;
     private Ingredient cooking;
+    public float Progress => cooking != null ? cooking.CookProgress : 0f;
 
     public override bool CanAccept(Carryable item)
     {
@@ -28,5 +30,6 @@ public class CookingPan : TableSlot
         if (cooking == null || !cooking.NeedsCooking) return;
 
         cooking.Cook(Time.deltaTime);
+        if (!cooking.NeedsCooking) WorldAudio.Play(readySound, transform.position);
     }
 }

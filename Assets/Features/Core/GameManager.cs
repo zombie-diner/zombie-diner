@@ -1,26 +1,32 @@
-using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField, Min(1f)] private float maxPlayerHealth = 100f;
+    [SerializeField] private Health player;
     [SerializeField, Min(0f)] private float deathRestartDelay = 1.5f;
     [SerializeField] private UIManager uiManager;
     [SerializeField] private WaveSpawner waveSpawner;
     [SerializeField, Min(0f)] private float timeBetweenWaves = 5f;
+    [SerializeField] private RevenueQuota revenueQuota;
 
-    public float PlayerHealth { get; private set; }
-    public bool IsPlayerDead => PlayerHealth <= 0f;
-    public event Action PlayerDied;
+    private bool zombiesCleared;
 
-    private void Awake()
-    {
-        PlayerHealth = maxPlayerHealth;
-    }
+    public bool IsIntermission { get; private set; }
+    public float IntermissionEndsAt { get; private set; }
 
     private void OnEnable()
     {
+        if (player != null)
+        {
+            player.Changed += UpdateHealthHud;
+            player.Died += EndRun;
+        }
+        if (revenueQuota != null)
+        {
+            revenueQuota.Met += TryBeginIntermission;
+            revenueQuota.Expired += HandleQuotaExpired;
+        }
         if (waveSpawner == null) return;
         waveSpawner.OnWaveStarted += HandleWaveStarted;
         waveSpawner.OnWaveCleared += HandleWaveCleared;
@@ -28,15 +34,25 @@ public class GameManager : MonoBehaviour
 
     private void OnDisable()
     {
+        if (player != null)
+        {
+            player.Changed -= UpdateHealthHud;
+            player.Died -= EndRun;
+        }
+        if (revenueQuota != null)
+        {
+            revenueQuota.Met -= TryBeginIntermission;
+            revenueQuota.Expired -= HandleQuotaExpired;
+        }
+        CancelInvoke(nameof(StartNextWave));
         if (waveSpawner == null) return;
         waveSpawner.OnWaveStarted -= HandleWaveStarted;
         waveSpawner.OnWaveCleared -= HandleWaveCleared;
-        CancelInvoke(nameof(StartNextWave));
     }
 
     private void Start()
     {
-        UpdateHealthHud();
+        if (player != null) UpdateHealthHud(player.Current, player.Maximum);
         if (waveSpawner != null) StartNextWave();
     }
 
@@ -47,31 +63,46 @@ public class GameManager : MonoBehaviour
 
     private void HandleWaveStarted(int wave)
     {
+        zombiesCleared = false;
+        IsIntermission = false;
+        if (revenueQuota != null) revenueQuota.Begin(wave);
         if (uiManager != null) uiManager.UpdateWave($"Wave {wave}");
     }
 
     private void HandleWaveCleared(int wave)
     {
+        zombiesCleared = true;
+        TryBeginIntermission();
+    }
+
+    private void TryBeginIntermission()
+    {
+        if (!zombiesCleared || IsIntermission || (revenueQuota != null && !revenueQuota.IsMet)) return;
+
+        if (revenueQuota != null) revenueQuota.StopTracking();
+        IsIntermission = true;
+        IntermissionEndsAt = Time.time + timeBetweenWaves;
         Invoke(nameof(StartNextWave), timeBetweenWaves);
     }
 
-    private void UpdateHealthHud()
+    private void HandleQuotaExpired()
     {
-        if (uiManager != null) uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        if (uiManager != null) uiManager.UpdateWave("Revenue quota missed");
+        player.TakeDamage(player.Current, gameObject);
     }
 
-    public void DamagePlayer(float amount)
+    private void UpdateHealthHud(float current, float maximum)
     {
-        if (IsPlayerDead) return;
-        PlayerHealth = Mathf.Max(0f, PlayerHealth - Mathf.Max(0f, amount));
-        UpdateHealthHud();
-        if (IsPlayerDead)
-        {
-            CancelInvoke(nameof(StartNextWave));
-            if (waveSpawner != null) waveSpawner.StopWave();
-            PlayerDied?.Invoke();
-            Invoke(nameof(RestartScene), deathRestartDelay);
-        }
+        if (uiManager != null) uiManager.UpdateHealth(current, maximum);
+    }
+
+    private void EndRun()
+    {
+        IsIntermission = false;
+        CancelInvoke(nameof(StartNextWave));
+        if (revenueQuota != null) revenueQuota.StopTracking();
+        if (waveSpawner != null) waveSpawner.StopWave();
+        Invoke(nameof(RestartScene), deathRestartDelay);
     }
 
     public void RestartScene()

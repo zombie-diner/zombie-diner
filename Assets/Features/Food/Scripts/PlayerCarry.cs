@@ -1,19 +1,21 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Lets the player pick things up, carry them and put them down, all with one button (E).
+// Shares one carry slot across food, plates, and two-handed weapons.
 //   Empty hands: grab the nearest loose item, or take a new item from the nearest crate.
 //   Holding an ingredient: add it to a nearby plate that wants it next.
 //   Holding a plate: scoop up a nearby ingredient that the plate wants next.
 //   Otherwise: put it on the nearest slot that accepts it (table, pan, serving counter), or drop it.
 public class PlayerCarry : MonoBehaviour
 {
-    //button action normally E
+    // Interact is E or Square. Pickup shares this action map.
     [SerializeField] private InputActionReference interactAction;
     //empty child for area where food sits infront of player
     [SerializeField] private Transform holdPoint;
     //how close to interact
     [SerializeField] private float interactRange = 2f;
+
+    private InputAction pickupAction;
 
     public Carryable Held {get; private set;}
 
@@ -22,6 +24,12 @@ public class PlayerCarry : MonoBehaviour
         if (interactAction == null) return;
         interactAction.action.Enable();
         interactAction.action.performed += OnInteract;
+        pickupAction = interactAction.action.actionMap.FindAction("Pickup");
+        if (pickupAction != null)
+        {
+            pickupAction.performed += OnPickup;
+            pickupAction.Enable();
+        }
     }
 
     private void OnDisable()
@@ -29,6 +37,11 @@ public class PlayerCarry : MonoBehaviour
         if (interactAction == null) return;
         interactAction.action.performed -= OnInteract;
         interactAction.action.Disable();
+        if (pickupAction != null)
+        {
+            pickupAction.performed -= OnPickup;
+            pickupAction.Disable();
+        }
     }
 
     private void OnInteract(InputAction.CallbackContext ctx)
@@ -36,11 +49,23 @@ public class PlayerCarry : MonoBehaviour
         if (Held != null)
         {
             PutDown();
+            return;
         }
-        else
+
+        ShopOffer shop = FindNearbyShop();
+        if (shop != null)
         {
-            PickUp();
+            shop.TryPurchase(this);
+            return;
         }
+
+        PickUp();
+    }
+
+    private void OnPickup(InputAction.CallbackContext ctx)
+    {
+        if (Held != null) PutDown();
+        else PickUp();
     }
 
     private void PickUp()
@@ -63,10 +88,43 @@ public class PlayerCarry : MonoBehaviour
         }
     }
 
-    private void Grab(Carryable item)
+    internal void Grab(Carryable item)
     {
         item.PickUp(holdPoint);
         Held = item;
+    }
+
+    internal Transform HoldPoint => holdPoint;
+
+    public ShopOffer FindNearbyShop()
+    {
+        ShopOffer nearest = null;
+        float bestDistance = interactRange;
+        foreach (ShopOffer offer in ShopOffer.All)
+        {
+            float distance = FlatDistance(transform.position, offer.transform.position);
+            if (distance > bestDistance) continue;
+
+            bestDistance = distance;
+            nearest = offer;
+        }
+        return nearest;
+    }
+
+    public Component FindNearbyKitchenStation()
+    {
+        FoodCrate crate = Held == null ? FindNearestCrate() : null;
+        Component nearest = crate;
+        float bestDistance = crate != null ? FlatDistance(transform.position, crate.transform.position) : interactRange;
+        foreach (TableSlot station in TableSlot.All)
+        {
+            float distance = FlatDistance(transform.position, station.SnapPoint.position);
+            if (distance > bestDistance) continue;
+
+            bestDistance = distance;
+            nearest = station;
+        }
+        return nearest;
     }
 
     private void PutDown()
@@ -129,7 +187,7 @@ public class PlayerCarry : MonoBehaviour
 
         foreach (Carryable item in Carryable.All)
         {
-            if (item.IsHeld) continue;
+            if (item.IsHeld || item.InContainer) continue;
 
             float distance = FlatDistance(transform.position, item.transform.position);
             if (distance <= bestDistance)

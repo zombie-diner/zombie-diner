@@ -856,6 +856,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
   normalZombiePrefab: {fileID: 8048766346935758339, guid: f3190104ec2c1e949b700cbe48802588, type: 3}
   explodingZombiePrefab: {fileID: -1485532454672977584, guid: db5168ab5c305bb47a1bbd0676300661, type: 3}
+  foodZombiePrefab: {fileID: 6013443669787219165, guid: 5607b97bcabc44affbe6e9d43133588b, type: 3}
   spawnPoints:
   - {fileID: 300859555}
   - {fileID: 799541641}
@@ -880,7 +881,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9963e0d3778bd8b86a84cc79db071472, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  maxPlayerHealth: 100
+  player: {fileID: 0}
   deathRestartDelay: 1.5
   uiManager: {fileID: 0}
   waveSpawner: {fileID: 932857702}

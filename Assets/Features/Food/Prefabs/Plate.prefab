@@ -218,8 +218,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Plate
   stackPoint: {fileID: 7273742852834177072}
-  recipes:
-  - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
+  menu: {fileID: 11400000, guid: 3a957152df0a440bb9f993dc91bf6304, type: 2}
 --- !u!114 &5841736947910736644
 MonoBehaviour:
   m_ObjectHideFlags: 0

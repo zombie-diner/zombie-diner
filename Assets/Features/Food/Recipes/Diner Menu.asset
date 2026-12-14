@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4decd616f15e4f3cbc21d83cdc5fed4b, type: 3}
+  m_Name: Diner Menu
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeMenu
+  recipes:
+  - {fileID: 11400000, guid: f0886ab15cfa490fb1f4a4dac1ac55a1, type: 2}
+  - {fileID: 11400000, guid: e01319ee560348c6b3dcc75889a5719c, type: 2}
+  - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}

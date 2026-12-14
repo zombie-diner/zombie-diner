@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 1231026970596861339}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -13.333334, y: -173, z: 1.3333334}
+  m_LocalPosition: {x: 0, y: 3.5, z: 0}
   m_LocalScale: {x: 1.3333334, y: 20, z: 1.3333334}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43,6 +43,8 @@ GameObject:
   - component: {fileID: 8107709551877399908}
   - component: {fileID: 2895141907664315671}
   - component: {fileID: 435892816617309461}
+  - component: {fileID: 435892816617309462}
+  - component: {fileID: 435892816617309463}
   m_Layer: 0
   m_Name: Pan
   m_TagString: Untagged
@@ -146,3 +148,32 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+--- !u!114 &435892816617309462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216466053900608816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20217bbfd23904109971916f6c78bda02, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CookingPan
+  snapPoint: {fileID: 1247724831889333699}
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
+--- !u!114 &435892816617309463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216466053900608816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b48adbb7651942419cba842467e2211f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::StationLabel
+  caption: Stove
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  height: 0.63

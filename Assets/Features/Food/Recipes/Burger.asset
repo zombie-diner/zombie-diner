@@ -13,4 +13,7 @@ MonoBehaviour:
   m_Name: Burger
   m_EditorClassIdentifier: Assembly-CSharp::Recipe
   recipeName: Burger
+  payout: 45
   layers: 00000000020000000300000000000000
+  bonusChance: 0.2
+  bonusItem: {fileID: 5053265658590398955, guid: 55607ea9cf9e44ada8e542eea2ad0afe, type: 3}

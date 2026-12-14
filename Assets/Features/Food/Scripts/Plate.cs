@@ -14,6 +14,7 @@ public class Plate : MonoBehaviour
 
     [Tooltip("Recipes allowed")]
     [SerializeField] private Recipe[] recipes;
+    [SerializeField] private RecipeMenu menu;
 
     private readonly List<Ingredient> layers = new List<Ingredient>();
     private float stackTop;
@@ -61,9 +62,10 @@ public class Plate : MonoBehaviour
     //checks if ingredient is next in recipe
     public bool CanAccept(Ingredient ingredient)
     {
-        if (ingredient == null || recipes == null) return false;
+        IReadOnlyList<Recipe> allowed = menu != null ? menu.Recipes : recipes;
+        if (ingredient == null || allowed == null) return false;
 
-        foreach (Recipe recipe in recipes)
+        foreach (Recipe recipe in allowed)
         {
             if (AgreesWithPlate(recipe) && recipe.layers[layers.Count] == ingredient.type) return true;
         }
