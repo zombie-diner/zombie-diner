@@ -594,6 +594,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   maxPlayerHealth: 100
   uiManager: {fileID: 786881103}
+  waveSpawner: {fileID: 1813512018}
+  timeBetweenWaves: 5
 --- !u!4 &323230620
 Transform:
   m_ObjectHideFlags: 0
@@ -2828,7 +2830,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2899cdf388bf6d34aab92cc5816f14d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
-  gameManager: {fileID: 323230619}
   normalZombiePrefab: {fileID: 8048766346935758339, guid: f3190104ec2c1e949b700cbe48802588, type: 3}
   explodingZombiePrefab: {fileID: -1485532454672977584, guid: db5168ab5c305bb47a1bbd0676300661, type: 3}
   foodZombiePrefab: {fileID: 6013443669787219165, guid: 5607b97bcabc44affbe6e9d43133588b, type: 3}
@@ -2845,8 +2846,6 @@ MonoBehaviour:
   foodZomPerWave: 1
   spawnInterval: 1.5
   maxAlive: 8
-  autoStartNextWave: 1
-  timeBetweenWaves: 5
 --- !u!4 &1813512019
 Transform:
   m_ObjectHideFlags: 0

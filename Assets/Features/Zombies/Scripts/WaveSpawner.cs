@@ -6,8 +6,6 @@ using UnityEngine.AI;
 
 public class WaveSpawner : MonoBehaviour
 {
-    [SerializeField] GameManager gameManager;
-
     [Header("Prefabs")]
     [SerializeField] ZombieAI normalZombiePrefab;
     [SerializeField] ZombieAI explodingZombiePrefab;
@@ -32,10 +30,6 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] float spawnInterval = 1.5f;
     [SerializeField] int maxAlive = 8;
 
-    [Header("Testing (until GameManager exists)")]
-    [SerializeField] bool autoStartNextWave = true;
-    [SerializeField] float timeBetweenWaves = 5f;
-
     public int CurrentWave { get; private set; }
     public bool WaveActive { get; private set; }
     public int AliveCount => alive.Count;
@@ -47,30 +41,14 @@ public class WaveSpawner : MonoBehaviour
     readonly List<ZombieAI> spawnQueue = new List<ZombieAI>();
     Coroutine spawnRoutine;
 
-    void OnEnable()
-    {
-        ZombieAI.ZombieDied += HandleZombieDied;
-        if (gameManager != null) gameManager.PlayerDied += StopWave;
-    }
-
-    void OnDisable()
-    {
-        ZombieAI.ZombieDied -= HandleZombieDied;
-        if (gameManager != null) gameManager.PlayerDied -= StopWave;
-    }
-
-    void Start()
-    {
-        if (autoStartNextWave) StartNextWave();
-    }
-
-    // ---- Public API: the GameManager will call these later ----
+    void OnEnable() => ZombieAI.ZombieDied += HandleZombieDied;
+    void OnDisable() => ZombieAI.ZombieDied -= HandleZombieDied;
 
     public void StartNextWave() => StartWave(CurrentWave + 1);
 
     public void StartWave(int wave)
     {
-        if (WaveActive || (gameManager != null && gameManager.IsPlayerDead)) return;
+        if (WaveActive) return;
 
         CurrentWave = wave;
         WaveActive = true;
@@ -79,13 +57,11 @@ public class WaveSpawner : MonoBehaviour
         Debug.Log($"Wave {wave}: {NormalCount(wave)} normal, {ExplodingCount(wave)} exploding, {FoodZomCount(wave)} food");
         OnWaveStarted?.Invoke(wave);
         if (!WaveActive) return;
-        if (UIManager.Instance != null) UIManager.Instance.UpdateWave($"Wave {wave}");
         spawnRoutine = StartCoroutine(SpawnLoop());
     }
 
     public void StopWave()
     {
-        CancelInvoke(nameof(StartNextWave));
         if (spawnRoutine != null) StopCoroutine(spawnRoutine);
         spawnRoutine = null;
         spawnQueue.Clear();
@@ -165,8 +141,5 @@ public class WaveSpawner : MonoBehaviour
         if (spawnRoutine != null) { StopCoroutine(spawnRoutine); spawnRoutine = null; }
         Debug.Log($"Wave {CurrentWave} cleared!");
         OnWaveCleared?.Invoke(CurrentWave);
-
-        if (autoStartNextWave && (gameManager == null || !gameManager.IsPlayerDead))
-            Invoke(nameof(StartNextWave), timeBetweenWaves);
     }
 }
