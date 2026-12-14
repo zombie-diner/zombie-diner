@@ -12,7 +12,7 @@ CS 583 Game Programming, Fall 2026: 3D Game Project
 
 ## Current Target
 
-Zombie Diner is a single-player, wave-based horde defense shooter inspired by *Overcooked* and *Call of Duty: Zombies*. From a bird's-eye, third-person view, the player defends their kitchen from zombies while cooking and serving food to survivors. Completed dishes earn money, which the player spends on guns, ammo, and health between increasingly difficult waves.
+Zombie Diner is a single-player, wave-based horde defense shooter inspired by *Overcooked* and *Call of Duty: Zombies*. From a bird's-eye, third-person view, the player defends their kitchen from zombies while cooking and serving food to survivors. Completed orders earn cash for weapons and health between increasingly difficult waves. Weapons have unlimited ammunition.
 
 ### MVP goals
 
@@ -20,30 +20,24 @@ Zombie Diner is a single-player, wave-based horde defense shooter inspired by *O
 - **Cooking:** Three dishes of increasing difficulty, with infinite ingredients taken from boxes
 - **Orders:** Survivors request dishes and pay money, sometimes with bonus items
 - **Weapons:** A weak handgun that is always equipped, plus stronger guns that take both hands
-- **Shop:** An intermission between waves to buy guns, ammo, and health
+- **Shop:** An intermission between waves to buy guns and health
 - **Zombies:** Standard melee, food-eating (vegetarian), and exploding zombies
 - **Controls:** Controller and keyboard and mouse support
 
-We are still deciding how wave timers, revenue quotas, and failure conditions will work. The target may change as development continues.
+### Play the demo
 
-### Working so far
+Open [HalfwayDemo](Assets/Scenes/HalfwayDemo.unity) in Unity. The kitchen is on the left and the shop is across the back of the room. For a quieter cooking test, open [Food_Testing](Assets/Features/Food/Food_Testing.unity).
 
-- Player movement and aiming
-- Temporary test gun that damages zombies
-- Melee, exploding, and food-eating zombie behavior
-- Wave system that adds more zombies over time
-- Player health, with health and wave displays on the HUD
-- Food crate with an infinite supply of food
-- Picking up, carrying, and dropping food, or placing it on a table
-- Food left on tables or the floor can be targeted and eaten by food zombies
+1. Take a plate from its crate and put it on the prep table. Build an order in the ingredient sequence shown on the HUD. A raw patty cooks on the stove and is ready when it turns brown.
+2. Carry the completed plate to the serving counter. Salad pays $15, Patty Plate pays $30, and Burger pays $45. A burger can also drop a bonus rifle.
+3. Meet the revenue target before the quota timer expires and defeat every zombie in the wave. The shop opens for 20 seconds once both goals are met.
+4. Approach an offer empty-handed and press Interact to buy it. Two-handed weapons occupy the same carry slot as food. Put the weapon down to use the pistol again.
 
-### Still in progress
+The current demo restarts at wave 1 after death or a missed quota.
 
-- Multiple ingredients, cooking stations, recipes, and the order queue
-- Final weapons, weapon pickups, and the shop
-- Connecting the ammo and cash displays to gameplay
-- Full controller support
-- Kitchen level, cartoon-style art, animation, and audio
+To add a dish, create a Recipe asset and add it to [Diner Menu](Assets/Features/Food/Recipes/Diner%20Menu.asset). The menu supplies the order queue and determines which dishes players can assemble. Tune the revenue target and time limit on RevenueQuota. Set prices and stock on the individual ShopOffer components.
+
+In Unity's Test Runner, KitchenRunTests exercises a burger payout, shop purchase, transition to wave 2, and restart after a missed quota.
 
 ## Team Roles and Goals
 
@@ -64,15 +58,6 @@ We are still deciding how wave timers, revenue quotas, and failure conditions wi
 | Move | WASD or arrow keys | Left stick |
 | Aim | Hold right mouse button and move the mouse | Right stick |
 | Shoot | Hold left mouse button | Hold R2 |
-| Pick up, place, or drop food | E | Cross (×) |
-
-### Planned
-
-| Action | Controller | Keyboard and mouse |
-| --- | --- | --- |
-| Move | Left stick | WASD |
-| Aim | Right stick | Hold right mouse button |
-| Shoot | R2 | Left mouse button |
-| Pick up item | Cross | Space |
-| Interact | Square | E |
-| Dash | L1 | Shift |
+| Pick up or put down an item | Space | Cross (×) |
+| Interact, serve, or buy | E | Square |
+| Dash | Left Shift | L1 |
