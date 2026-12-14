@@ -6,6 +6,8 @@ using UnityEngine.AI;
 
 public class WaveSpawner : MonoBehaviour
 {
+    [SerializeField] GameManager gameManager;
+
     [Header("Prefabs")]
     [SerializeField] ZombieAI normalZombiePrefab;
     [SerializeField] ZombieAI explodingZombiePrefab;
@@ -45,8 +47,17 @@ public class WaveSpawner : MonoBehaviour
     readonly List<ZombieAI> spawnQueue = new List<ZombieAI>();
     Coroutine spawnRoutine;
 
-    void OnEnable()  => ZombieAI.ZombieDied += HandleZombieDied;
-    void OnDisable() => ZombieAI.ZombieDied -= HandleZombieDied;
+    void OnEnable()
+    {
+        ZombieAI.ZombieDied += HandleZombieDied;
+        if (gameManager != null) gameManager.PlayerDied += StopWave;
+    }
+
+    void OnDisable()
+    {
+        ZombieAI.ZombieDied -= HandleZombieDied;
+        if (gameManager != null) gameManager.PlayerDied -= StopWave;
+    }
 
     void Start()
     {
@@ -59,7 +70,7 @@ public class WaveSpawner : MonoBehaviour
 
     public void StartWave(int wave)
     {
-        if (WaveActive) return;
+        if (WaveActive || (gameManager != null && gameManager.IsPlayerDead)) return;
 
         CurrentWave = wave;
         WaveActive = true;
@@ -67,6 +78,7 @@ public class WaveSpawner : MonoBehaviour
 
         Debug.Log($"Wave {wave}: {NormalCount(wave)} normal, {ExplodingCount(wave)} exploding, {FoodZomCount(wave)} food");
         OnWaveStarted?.Invoke(wave);
+        if (!WaveActive) return;
         if (UIManager.Instance != null) UIManager.Instance.UpdateWave($"Wave {wave}");
         spawnRoutine = StartCoroutine(SpawnLoop());
     }
@@ -75,6 +87,7 @@ public class WaveSpawner : MonoBehaviour
     {
         CancelInvoke(nameof(StartNextWave));
         if (spawnRoutine != null) StopCoroutine(spawnRoutine);
+        spawnRoutine = null;
         spawnQueue.Clear();
         WaveActive = false;
     }
@@ -153,6 +166,7 @@ public class WaveSpawner : MonoBehaviour
         Debug.Log($"Wave {CurrentWave} cleared!");
         OnWaveCleared?.Invoke(CurrentWave);
 
-        if (autoStartNextWave) Invoke(nameof(StartNextWave), timeBetweenWaves);
+        if (autoStartNextWave && (gameManager == null || !gameManager.IsPlayerDead))
+            Invoke(nameof(StartNextWave), timeBetweenWaves);
     }
 }

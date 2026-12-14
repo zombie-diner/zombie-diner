@@ -71,11 +71,18 @@ public class PlayerCarry : MonoBehaviour
         if (slot != null)
         {
             Held.PlaceOn(slot);
+            Held = null;
         }
         else
         {
-            Held.DropOnFloor();
+            DropHeldItem();
         }
+    }
+
+    public void DropHeldItem()
+    {
+        if (Held == null) return;
+        Held.DropOnFloor();
         Held = null;
     }
 

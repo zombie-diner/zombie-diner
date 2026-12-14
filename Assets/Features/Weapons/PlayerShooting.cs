@@ -43,6 +43,7 @@ public class PlayerShooting : MonoBehaviour
     private void OnDisable()
     {
         if (attackActionReference != null) attackActionReference.action.Disable();
+        StopAllCoroutines();
         tracer.enabled = false;
     }
 

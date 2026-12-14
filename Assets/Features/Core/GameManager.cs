@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -7,6 +8,7 @@ public class GameManager : MonoBehaviour
 
     public float PlayerHealth { get; private set; }
     public bool IsPlayerDead => PlayerHealth <= 0f;
+    public event Action PlayerDied;
 
     private void Awake()
     {
@@ -23,5 +25,6 @@ public class GameManager : MonoBehaviour
         if (IsPlayerDead) return;
         PlayerHealth = Mathf.Max(0f, PlayerHealth - Mathf.Max(0f, amount));
         uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        if (IsPlayerDead) PlayerDied?.Invoke();
     }
 }

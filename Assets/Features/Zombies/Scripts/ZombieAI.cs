@@ -8,6 +8,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
     [Header("Movement")]
     [SerializeField] protected float moveSpeed = 2.5f; //new protected so subclass can see
     [SerializeField] float repathInterval = 0.25f; // how often to re-check target & path
+    [SerializeField, Min(0f)] float wanderRadius = 5f;
 
     [Header("Attack")]
     [SerializeField] protected float attackRange = 1.5f; //new protected
@@ -26,6 +27,10 @@ public class ZombieAI : MonoBehaviour, IDamageable
     protected Transform target; //new protected
     float repathTimer;
     float attackTimer;
+    NavMeshPath wanderPath;
+    bool wasChasing;
+    bool wandering;
+    float nextWanderTime;
 
     //new
     protected float health;
@@ -39,6 +44,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
         agent = GetComponent<NavMeshAgent>();
         agent.speed = moveSpeed;
         agent.stoppingDistance = attackRange * 0.8f; // stop just inside attack range
+        wanderPath = new NavMeshPath();
 
         //new
         health = maxHealth;
@@ -53,24 +59,37 @@ public class ZombieAI : MonoBehaviour, IDamageable
 
     protected virtual void Update() //new protected virtual
     {
-        if (isDead) return; //new
+        if (isDead || !agent.isOnNavMesh) return;
 
         repathTimer -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
 
-        // Re-pick target and update path a few times per second (not every frame)
-        if (repathTimer <= 0f)
+        bool targetDied = target != null &&
+            target.TryGetComponent<IDamageable>(out var damageable) && damageable.IsDead;
+        if (repathTimer <= 0f || targetDied || (wasChasing && target == null))
         {
             repathTimer = repathInterval;
             target = FindTarget(); //changed bc some zombies chase food
 
             if (target != null)
+            {
+                wasChasing = true;
+                wandering = false;
                 agent.SetDestination(target.position);
-            else if (agent.hasPath)
+            }
+            else if (wasChasing)
+            {
+                wasChasing = false;
                 agent.ResetPath();
+                nextWanderTime = Time.time;
+            }
         }
 
-        if (target == null) return;
+        if (target == null)
+        {
+            if (!wasChasing) Wander();
+            return;
+        }
 
         if (FlatDistance(transform.position, target.position) <= attackRange)
         {
@@ -81,6 +100,35 @@ public class ZombieAI : MonoBehaviour, IDamageable
                 attackTimer = attackCooldown;
             }
         }
+    }
+
+    private void Wander()
+    {
+        if (wanderRadius <= 0f || agent.pathPending) return;
+
+        if (wandering)
+        {
+            if (agent.hasPath && !agent.isPathStale &&
+                agent.remainingDistance > agent.stoppingDistance + 0.1f) return;
+
+            wandering = false;
+            agent.ResetPath();
+            nextWanderTime = Time.time + Random.Range(0.75f, 2f);
+        }
+
+        if (Time.time < nextWanderTime) return;
+
+        // An invalid sample is retried after a pause instead of every frame.
+        nextWanderTime = Time.time + Random.Range(0.75f, 2f);
+        Vector2 offset = Random.insideUnitCircle * wanderRadius;
+        Vector3 point = transform.position + new Vector3(offset.x, 0f, offset.y);
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        if (!NavMesh.SamplePosition(point, out var hit, 1f, filter) ||
+            FlatDistance(transform.position, hit.position) <= agent.stoppingDistance + 0.5f ||
+            !agent.CalculatePath(hit.position, wanderPath) ||
+            wanderPath.status != NavMeshPathStatus.PathComplete) return;
+
+        wandering = agent.SetPath(wanderPath);
     }
 
     protected virtual Transform FindTarget()
