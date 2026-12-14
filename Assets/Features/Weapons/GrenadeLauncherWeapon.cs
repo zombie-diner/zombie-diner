@@ -1,24 +1,19 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Weapons/Grenade Launcher")]
 public sealed class GrenadeLauncherWeapon : Weapon
 {
     [SerializeField, Min(0.1f)] private float blastRadius = 2.5f;
+    [SerializeField] private AudioClip blastSound;
+    [SerializeField] private GrenadeProjectile projectilePrefab;
+    [SerializeField, Min(1f)] private float projectileSpeed = 22f;
 
     public override void Fire(Vector3 origin, Vector3 direction, GameObject shooter)
     {
         Vector3 impact = GetImpactPoint(origin, direction);
-        var damaged = new HashSet<IDamageable>();
-        foreach (Collider collider in Physics.OverlapSphere(impact, blastRadius,
-            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-        {
-            if (collider.transform.IsChildOf(shooter.transform)) continue;
-
-            IDamageable target = collider.GetComponentInParent<IDamageable>();
-            if (target != null && !target.IsDead && damaged.Add(target))
-                target.TakeDamage(Damage, shooter);
-        }
+        float duration = Mathf.Max(0.12f, Vector3.Distance(origin, impact) / projectileSpeed);
+        GrenadeProjectile projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
+        projectile.Launch(impact, duration, blastRadius, Damage, shooter, blastSound);
     }
 
     public override void DrawAim(LineRenderer line, Vector3 origin, Vector3 direction, float groundHeight)

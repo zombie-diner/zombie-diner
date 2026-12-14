@@ -16,3 +16,7 @@ MonoBehaviour:
   range: 12
   shotDelay: 1.35
   blastRadius: 2.5
+  fireSound: {fileID: 8300000, guid: d3407d8610e14c78800a4713167a127a, type: 3}
+  blastSound: {fileID: 8300000, guid: f49573a2d2ae41c9b183dae94da09146, type: 3}
+  projectilePrefab: {fileID: 3631000119, guid: 15b05cb917614e56b8c3947071846760, type: 3}
+  projectileSpeed: 22

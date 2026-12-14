@@ -19,6 +19,7 @@ public class PlayerShooting : MonoBehaviour
     private PlayerCarry carry;
     private IDamageable playerHealth;
     private Weapon activeWeapon;
+    private AudioSource shotAudio;
     private LineRenderer indicator;
     private Material indicatorInstance;
     private float nextShotTime;
@@ -28,6 +29,8 @@ public class PlayerShooting : MonoBehaviour
         aiming = GetComponent<PlayerAiming>();
         carry = GetComponent<PlayerCarry>();
         playerHealth = GetComponent<IDamageable>();
+        shotAudio = gameObject.AddComponent<AudioSource>();
+        shotAudio.playOnAwake = false;
 
         var indicatorObject = new GameObject("Weapon Aim");
         indicatorObject.transform.SetParent(transform, false);
@@ -78,6 +81,7 @@ public class PlayerShooting : MonoBehaviour
         if (Time.time >= nextShotTime && attackActionReference != null && attackActionReference.action.IsPressed())
         {
             nextShotTime = Time.time + equipped.ShotDelay;
+            if (equipped.FireSound != null) shotAudio.PlayOneShot(equipped.FireSound, 0.65f);
             equipped.Fire(origin, direction, gameObject);
         }
 

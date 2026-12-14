@@ -246,3 +246,5 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 718620300101}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  attackSound: {fileID: 8300000, guid: fe5d16b5738742d3b17c4362b30ba0c1, type: 3}
+  deathSound: {fileID: 8300000, guid: ecdf775144a046628c57735f6c83cfd1, type: 3}

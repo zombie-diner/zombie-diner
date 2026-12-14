@@ -8,6 +8,7 @@ public class FoodZombie : ZombieAI
 
     [Tooltip("If checked, with no food left it chases and attacks players like a basic zombie")]
     public bool attackPlayersWhenNoFood = true;
+    [SerializeField] private AudioClip biteSound;
 
     private Edible food;
     private int bites;
@@ -48,6 +49,7 @@ public class FoodZombie : ZombieAI
 
     void Bite()
     {
+        WorldAudio.Play(biteSound, transform.position, 0.45f);
         bites++;
         if (bites >= bitesToFinish)
         {

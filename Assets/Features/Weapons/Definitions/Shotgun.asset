@@ -17,3 +17,4 @@ MonoBehaviour:
   shotDelay: 0.8
   pelletCount: 7
   spreadAngle: 36
+  fireSound: {fileID: 8300000, guid: faa7d4a49b9b42b692d6d3618b805191, type: 3}

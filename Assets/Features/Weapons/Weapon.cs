@@ -5,8 +5,10 @@ public abstract class Weapon : ScriptableObject
     [SerializeField, Min(0f)] private float damage = 25f;
     [SerializeField, Min(0.1f)] private float range = 15f;
     [SerializeField, Min(0.01f)] private float shotDelay = 0.25f;
+    [SerializeField] private AudioClip fireSound;
 
     public float ShotDelay => shotDelay;
+    public AudioClip FireSound => fireSound;
     protected float Damage => damage;
     protected float MaxRange => range;
 

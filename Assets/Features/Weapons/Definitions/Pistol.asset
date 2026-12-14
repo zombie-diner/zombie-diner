@@ -16,3 +16,4 @@ MonoBehaviour:
   range: 15
   shotDelay: 0.38
   shotRadius: 0.1
+  fireSound: {fileID: 8300000, guid: d92930596623437685d3d0b6c1ed728d, type: 3}
