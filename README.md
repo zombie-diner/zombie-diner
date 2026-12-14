@@ -39,6 +39,8 @@ To add a dish, create a Recipe asset and add it to [Diner Menu](Assets/Features/
 
 In Unity's Test Runner, KitchenRunTests exercises a burger payout, shop purchase, transition to wave 2, and restart after a missed quota.
 
+To swap a sound effect, import the clip into [Assets/Features/Audio](Assets/Features/Audio) and assign it in the Inspector. Weapon sounds are on the weapon assets, zombie sounds are on their prefabs, and station sounds are on the pan, serving counter, and shop offers.
+
 ## Team Roles and Goals
 
 | Member | Area | Work so far | General goals |
