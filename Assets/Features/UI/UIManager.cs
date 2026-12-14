@@ -30,6 +30,11 @@ public class UIManager : MonoBehaviour
         ammoText.text = isInfinite ? "∞" : $"{currentAmmo} / {reserveAmmo}";
     }
 
+    public void UpdateWeapon(string weaponName)
+    {
+        ammoText.text = $"{weaponName} · ∞";
+    }
+
     public void UpdateCash(int amount)
     {
         cashText.text = $"${amount}";

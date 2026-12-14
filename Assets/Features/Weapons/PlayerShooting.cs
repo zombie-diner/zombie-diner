@@ -1,38 +1,48 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
-// TEMP test gun: left click fires along the aim direction
 [RequireComponent(typeof(PlayerAiming))]
 public class PlayerShooting : MonoBehaviour
 {
     [SerializeField] private InputActionReference attackActionReference;
-    [SerializeField] private float damage = 25f;
-    [SerializeField] private float range = 15f;
-    [SerializeField] private float timeBetweenShots = 0.25f;
-    [SerializeField] private float shotRadius = 0.1f; // thickness of the shot
-    [SerializeField] private float tracerTime = 0.05f;
+    [SerializeField] private Weapon pistol;
+
+    [Header("Aim Indicator")]
+    [SerializeField] private Material indicatorMaterial;
+    [SerializeField, Min(0.01f)] private float indicatorWidth = 0.06f;
+    [SerializeField] private float indicatorHeightOffset = -0.95f;
+    [SerializeField] private Color readyColor = new Color(0.35f, 1f, 0.55f, 0.85f);
+    [SerializeField] private Color cooldownColor = new Color(1f, 0.6f, 0.15f, 0.85f);
 
     private PlayerAiming aiming;
+    private PlayerCarry carry;
     private IDamageable playerHealth;
-    private LineRenderer tracer;
+    private Weapon activeWeapon;
+    private LineRenderer indicator;
+    private Material indicatorInstance;
     private float nextShotTime;
 
     private void Awake()
     {
         aiming = GetComponent<PlayerAiming>();
+        carry = GetComponent<PlayerCarry>();
         playerHealth = GetComponent<IDamageable>();
 
-        // Build the tracer line in code so there's nothing to set up
-        var tracerObject = new GameObject("Tracer");
-        tracerObject.transform.SetParent(transform);
-        tracer = tracerObject.AddComponent<LineRenderer>();
-        tracer.useWorldSpace = true;
-        tracer.positionCount = 2;
-        tracer.startWidth = tracer.endWidth = 0.08f;
-        tracer.material = new Material(Shader.Find("Sprites/Default"));
-        tracer.startColor = tracer.endColor = Color.yellow;
-        tracer.enabled = false;
+        var indicatorObject = new GameObject("Weapon Aim");
+        indicatorObject.transform.SetParent(transform, false);
+        indicator = indicatorObject.AddComponent<LineRenderer>();
+        indicator.useWorldSpace = true;
+        indicator.alignment = LineAlignment.View;
+        indicator.widthMultiplier = indicatorWidth;
+        indicator.shadowCastingMode = ShadowCastingMode.Off;
+        indicator.receiveShadows = false;
+        indicator.enabled = false;
+        if (indicatorMaterial != null)
+        {
+            indicatorInstance = new Material(indicatorMaterial);
+            indicator.sharedMaterial = indicatorInstance;
+        }
     }
 
     private void OnEnable()
@@ -43,53 +53,47 @@ public class PlayerShooting : MonoBehaviour
     private void OnDisable()
     {
         if (attackActionReference != null) attackActionReference.action.Disable();
-        StopAllCoroutines();
-        tracer.enabled = false;
+        indicator.enabled = false;
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        if (attackActionReference == null) return;
+        if (indicatorInstance != null) Destroy(indicatorInstance);
+    }
+
+    private void LateUpdate()
+    {
         if (playerHealth != null && playerHealth.IsDead) return;
 
-        // Hold to keep firing
-        if (attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
+        Weapon equipped = GetEquippedWeapon();
+        if (equipped == null) return;
+        if (equipped != activeWeapon)
         {
-            nextShotTime = Time.time + timeBetweenShots;
-            Shoot();
+            activeWeapon = equipped;
+            if (UIManager.Instance != null) UIManager.Instance.UpdateWeapon(equipped.name);
         }
-    }
 
-    private void Shoot()
-    {
         Vector3 origin = transform.position;
         Vector3 direction = aiming.AimDirection;
-        Vector3 end = origin + direction * range;
-
-        // Starts inside the player's collider, so it can't hit the player
-        if (Physics.SphereCast(origin, shotRadius, direction, out RaycastHit hit, range,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        if (Time.time >= nextShotTime && attackActionReference != null && attackActionReference.action.IsPressed())
         {
-            end = origin + direction * hit.distance;
-
-            IDamageable victim = hit.collider.GetComponentInParent<IDamageable>();
-            if (victim != null && !victim.IsDead)
-            {
-                victim.TakeDamage(damage, gameObject);
-                Debug.Log($"Shot {hit.collider.name} for {damage}");
-            }
+            nextShotTime = Time.time + equipped.ShotDelay;
+            equipped.Fire(origin, direction, gameObject);
         }
 
-        StopAllCoroutines();
-        StartCoroutine(ShowTracer(origin + direction * 0.6f, end));
+        if (!isActiveAndEnabled || indicatorInstance == null) return;
+        indicatorInstance.color = Time.time >= nextShotTime ? readyColor : cooldownColor;
+        equipped.DrawAim(indicator, origin, direction, origin.y + indicatorHeightOffset);
+        indicator.enabled = true;
     }
 
-    private IEnumerator ShowTracer(Vector3 start, Vector3 end)
+    private Weapon GetEquippedWeapon()
     {
-        tracer.SetPosition(0, start);
-        tracer.SetPosition(1, end);
-        tracer.enabled = true;
-        yield return new WaitForSeconds(tracerTime);
-        tracer.enabled = false;
+        if (carry != null && carry.Held != null &&
+            carry.Held.TryGetComponent<WeaponPickup>(out var pickup) && pickup.Weapon != null)
+        {
+            return pickup.Weapon;
+        }
+        return pistol;
     }
 }
