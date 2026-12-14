@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Lets the player pick things up, carry them and put them down, all with one button (E).
+//   Empty hands: grab the nearest loose item, or take a new item from the nearest crate.
+//   Holding an ingredient: add it to a nearby plate that wants it next.
+//   Holding a plate: scoop up a nearby ingredient that the plate wants next.
+//   Otherwise: put it on the nearest slot that accepts it (table, pan, serving counter), or drop it.
 public class PlayerCarry : MonoBehaviour
 {
     //button action normally E
@@ -66,17 +71,50 @@ public class PlayerCarry : MonoBehaviour
 
     private void PutDown()
     {
-        TableSlot slot = FindNearestFreeSlot();
+        //holding ingredient, put on nearest plate that needs it
+        Ingredient heldIngredient = Held.GetComponent<Ingredient>();
+        if (heldIngredient != null)
+        {
+            Plate plate = FindNearestPlateFor(heldIngredient);
+            if (plate != null)
+            {
+                plate.Add(heldIngredient);
+                Held = null;
+                return;
+            }
+        }
 
+        //holding plate, grab ingredient that is accepted
+        Plate heldPlate = Held.GetComponent<Plate>();
+        if (heldPlate != null)
+        {
+            Ingredient wanted = FindNearestIngredientFor(heldPlate);
+            if (wanted != null)
+            {
+                heldPlate.Add(wanted);
+                return;
+            }
+        }
+
+        //Wherever accepts it
+        TableSlot slot = FindNearestFreeSlot();
         if (slot != null)
         {
             Held.PlaceOn(slot);
+            Held = null;
+            return;
         }
-        else
+        // 4. Next to a table or station that won't take it: keep holding it, so it can't
+        //    fall into the table or onto a plate. Step away from the tables to drop it.
+        if (AnySlotInRange())
         {
-            Held.DropOnFloor();
+            return;
         }
+
+        // 5. Nothing around: drop it on the floor
+        Held.DropOnFloor();
         Held = null;
+        
     }
 
     private Carryable FindNearestItem()
@@ -115,6 +153,47 @@ public class PlayerCarry : MonoBehaviour
         return best;
     }
 
+    private Plate FindNearestPlateFor(Ingredient ingredient)
+    {
+        Plate best = null;
+        float bestDistance = interactRange;
+
+        foreach (Plate plate in Plate.All)
+        {
+            if (plate.IsBeingCarried || !plate.CanAccept(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, plate.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = plate;
+            }
+        }
+        return best;
+    }
+
+    private Ingredient FindNearestIngredientFor(Plate plate)
+    {
+        Ingredient best = null;
+        float bestDistance = interactRange;
+
+        foreach (Carryable item in Carryable.All)
+        {
+            if (item.IsHeld || item.InContainer) continue;
+
+            Ingredient ingredient = item.GetComponent<Ingredient>();
+            if (ingredient == null || !plate.CanAccept(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, item.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = ingredient;
+            }
+        }
+        return best;
+    }
+
     private TableSlot FindNearestFreeSlot()
     {
         TableSlot best = null;
@@ -130,6 +209,16 @@ public class PlayerCarry : MonoBehaviour
             }
         }
         return best;
+    }
+
+    // Is any slot at all (free or not, willing or not) within reach?
+    private bool AnySlotInRange()
+    {
+        foreach (TableSlot slot in TableSlot.All)
+        {
+            if (FlatDistance(transform.position, slot.SnapPoint.position) <= interactRange) return true;
+        }
+        return false;
     }
 
     //flat distance ignoring height

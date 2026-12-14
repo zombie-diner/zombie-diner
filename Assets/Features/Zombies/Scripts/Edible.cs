@@ -15,8 +15,14 @@ public class Edible : MonoBehaviour
     [Tooltip("Activates when a zombie finishes eating this food, right before it is destroyed")]
     public UnityEvent onEaten;
 
+    [Tooltip("If false, plate will not be destroyed when consumed by zombie")]
+    public bool destroyOnConsume = true;
+
     // True while the food is sitting on a table. Zombies ignore food being carried.
     public bool IsOnTable { get; private set; } = true;
+
+    // False when there is nothing to eat (an empty plate). Zombies skip it.
+    public bool IsEdible { get; private set; } = true;
 
     // The zombie currently heading to this food, so two zombies don't chase the same dish
     public ZombieAI ClaimedBy { get; private set; }
@@ -34,6 +40,11 @@ public class Edible : MonoBehaviour
     public void SetOnTable(bool onTable)
     {
         IsOnTable = onTable;
+    }
+
+    public void SetEdible(bool edible)
+    {
+        IsEdible = edible;
     }
 
     public bool CanBeClaimedBy(ZombieAI zombie)

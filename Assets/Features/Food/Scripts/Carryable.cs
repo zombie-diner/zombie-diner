@@ -13,6 +13,10 @@ public class Carryable : MonoBehaviour
     [SerializeField] private bool edibleOnFloor = true;
 
     public bool IsHeld {get; private set;}
+
+    // True while this item sits on a plate. Items on a plate can't be picked off one by one.
+    public bool InContainer { get; private set; }
+
     public TableSlot CurrentSlot {get; private set;}
 
     private Rigidbody body;
@@ -61,6 +65,7 @@ public class Carryable : MonoBehaviour
     {
         LeaveSlot();
         IsHeld = false;
+        InContainer = false;
 
         transform.SetParent(null);
         //stay upright
@@ -76,6 +81,7 @@ public class Carryable : MonoBehaviour
     {
         LeaveSlot();
         IsHeld = false;
+        InContainer = false;
         CurrentSlot = slot;
         slot.Place(this);
 
@@ -88,6 +94,24 @@ public class Carryable : MonoBehaviour
         transform.localRotation = Quaternion.identity;
 
         if (edible != null) edible.SetOnTable(true);
+    }
+    
+    // The item goes onto a plate (see Plate.Add): fixed in place and no longer individually pickable
+    public void AttachTo(Transform anchor, Vector3 localPosition)
+    {
+        LeaveSlot();
+        IsHeld = false;
+        InContainer = true;
+
+        body.isKinematic = true;
+        SetColliders(false);
+
+        transform.SetParent(anchor);
+        transform.localPosition = localPosition;
+        transform.localRotation = Quaternion.identity;
+
+        // From now on zombies go after the plate, not this item by itself
+        if (edible != null) edible.SetOnTable(false);
     }
 
     private void LeaveSlot()
