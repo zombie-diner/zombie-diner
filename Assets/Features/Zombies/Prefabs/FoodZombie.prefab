@@ -249,6 +249,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 718620300201}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
-  attackSound: {fileID: 8300000, guid: fe5d16b5738742d3b17c4362b30ba0c1, type: 3}
-  deathSound: {fileID: 8300000, guid: ecdf775144a046628c57735f6c83cfd1, type: 3}
-  biteSound: {fileID: 8300000, guid: 26844a284e1244fea4a4cb356a72aaee, type: 3}
+  attackSound: {fileID: 8300000, guid: 7fd57bef2beb4d65b785b67d675b43c0, type: 3}
+  deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
+  biteSound: {fileID: 8300000, guid: d4af25db3b884dd195956547668602d3, type: 3}
