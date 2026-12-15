@@ -13,6 +13,10 @@ public class Carryable : MonoBehaviour
     [SerializeField] private bool edibleOnFloor = true;
 
     public bool IsHeld {get; private set;}
+
+    // True while this item sits on a plate. Items on a plate can't be picked off one by one.
+    public bool InContainer { get; private set; }
+
     public TableSlot CurrentSlot {get; private set;}
 
     private Rigidbody body;
@@ -46,6 +50,7 @@ public class Carryable : MonoBehaviour
     {
         LeaveSlot();
         IsHeld = true;
+        InContainer = false;
 
         body.isKinematic = true;
         SetColliders(false);
@@ -61,6 +66,7 @@ public class Carryable : MonoBehaviour
     {
         LeaveSlot();
         IsHeld = false;
+        InContainer = false;
 
         transform.SetParent(null);
         //stay upright
@@ -76,6 +82,7 @@ public class Carryable : MonoBehaviour
     {
         LeaveSlot();
         IsHeld = false;
+        InContainer = false;
         CurrentSlot = slot;
         slot.Place(this);
 
@@ -86,8 +93,39 @@ public class Carryable : MonoBehaviour
         transform.SetParent(slot.SnapPoint);
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
+        RestOn(slot.SurfaceHeight);
 
         if (edible != null) edible.SetOnTable(true);
+    }
+
+    // Lift the item so its bottom sits on the given height instead of sinking into the table
+    private void RestOn(float surfaceHeight)
+    {
+        float bottom = float.MaxValue;
+        foreach (Renderer itemRenderer in GetComponentsInChildren<Renderer>())
+        {
+            bottom = Mathf.Min(bottom, itemRenderer.bounds.min.y);
+        }
+
+        if (bottom < float.MaxValue) transform.position += Vector3.up * (surfaceHeight - bottom);
+    }
+    
+    // The item goes onto a plate (see Plate.Add): fixed in place and no longer individually pickable
+    public void AttachTo(Transform anchor, Vector3 localPosition)
+    {
+        LeaveSlot();
+        IsHeld = false;
+        InContainer = true;
+
+        body.isKinematic = true;
+        SetColliders(false);
+
+        transform.SetParent(anchor);
+        transform.localPosition = localPosition;
+        transform.localRotation = Quaternion.identity;
+
+        // From now on zombies go after the plate, not this item by itself
+        if (edible != null) edible.SetOnTable(false);
     }
 
     private void LeaveSlot()

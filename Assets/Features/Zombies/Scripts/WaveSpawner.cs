@@ -30,9 +30,13 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] float spawnInterval = 1.5f;
     [SerializeField] int maxAlive = 8;
 
-    [Header("Testing (until GameManager exists)")]
+    [Header("Testing (GameManager turns this off when it runs the waves)")]
     [SerializeField] bool autoStartNextWave = true;
     [SerializeField] float timeBetweenWaves = 5f;
+
+    // When true (set by GameManager), zombies keep coming until StopWave is called,
+    // instead of the wave ending when the last zombie dies. Orders end the wave instead.
+    bool continuous;
 
     public int CurrentWave { get; private set; }
     public bool WaveActive { get; private set; }
@@ -53,7 +57,14 @@ public class WaveSpawner : MonoBehaviour
         if (autoStartNextWave) StartNextWave();
     }
 
-    // ---- Public API: the GameManager will call these later ----
+    // ---- Public API: GameManager calls these ----
+
+    // GameManager calls this in Awake so the spawner doesn't start waves on its own
+    public void UseGameManagerControl()
+    {
+        autoStartNextWave = false;
+        continuous = true;
+    }
 
     public void StartNextWave() => StartWave(CurrentWave + 1);
 
@@ -71,12 +82,24 @@ public class WaveSpawner : MonoBehaviour
         spawnRoutine = StartCoroutine(SpawnLoop());
     }
 
-    public void StopWave()
+    // clearZombies: also remove every zombie this spawner made (used when a wave ends or on game over)
+    public void StopWave(bool clearZombies = false)
     {
         CancelInvoke(nameof(StartNextWave));
         if (spawnRoutine != null) StopCoroutine(spawnRoutine);
+        spawnRoutine = null;
         spawnQueue.Clear();
         WaveActive = false;
+
+        if (clearZombies)
+        {
+            // Destroy directly instead of killing, so exploders don't go off
+            foreach (ZombieAI zombie in alive)
+            {
+                if (zombie != null) Destroy(zombie.gameObject);
+            }
+            alive.Clear();
+        }
     }
 
     // ---- Wave math ----
@@ -106,18 +129,30 @@ public class WaveSpawner : MonoBehaviour
 
     // ---- Spawning ----
 
+    // Each wave zombies come a bit faster (never under 2s apart) and more can be alive at once (12 at most)
+    float CurrentInterval => Mathf.Max(2f, spawnInterval - 0.4f * (CurrentWave - 1));
+    int CurrentMaxAlive => Mathf.Min(12, maxAlive + (CurrentWave - 1));
+
     IEnumerator SpawnLoop()
     {
         while (spawnQueue.Count > 0)
         {
+            // Continuous mode: when this wave's zombies have all spawned, start another batch
+            if (continuous && spawnQueue.Count == 1)
+            {
+                ZombieAI last = spawnQueue[0];
+                BuildSpawnQueue(CurrentWave);
+                spawnQueue.Add(last);
+            }
+
             // Wait if too many are already in the kitchen
-            while (alive.Count >= maxAlive) yield return null;
+            while (alive.Count >= CurrentMaxAlive) yield return null;
 
             ZombieAI prefab = spawnQueue[spawnQueue.Count - 1];
             spawnQueue.RemoveAt(spawnQueue.Count - 1);
             Spawn(prefab);
 
-            yield return new WaitForSeconds(spawnInterval);
+            yield return new WaitForSeconds(CurrentInterval);
         }
         spawnRoutine = null;
         CheckWaveCleared();
