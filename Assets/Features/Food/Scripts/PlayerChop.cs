@@ -11,6 +11,7 @@ public class PlayerChop : MonoBehaviour
     [SerializeField] private float chopRange = 2f;
 
     private PlayerCarry carry;
+    private PlayerShooting shooting;
     private InputAction action;
 
     public bool IsChopping { get; private set; }
@@ -18,6 +19,7 @@ public class PlayerChop : MonoBehaviour
     private void Awake()
     {
         carry = GetComponent<PlayerCarry>();
+        shooting = GetComponent<PlayerShooting>();
 
         if (chopAction != null) action = chopAction.action;
         else if (InputSystem.actions != null) action = InputSystem.actions.FindAction("Player/Chop");
@@ -35,6 +37,7 @@ public class PlayerChop : MonoBehaviour
     {
         IsChopping = false;
         if (action == null || !action.IsPressed() || carry.Held != null) return;
+        if (shooting != null && shooting.BigGunOut) return; // needs both hands
 
         ChoppingBoard board = FindNearestBoard();
         if (board == null) return;

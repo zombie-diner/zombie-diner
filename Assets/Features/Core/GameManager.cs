@@ -182,6 +182,14 @@ public class GameManager : MonoBehaviour
         OnMoneyChanged?.Invoke(Money);
     }
 
+    // Pays if there's enough money. Returns false (and takes nothing) if there isn't.
+    public bool TrySpend(int amount)
+    {
+        if (State == GameState.GameOver || Money < amount) return false;
+        AddMoney(-amount);
+        return true;
+    }
+
     // ---- Player ----
 
     public void DamagePlayer(float amount)
@@ -192,6 +200,16 @@ public class GameManager : MonoBehaviour
         if (uiManager != null) uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
 
         if (IsPlayerDead) GameOver("The zombies got you");
+    }
+
+    public bool CanHeal => State != GameState.GameOver && !IsPlayerDead && PlayerHealth < maxPlayerHealth;
+
+    public void HealPlayer(float amount)
+    {
+        if (!CanHeal) return;
+
+        PlayerHealth = Mathf.Min(maxPlayerHealth, PlayerHealth + Mathf.Max(0f, amount));
+        if (uiManager != null) uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
     }
 
     // ---- Game over ----

@@ -17,6 +17,13 @@ public class PlayerCarry : MonoBehaviour
 
     public Carryable Held {get; private set;}
 
+    private PlayerShooting shooting;
+
+    private void Awake()
+    {
+        shooting = GetComponent<PlayerShooting>();
+    }
+
     private void OnEnable()
     {
         if (interactAction == null) return;
@@ -45,8 +52,23 @@ public class PlayerCarry : MonoBehaviour
 
     private void PickUp()
     {
-        Carryable item = FindNearestItem();
-        FoodCrate crate = FindNearestCrate();
+        // The big gun needs both hands: no food while it's out, but shop stations still work
+        bool handsFull = shooting != null && shooting.BigGunOut;
+        Carryable item = handsFull ? null : FindNearestItem();
+        FoodCrate crate = handsFull ? null : FindNearestCrate();
+
+        // Buy something if a shop station is the closest thing
+        ShopStation station = FindNearestShop();
+        if (station != null && shooting != null)
+        {
+            float distance = FlatDistance(transform.position, station.transform.position);
+            if ((item == null || distance < FlatDistance(transform.position, item.transform.position)) &&
+                (crate == null || distance < FlatDistance(transform.position, crate.transform.position)))
+            {
+                station.Buy(shooting);
+                return;
+            }
+        }
 
         //take closer item either item on floor/table or crate of items
         bool takeItem = item != null && (crate == null || FlatDistance(transform.position, item.transform.position) <=
@@ -320,6 +342,23 @@ public class PlayerCarry : MonoBehaviour
             {
                 bestDistance = distance;
                 best = ingredient;
+            }
+        }
+        return best;
+    }
+
+    private ShopStation FindNearestShop()
+    {
+        ShopStation best = null;
+        float bestDistance = interactRange;
+
+        foreach (ShopStation station in ShopStation.All)
+        {
+            float distance = FlatDistance(transform.position, station.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = station;
             }
         }
         return best;
