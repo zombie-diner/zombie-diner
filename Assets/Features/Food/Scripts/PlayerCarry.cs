@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Lets the player pick things up, carry them and put them down, all with one button (E).
+//   Empty hands: grab the nearest loose item, or take a new item from the nearest crate.
+//   Holding an ingredient: add it to a nearby plate that wants it next.
+//   Holding a plate: scoop up a nearby ingredient that the plate wants next.
+//   Otherwise: put it on the nearest slot that accepts it (table, pan, serving counter), or drop it.
 public class PlayerCarry : MonoBehaviour
 {
     //button action normally E
@@ -66,17 +71,99 @@ public class PlayerCarry : MonoBehaviour
 
     private void PutDown()
     {
+        //holding ingredient, put on nearest plate that needs it
+        Ingredient heldIngredient = Held.GetComponent<Ingredient>();
+        if (heldIngredient != null)
+        {
+            Plate plate = FindNearestPlateFor(heldIngredient);
+            if (plate != null)
+            {
+                plate.Add(heldIngredient);
+                Held = null;
+                return;
+            }
+
+            //raw food goes into a nearby empty pan
+            Pan pan = FindNearestPanFor(heldIngredient);
+            if (pan != null)
+            {
+                pan.Add(heldIngredient);
+                Held = null;
+                return;
+            }
+        }
+
+        //holding plate, grab ingredient that is accepted
+        Plate heldPlate = Held.GetComponent<Plate>();
+        if (heldPlate != null)
+        {
+            Ingredient wanted = FindNearestIngredientFor(heldPlate);
+            if (wanted != null)
+            {
+                heldPlate.Add(wanted);
+                return;
+            }
+
+            //or take cooked food out of a nearby pan
+            Pan panWithFood = FindNearestPanWithFoodFor(heldPlate);
+            if (panWithFood != null)
+            {
+                heldPlate.Add(panWithFood.TakeOut());
+                return;
+            }
+        }
+
+        //holding pan: cooked food onto a nearby plate, or scoop up raw food into an empty pan
+        Pan heldPan = Held.GetComponent<Pan>();
+        if (heldPan != null)
+        {
+            if (!heldPan.IsEmpty && heldPan.Contents.IsCooked)
+            {
+                Plate plate = FindNearestPlateFor(heldPan.Contents);
+                if (plate != null)
+                {
+                    plate.Add(heldPan.TakeOut());
+                    return;
+                }
+            }
+            else if (heldPan.IsEmpty)
+            {
+                Ingredient raw = FindNearestIngredientForPan(heldPan);
+                if (raw != null)
+                {
+                    heldPan.Add(raw);
+                    return;
+                }
+            }
+        }
+
+        //Wherever accepts it, unless the trash bin is closer
         TableSlot slot = FindNearestFreeSlot();
+        TrashBin bin = FindNearestTrash();
+        if (bin != null && (slot == null ||
+            FlatDistance(transform.position, bin.transform.position) <= FlatDistance(transform.position, slot.transform.position)))
+        {
+            ThrowAway();
+            return;
+        }
 
         if (slot != null)
         {
             Held.PlaceOn(slot);
+            Held = null;
+            return;
         }
-        else
+        // 4. Next to a table or station that won't take it: keep holding it, so it can't
+        //    fall into the table or onto a plate. Step away from the tables to drop it.
+        if (AnySlotInRange())
         {
-            Held.DropOnFloor();
+            return;
         }
+
+        // 5. Nothing around: drop it on the floor
+        Held.DropOnFloor();
         Held = null;
+        
     }
 
     private Carryable FindNearestItem()
@@ -86,7 +173,8 @@ public class PlayerCarry : MonoBehaviour
 
         foreach (Carryable item in Carryable.All)
         {
-            if (item.IsHeld) continue;
+            // Ingredients stacked on a plate come with the plate, not one by one
+            if (item.IsHeld || item.InContainer) continue;
 
             float distance = FlatDistance(transform.position, item.transform.position);
             if (distance <= bestDistance)
@@ -115,6 +203,145 @@ public class PlayerCarry : MonoBehaviour
         return best;
     }
 
+    private Plate FindNearestPlateFor(Ingredient ingredient)
+    {
+        Plate best = null;
+        float bestDistance = interactRange;
+
+        foreach (Plate plate in Plate.All)
+        {
+            if (plate.IsBeingCarried || !plate.CanAccept(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, plate.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = plate;
+            }
+        }
+        return best;
+    }
+
+    private Ingredient FindNearestIngredientFor(Plate plate)
+    {
+        Ingredient best = null;
+        float bestDistance = interactRange;
+
+        foreach (Carryable item in Carryable.All)
+        {
+            if (item.IsHeld || item.InContainer) continue;
+
+            Ingredient ingredient = item.GetComponent<Ingredient>();
+            if (ingredient == null || !plate.CanAccept(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, item.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = ingredient;
+            }
+        }
+        return best;
+    }
+
+    // Pan or plate: empty it and keep holding it. Anything else: gone.
+    private void ThrowAway()
+    {
+        Pan pan = Held.GetComponent<Pan>();
+        if (pan != null)
+        {
+            pan.Empty();
+            return;
+        }
+
+        Plate plate = Held.GetComponent<Plate>();
+        if (plate != null)
+        {
+            plate.Empty();
+            return;
+        }
+
+        Destroy(Held.gameObject);
+        Held = null;
+    }
+
+    private Pan FindNearestPanFor(Ingredient ingredient)
+    {
+        Pan best = null;
+        float bestDistance = interactRange;
+
+        foreach (Pan pan in Pan.All)
+        {
+            if (pan.IsBeingCarried || !pan.CanAdd(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, pan.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = pan;
+            }
+        }
+        return best;
+    }
+
+    private Pan FindNearestPanWithFoodFor(Plate plate)
+    {
+        Pan best = null;
+        float bestDistance = interactRange;
+
+        foreach (Pan pan in Pan.All)
+        {
+            if (pan.IsBeingCarried || pan.IsEmpty || !pan.Contents.IsCooked || !plate.CanAccept(pan.Contents)) continue;
+
+            float distance = FlatDistance(transform.position, pan.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = pan;
+            }
+        }
+        return best;
+    }
+
+    private Ingredient FindNearestIngredientForPan(Pan pan)
+    {
+        Ingredient best = null;
+        float bestDistance = interactRange;
+
+        foreach (Carryable item in Carryable.All)
+        {
+            if (item.IsHeld || item.InContainer) continue;
+
+            Ingredient ingredient = item.GetComponent<Ingredient>();
+            if (ingredient == null || !pan.CanAdd(ingredient)) continue;
+
+            float distance = FlatDistance(transform.position, item.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = ingredient;
+            }
+        }
+        return best;
+    }
+
+    private TrashBin FindNearestTrash()
+    {
+        TrashBin best = null;
+        float bestDistance = interactRange;
+
+        foreach (TrashBin bin in TrashBin.All)
+        {
+            float distance = FlatDistance(transform.position, bin.transform.position);
+            if (distance <= bestDistance)
+            {
+                bestDistance = distance;
+                best = bin;
+            }
+        }
+        return best;
+    }
+
     private TableSlot FindNearestFreeSlot()
     {
         TableSlot best = null;
@@ -122,6 +349,9 @@ public class PlayerCarry : MonoBehaviour
 
         foreach (TableSlot slot in TableSlot.All)
         {
+            // Skip slots that are taken or won't take this item (e.g. lettuce on the stove)
+            if (!slot.CanAccept(Held)) continue;
+
             float distance = FlatDistance(transform.position, slot.transform.position);
             if (distance <= bestDistance)
             {
@@ -130,6 +360,16 @@ public class PlayerCarry : MonoBehaviour
             }
         }
         return best;
+    }
+
+    // Is any slot at all (free or not, willing or not) within reach?
+    private bool AnySlotInRange()
+    {
+        foreach (TableSlot slot in TableSlot.All)
+        {
+            if (FlatDistance(transform.position, slot.SnapPoint.position) <= interactRange) return true;
+        }
+        return false;
     }
 
     //flat distance ignoring height

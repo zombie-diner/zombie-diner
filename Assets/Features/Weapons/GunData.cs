@@ -11,3 +11,5 @@ public class GunData : ScriptableObject
     public int bulletsPerShot = 1; // Set > 1 for shotguns
     public float spreadAngle = 0f; // Set > 0 for spread
     public GameObject bulletPrefab;
+
+}
