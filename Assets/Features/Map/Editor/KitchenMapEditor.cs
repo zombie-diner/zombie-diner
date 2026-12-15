@@ -264,6 +264,18 @@ public class KitchenMapEditor : Editor
                             .AddComponent<TrashBin>();
                         break;
 
+                    case KitchenMap.ShotgunStation:
+                        Guns("Shotgun Station" + suffix, root.transform, pos, counterSize, symbol, map.shotgun);
+                        break;
+                    case KitchenMap.RifleStation:
+                        Guns("Rifle Station" + suffix, root.transform, pos, counterSize, symbol, map.rifle);
+                        break;
+
+                    case KitchenMap.HealthStation:
+                        Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
+                            .AddComponent<HealthStation>();
+                        break;
+
                     case KitchenMap.Serving:
                         ServingTable serving = Station<ServingTable>("Serving Window" + suffix, root.transform, pos, counterSize, symbol);
                         SetArray(serving, "recipes", map.servingRecipes);
@@ -389,6 +401,17 @@ public class KitchenMapEditor : Editor
         icon.transform.localPosition = new Vector3(0f, size.y + iconHalfHeight, 0f);
     }
 
+    // A counter-height block that sells a gun
+    private static void Guns(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol, GunData gun)
+    {
+        if (gun == null) Debug.LogWarning($"KitchenMap: {objectName} has no gun assigned.");
+
+        GunStation station = Block(objectName, parent, localPos, size, Mat(symbol)).AddComponent<GunStation>();
+        SerializedObject so = new SerializedObject(station);
+        so.FindProperty("gun").objectReferenceValue = gun;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     private static void SetArray(Object target, string property, Object[] values)
     {
         SerializedObject so = new SerializedObject(target);
@@ -433,6 +456,9 @@ public class KitchenMapEditor : Editor
         if (map.bunPrefab == null) map.bunPrefab = FindPrefab("Bun");
         if (map.platePrefab == null) map.platePrefab = FindPrefab("Plate");
 
+        if (map.shotgun == null) map.shotgun = FindGun("Shotgun");
+        if (map.rifle == null) map.rifle = FindGun("Rifle");
+
         if (map.servingRecipes == null || map.servingRecipes.Length == 0)
         {
             List<Recipe> recipes = new List<Recipe>();
@@ -448,6 +474,16 @@ public class KitchenMapEditor : Editor
             if (player != null) map.player = player.transform;
         }
         EditorUtility.SetDirty(map);
+    }
+
+    private static GunData FindGun(string assetName)
+    {
+        foreach (string guid in AssetDatabase.FindAssets(assetName + " t:GunData"))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (Path.GetFileNameWithoutExtension(path) == assetName) return AssetDatabase.LoadAssetAtPath<GunData>(path);
+        }
+        return null;
     }
 
     private static GameObject FindPrefab(string prefabName)
