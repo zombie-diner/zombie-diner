@@ -166,8 +166,11 @@ public class PlayerShooting : MonoBehaviour
         UIManager.Instance.UpdateWeapon(text);
     }
 
+    public event System.Action OnShot;
+
     private void Shoot(GunData gun)
     {
+        OnShot?.Invoke();
         HideTracers();
 
         if (gun.fireSound != null) AudioSource.PlayClipAtPoint(gun.fireSound, transform.position, 0.65f);

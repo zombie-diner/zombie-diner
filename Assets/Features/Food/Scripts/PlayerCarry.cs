@@ -16,6 +16,7 @@ public class PlayerCarry : MonoBehaviour
     [SerializeField] private float interactRange = 2f;
 
     public Carryable Held {get; private set;}
+    public event System.Action OnInteractAction;
 
     private PlayerShooting shooting;
 
@@ -87,6 +88,7 @@ public class PlayerCarry : MonoBehaviour
     {
         item.PickUp(holdPoint);
         Held = item;
+        OnInteractAction?.Invoke();
     }
 
     private void PutDown()
