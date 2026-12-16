@@ -1,0 +1,26 @@
+1.1.0 (13 Dec 2026)
+- Corrected the Godot panorama rotation so the sun and moon line up with the scene light.
+- The four skies have updated colours and cloud formations. Each opens on its own view in the sky viewer.
+
+1.0.5 (25 Nov 2026)
+- The cloud props are new: heads of very different sizes crowded with buds, over flat bases whose
+  edges trail off in scraps.
+- In the skies, the heaped clouds have bodies, of several budding heads on a flat base, which shows
+  from beneath overhead, stand clear of one another in view, and only those right before the moon or
+  sun take a silver edge; the overcast deck is billowed all through.
+- The full moon in its sky is pitted with craters, its seas darker.
+- The demo's meadow is round and reaches to the horizon, and is lit on Compatibility (so in the
+  browser) as on Forward+.
+- The meadow shows no pale dashes toward the horizon, and the rainbow's faces face outward.
+
+1.0.4 (17 Nov 2026)
+- The credit line names Low Poly Skies's page, where this sample is its demo download.
+
+1.0.3 (16 Nov 2026)
+- The skies' clouds are new: soft, rounded cumulus in clumps and gaps, and a smooth, rolling
+  deck over the grey overcast.
+- The cloud props are smooth-shaded soft shapes, lit at the top and grey beneath, in place of
+  faceted puffs.
+
+1.0.2 (13 Nov 2026)
+- The lightning bolt no longer twists through itself where it turns.

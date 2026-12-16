@@ -1,0 +1,96 @@
+{
+ "skies": [
+  {
+   "name": "day_fair",
+   "title": "Fair weather",
+   "kind": "day",
+   "view": [
+    104,
+    21
+   ],
+   "light": {
+    "az": 120,
+    "el": 45,
+    "to": [
+     0.6124,
+     0.7071,
+     0.3536
+    ],
+    "color": "fff4dc",
+    "energy": 1.0,
+    "moon": false
+   },
+   "ambient": "73a6d3",
+   "fog": "c0d8ea"
+  },
+  {
+   "name": "sunset_orange",
+   "title": "Orange sunset",
+   "kind": "dusk",
+   "view": [
+    246,
+    13
+   ],
+   "light": {
+    "az": 260,
+    "el": 3,
+    "to": [
+     -0.9835,
+     0.0523,
+     0.1734
+    ],
+    "color": "ffa060",
+    "energy": 0.75,
+    "moon": false
+   },
+   "ambient": "8e4c4d",
+   "fog": "fa703b"
+  },
+  {
+   "name": "night_full_moon",
+   "title": "Full moon",
+   "kind": "night",
+   "view": [
+    145,
+    18
+   ],
+   "light": {
+    "az": 160,
+    "el": 34,
+    "to": [
+     0.2835,
+     0.5592,
+     0.779
+    ],
+    "color": "b8c8f0",
+    "energy": 0.219,
+    "moon": true
+   },
+   "ambient": "1e2c5a",
+   "fog": "344884"
+  },
+  {
+   "name": "overcast_grey",
+   "title": "Grey day",
+   "kind": "overcast",
+   "view": [
+    128,
+    17
+   ],
+   "light": {
+    "az": 150,
+    "el": 40,
+    "to": [
+     0.383,
+     0.6428,
+     0.6634
+    ],
+    "color": "e0e2e4",
+    "energy": 0.688,
+    "moon": false
+   },
+   "ambient": "87919f",
+   "fog": "a9afb8"
+  }
+ ]
+}
