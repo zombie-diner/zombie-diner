@@ -51,8 +51,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 2, z: 0.5}
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Size: {x: 1.5, y: 3, z: 0.5}
+  m_Center: {x: 0, y: 1.5, z: 0}
 --- !u!1 &1093319811219678114
 GameObject:
   m_ObjectHideFlags: 0
@@ -186,8 +186,8 @@ Transform:
   m_GameObject: {fileID: 3020948769349480530}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.72, z: -0.22}
-  m_LocalScale: {x: 0.75, y: 1.44, z: 0.05}
+  m_LocalPosition: {x: 0, y: 1.06, z: -0.22}
+  m_LocalScale: {x: 1.05, y: 2.12, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3692089038450130091}
@@ -274,7 +274,7 @@ Transform:
   m_GameObject: {fileID: 9161959672782067424}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.32, y: 0, z: 0.1}
+  m_LocalPosition: {x: 0.5, y: 0, z: 0.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -291,15 +291,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: b0bbe25d23b36b6bd9d06fd2290d0ca0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.4
+      value: 0.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b0bbe25d23b36b6bd9d06fd2290d0ca0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b0bbe25d23b36b6bd9d06fd2290d0ca0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.5
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b0bbe25d23b36b6bd9d06fd2290d0ca0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -365,11 +365,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 9fa94892aa2a7da1a907ca1fa430c38c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.375
+      value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9fa94892aa2a7da1a907ca1fa430c38c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9fa94892aa2a7da1a907ca1fa430c38c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9fa94892aa2a7da1a907ca1fa430c38c, type: 3}
       propertyPath: m_LocalPosition.x
