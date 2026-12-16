@@ -23,10 +23,11 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField] private float flashIntensity = 12f;
 
     [Header("Hit & Kill Audio")]
+    [SerializeField, Range(0f, 1f)] private float fireVolume = 0.45f;
     [SerializeField] private AudioClip[] hitConfirmSounds;
-    [SerializeField, Range(0f, 1f)] private float hitConfirmVolume = 0.25f;
+    [SerializeField, Range(0f, 1f)] private float hitConfirmVolume = 0.16f;
     [SerializeField] private AudioClip[] killConfirmSounds;
-    [SerializeField, Range(0f, 1f)] private float killConfirmVolume = 0.55f;
+    [SerializeField, Range(0f, 1f)] private float killConfirmVolume = 0.28f;
 
     public Transform PistolMount => pistolMount;
 
@@ -179,7 +180,7 @@ public class PlayerShooting : MonoBehaviour
         HideTracers();
 
         AudioClip fireClip = gun.RandomFireSound();
-        if (fireClip != null) AudioSource.PlayClipAtPoint(fireClip, transform.position, 0.65f);
+        if (fireClip != null) GameManager.Instance.PlaySfx(fireClip, fireVolume);
         TriggerMuzzleFlash();
         if (gun.grenadeProjectile != null)
         {
