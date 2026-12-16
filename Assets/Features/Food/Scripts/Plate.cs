@@ -57,29 +57,43 @@ public class Plate : MonoBehaviour
 
         if (removed == 0) return;
 
-        // Re-stack what's left so there are no gaps
-        stackTop = 0f;
-        foreach (Ingredient layer in layers)
-        {
-            layer.transform.localPosition = new Vector3(0f, stackTop + layer.stackHeight * 0.5f, 0f);
-            stackTop += layer.stackHeight;
-        }
+        Restack();
         RefreshEdible();
     }
 
-    // Is this recipe consistent with everything already on the plate, and not finished yet?
-    private bool AgreesWithPlate(Recipe recipe)
+    private int CountOnPlate(IngredientType type)
     {
-        if (recipe == null || layers.Count >= recipe.layers.Length) return false;
-
-        for (int i = 0; i < layers.Count; i++)
+        int count = 0;
+        foreach (Ingredient layer in layers)
         {
-            if (layers[i].type != recipe.layers[i]) return false;
+            if (layer.type == type) count++;
+        }
+        return count;
+    }
+
+    private static int CountInRecipe(Recipe recipe, IngredientType type)
+    {
+        int count = 0;
+        foreach (IngredientType t in recipe.layers)
+        {
+            if (t == type) count++;
+        }
+        return count;
+    }
+
+    // Is every ingredient currently on the plate still part of this recipe (in any order)?
+    private bool IsSubsetOf(Recipe recipe)
+    {
+        if (recipe == null || recipe.layers == null || layers.Count > recipe.layers.Length) return false;
+
+        foreach (Ingredient layer in layers)
+        {
+            if (CountOnPlate(layer.type) > CountInRecipe(recipe, layer.type)) return false;
         }
         return true;
     }
 
-    //checks if ingredient is next in recipe
+    // Accepts any ingredient still needed by at least one compatible recipe (order-independent)
     public bool CanAccept(Ingredient ingredient)
     {
         if (ingredient == null || recipes == null) return false;
@@ -87,7 +101,8 @@ public class Plate : MonoBehaviour
 
         foreach (Recipe recipe in recipes)
         {
-            if (AgreesWithPlate(recipe) && recipe.layers[layers.Count] == ingredient.type) return true;
+            if (!IsSubsetOf(recipe)) continue;
+            if (CountOnPlate(ingredient.type) + 1 <= CountInRecipe(recipe, ingredient.type)) return true;
         }
         return false;
     }
@@ -99,25 +114,49 @@ public class Plate : MonoBehaviour
 
         RemoveMissingLayers();
         layers.Add(ingredient);
-        
-        Vector3 localPosition = new Vector3(0f, stackTop + ingredient.stackHeight * 0.5f, 0f);
-        stackTop += ingredient.stackHeight;
-        item.AttachTo(stackPoint != null ? stackPoint : transform, localPosition);
 
-        RefreshEdible(); 
+        item.AttachTo(stackPoint != null ? stackPoint : transform, Vector3.zero);
+        Restack();
+        RefreshEdible();
     }
 
-    //if the full recipe is on the plate and correct
+    // Arrange stacked items neatly in the first compatible recipe's bottom-to-top order
+    private void Restack()
+    {
+        Recipe order = null;
+        if (recipes != null)
+        {
+            foreach (Recipe recipe in recipes)
+            {
+                if (IsSubsetOf(recipe)) { order = recipe; break; }
+            }
+        }
+
+        if (order != null)
+        {
+            layers.Sort((a, b) =>
+            {
+                int ia = System.Array.IndexOf(order.layers, a.type);
+                int ib = System.Array.IndexOf(order.layers, b.type);
+                return ia.CompareTo(ib);
+            });
+        }
+
+        stackTop = 0f;
+        foreach (Ingredient layer in layers)
+        {
+            layer.transform.localPosition = new Vector3(0f, stackTop + layer.stackHeight * 0.5f, 0f);
+            stackTop += layer.stackHeight;
+        }
+    }
+
+    // True if the plate has the exact ingredients of the recipe (in any order)
     public bool Matches(Recipe recipe)
     {
         RemoveMissingLayers();
-        if (recipe == null || layers.Count != recipe.layers.Length) return false;
+        if (recipe == null || recipe.layers == null || layers.Count != recipe.layers.Length) return false;
 
-        for (int i = 0; i < layers.Count; i++)
-        {
-            if (layers[i].type != recipe.layers[i]) return false;
-        }
-        return true;
+        return IsSubsetOf(recipe);
     }
 
     // Zombies target a plate only while there is food on it

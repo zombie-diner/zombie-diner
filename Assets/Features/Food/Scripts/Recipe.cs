@@ -10,8 +10,7 @@ public class Recipe : ScriptableObject
     {
         IngredientType.Bun,
         IngredientType.CookedPatty,
-        IngredientType.Lettuce,
-        IngredientType.Bun
+        IngredientType.Lettuce
     };
 
     [Header("Orders")]

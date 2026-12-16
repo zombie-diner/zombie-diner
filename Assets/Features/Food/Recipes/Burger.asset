@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Burger
   m_EditorClassIdentifier: Assembly-CSharp::Recipe
   recipeName: Burger
-  layers: 00000000020000000300000000000000
+  layers: 000000000200000003000000
