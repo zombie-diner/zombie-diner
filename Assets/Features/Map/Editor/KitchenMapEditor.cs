@@ -244,7 +244,8 @@ public class KitchenMapEditor : Editor
                 instance.transform.localPosition = pos;
 
                 bool rotate = symbol != KitchenMap.Wall && symbol != KitchenMap.ZombieSpawn;
-                float yaw = symbol == KitchenMap.Door ? DoorRotation(map, x, y) : FacingRotation(map, x, y);
+                bool wallOpening = symbol == KitchenMap.Door || symbol == KitchenMap.Serving;
+                float yaw = wallOpening ? WallOpeningRotation(map, x, y) : FacingRotation(map, x, y);
                 instance.transform.localRotation = rotate ? Quaternion.Euler(0f, yaw, 0f) : Quaternion.identity;
 
                 if (symbol == KitchenMap.ZombieSpawn) spawns.Add(instance.transform);
@@ -291,10 +292,28 @@ public class KitchenMapEditor : Editor
             return;
         }
 
-        float tileY = map.floorTilePrefab.transform.localPosition.y;
+        // Only lay interior checkered floor tiles inside the perimeter wall bounding box
+        int minX = map.width, maxX = -1, minY = map.height, maxY = -1;
         for (int y = 0; y < map.height; y++)
         {
             for (int x = 0; x < map.width; x++)
+            {
+                char s = map.GetCell(x, y);
+                if (s == KitchenMap.Wall || s == KitchenMap.Door || s == KitchenMap.Serving)
+                {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        if (maxX < minX) { minX = 0; maxX = map.width - 1; minY = 0; maxY = map.height - 1; }
+
+        float tileY = map.floorTilePrefab.transform.localPosition.y;
+        for (int y = minY; y <= maxY; y++)
+        {
+            for (int x = minX; x <= maxX; x++)
             {
                 GameObject tile = (GameObject)PrefabUtility.InstantiatePrefab(map.floorTilePrefab, floorRoot.transform);
                 tile.name = $"Tile ({x},{y})";
@@ -304,8 +323,8 @@ public class KitchenMapEditor : Editor
         }
     }
 
-    // Align doors flush with the surrounding wall and face inward into the kitchen
-    private static float DoorRotation(KitchenMap map, int x, int y)
+    // Align doors and serving windows flush with the surrounding wall and face inward into the kitchen
+    private static float WallOpeningRotation(KitchenMap map, int x, int y)
     {
         bool verticalWall = map.GetCell(x, y - 1) == KitchenMap.Wall || map.GetCell(x, y + 1) == KitchenMap.Wall;
         if (verticalWall) return x < map.width / 2 ? 90f : 270f;
