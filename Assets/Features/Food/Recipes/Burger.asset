@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Recipe
   recipeName: Burger
   layers: 000000000200000003000000
+  reward: 20
+  orderTime: 90
+  firstWave: 3

@@ -19,4 +19,7 @@ public class Recipe : ScriptableObject
 
     [Tooltip("Seconds the player has to serve an order for this dish")]
     public float orderTime = 90f;
+
+    [Tooltip("Customers start ordering this dish from this wave on")]
+    [Min(1)] public int firstWave = 1;
 }

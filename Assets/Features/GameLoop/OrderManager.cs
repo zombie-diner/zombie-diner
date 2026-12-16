@@ -13,7 +13,8 @@ public class Order
     public float FractionLeft => TimeLimit > 0f ? Mathf.Clamp01(TimeLeft / TimeLimit) : 0f;
 }
 
-// Hands out orders during a wave. Wave N has N orders (x ordersPerWave), a few open at a time.
+// Hands out orders during a wave, a few open at a time. Every wave has more orders, and they come faster.
+// Each recipe joins the menu on its own first wave.
 // The wave's orders are done when every one has been served or has run out of time.
 public class OrderManager : MonoBehaviour
 {
@@ -22,8 +23,11 @@ public class OrderManager : MonoBehaviour
     [Tooltip("Dishes customers can order (e.g. Burger)")]
     [SerializeField] private Recipe[] recipes;
 
-    [Tooltip("Wave N gets N x this many orders")]
-    [SerializeField] private int ordersPerWave = 1;
+    [Tooltip("Orders in wave 1")]
+    [SerializeField, Min(1)] private int startingOrders = 2;
+
+    [Tooltip("Extra orders added each wave after that")]
+    [SerializeField, Min(0)] private int ordersPerWave = 1;
 
     [Tooltip("Most orders on screen at once")]
     [SerializeField] private int maxOpenOrders = 3;
@@ -31,12 +35,24 @@ public class OrderManager : MonoBehaviour
     [Tooltip("Seconds between new orders while there are still orders to hand out")]
     [SerializeField] private float timeBetweenOrders = 20f;
 
+    [Tooltip("How many seconds shorter that wait gets each wave")]
+    [SerializeField, Min(0f)] private float fasterPerWave = 1.5f;
+
+    [Tooltip("The wait never gets shorter than this")]
+    [SerializeField, Min(1f)] private float minTimeBetweenOrders = 15f;
+
     [Tooltip("Seconds before the first order of a wave (or the next one, when no order is open)")]
     [SerializeField] private float quickOrderDelay = 2f;
 
     private readonly List<Order> open = new List<Order>();
     private bool running;
     private float nextOrderTime;
+    private int currentWave;
+    private bool firstOrderOfWave;
+    private readonly List<Recipe> menu = new List<Recipe>();
+
+    private float CurrentTimeBetweenOrders =>
+        Mathf.Max(minTimeBetweenOrders, timeBetweenOrders - fasterPerWave * (currentWave - 1));
 
     public IReadOnlyList<Order> OpenOrders => open;
     public int OrdersStillToCome { get; private set; }
@@ -60,7 +76,10 @@ public class OrderManager : MonoBehaviour
     public void StartWave(int wave)
     {
         open.Clear();
-        OrdersStillToCome = Mathf.Max(1, wave * ordersPerWave);
+        currentWave = wave;
+        firstOrderOfWave = true;
+        BuildMenu(wave);
+        OrdersStillToCome = startingOrders + ordersPerWave * (wave - 1);
         nextOrderTime = Time.time + quickOrderDelay;
         running = true;
     }
@@ -115,22 +134,38 @@ public class OrderManager : MonoBehaviour
         if (OrdersStillToCome > 0 && open.Count < maxOpenOrders && Time.time >= nextOrderTime)
         {
             AddOrder();
-            nextOrderTime = Time.time + timeBetweenOrders;
+            nextOrderTime = Time.time + CurrentTimeBetweenOrders;
         }
 
         CheckDone();
     }
 
+    // Every recipe that's unlocked by this wave
+    private void BuildMenu(int wave)
+    {
+        menu.Clear();
+        foreach (Recipe recipe in recipes)
+        {
+            if (recipe.firstWave <= wave) menu.Add(recipe);
+        }
+        if (menu.Count == 0) throw new InvalidOperationException($"{name}: no recipe is unlocked by wave {wave}.");
+    }
+
+    private Recipe NewestOnMenu()
+    {
+        Recipe newest = menu[0];
+        foreach (Recipe recipe in menu)
+        {
+            if (recipe.firstWave > newest.firstWave) newest = recipe;
+        }
+        return newest;
+    }
+
     private void AddOrder()
     {
-        if (recipes == null || recipes.Length == 0)
-        {
-            Debug.LogWarning(name + ": no recipes assigned to the OrderManager.");
-            OrdersStillToCome = 0;
-            return;
-        }
-
-        Recipe recipe = recipes[UnityEngine.Random.Range(0, recipes.Length)];
+        // Open each wave with the newest dish, so a dish that just unlocked always shows up
+        Recipe recipe = firstOrderOfWave ? NewestOnMenu() : menu[UnityEngine.Random.Range(0, menu.Count)];
+        firstOrderOfWave = false;
         Order order = new Order { Recipe = recipe, TimeLimit = recipe.orderTime, TimeLeft = recipe.orderTime };
 
         open.Add(order);

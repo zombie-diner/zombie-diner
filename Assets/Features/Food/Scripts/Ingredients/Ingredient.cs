@@ -1,7 +1,11 @@
 using UnityEngine;
 
 // New types go at the END so existing prefabs keep their saved values
-public enum IngredientType { Bun, RawPatty, CookedPatty, Lettuce, RawMeat, LettuceHead, BurntPatty }
+public enum IngredientType
+{
+    Bun, RawPatty, CookedPatty, Lettuce, RawMeat, LettuceHead, BurntPatty,
+    Tomato, TomatoSlice, Onion, OnionRings, Cheese, CheeseSlice
+}
 
 [RequireComponent(typeof(Carryable))]
 public class Ingredient : MonoBehaviour, IInteractable

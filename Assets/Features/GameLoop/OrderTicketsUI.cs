@@ -63,6 +63,9 @@ public class OrderTicketsUI : MonoBehaviour
             case IngredientType.RawPatty: return "Raw Patty";
             case IngredientType.RawMeat: return "Meat";
             case IngredientType.LettuceHead: return "Lettuce Head";
+            case IngredientType.TomatoSlice: return "Tomato";
+            case IngredientType.OnionRings: return "Onion";
+            case IngredientType.CheeseSlice: return "Cheese";
             default: return type.ToString();
         }
     }

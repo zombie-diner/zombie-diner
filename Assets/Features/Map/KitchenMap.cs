@@ -32,6 +32,9 @@ public class KitchenMap : MonoBehaviour
     public const char MeatCrate = 'M';
     public const char LettuceCrate = 'L';
     public const char BunCrate = 'B';
+    public const char CheeseCrate = 'E';
+    public const char TomatoCrate = 'A';
+    public const char OnionCrate = 'O';
     public const char PlateCrate = 'P';
     public const char Trash = 'T';
     public const char ShotgunStation = 'G';
@@ -56,6 +59,9 @@ public class KitchenMap : MonoBehaviour
         new Tile(MeatCrate, "Meat Crate", new Color(0.85f, 0.35f, 0.35f)),
         new Tile(LettuceCrate, "Lettuce Crate", new Color(0.4f, 0.8f, 0.35f)),
         new Tile(BunCrate, "Bun Crate", new Color(0.95f, 0.7f, 0.3f)),
+        new Tile(CheeseCrate, "Cheese Crate", new Color(1f, 0.82f, 0.25f)),
+        new Tile(TomatoCrate, "Tomato Crate", new Color(0.95f, 0.25f, 0.2f)),
+        new Tile(OnionCrate, "Onion Crate", new Color(0.75f, 0.5f, 0.75f)),
         new Tile(PlateCrate, "Plate Crate", new Color(0.95f, 0.95f, 0.95f)),
         new Tile(Trash, "Trash Bin", new Color(0.15f, 0.15f, 0.15f)),
         new Tile(ShotgunStation, "Shotgun Station", new Color(0.7f, 0.45f, 0.25f)),
@@ -97,6 +103,9 @@ public class KitchenMap : MonoBehaviour
     public GameObject meatCratePrefab;
     public GameObject lettuceCratePrefab;
     public GameObject bunCratePrefab;
+    public GameObject cheeseCratePrefab;
+    public GameObject tomatoCratePrefab;
+    public GameObject onionCratePrefab;
     public GameObject plateCratePrefab;
     public GameObject shotgunStationPrefab;
     public GameObject rifleStationPrefab;
@@ -129,6 +138,9 @@ public class KitchenMap : MonoBehaviour
             case MeatCrate: return meatCratePrefab;
             case LettuceCrate: return lettuceCratePrefab;
             case BunCrate: return bunCratePrefab;
+            case CheeseCrate: return cheeseCratePrefab;
+            case TomatoCrate: return tomatoCratePrefab;
+            case OnionCrate: return onionCratePrefab;
             case PlateCrate: return plateCratePrefab;
             case ShotgunStation: return shotgunStationPrefab;
             case RifleStation: return rifleStationPrefab;
@@ -183,7 +195,7 @@ public class KitchenMap : MonoBehaviour
         {
             "......................",
             ".##########XX########.",
-            ".#BBMLLPP........KKS#.",
+            ".#BEMLAOP........KKS#.",
             ".#.................S#.",
             ".#.................T#.",
             ".#.....CCgrNC.......#.",
