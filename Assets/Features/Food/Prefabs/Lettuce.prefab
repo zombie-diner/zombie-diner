@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ingredient
   type: 3
-  stackHeight: 0.1
+  stackHeight: 0.05
   canCook: 0
   cookTime: 6
   cookedType: 2
@@ -137,7 +137,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.68586385, y: 0.1, z: 0.68586487}
+  m_Size: {x: 0.62, y: 0.08, z: 0.62}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &3914030586467870360
 PrefabInstance:
@@ -149,23 +149,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
+      propertyPath: m_LocalScale.y
       value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.85
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0003996499
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.010130476
+      value: -0.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.0003993459
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2ad38594e3126a4fa8f6d71b6b8a3996, type: 3}
       propertyPath: m_LocalRotation.w

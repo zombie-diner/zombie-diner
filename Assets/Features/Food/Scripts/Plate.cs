@@ -120,7 +120,8 @@ public class Plate : MonoBehaviour
         RefreshEdible();
     }
 
-    // Arrange stacked items neatly in the first compatible recipe's bottom-to-top order
+    // Arrange stacked items neatly in the first compatible recipe's bottom-to-top order,
+    // and lift a Bun's "BunTop" child over all fillings so the burger wraps around them
     private void Restack()
     {
         Recipe order = null;
@@ -143,10 +144,22 @@ public class Plate : MonoBehaviour
         }
 
         stackTop = 0f;
+        Ingredient bun = null;
         foreach (Ingredient layer in layers)
         {
+            if (layer.type == IngredientType.Bun) bun = layer;
             layer.transform.localPosition = new Vector3(0f, stackTop + layer.stackHeight * 0.5f, 0f);
             stackTop += layer.stackHeight;
+        }
+
+        if (bun != null)
+        {
+            Transform bunTop = bun.transform.Find("BunTop");
+            if (bunTop != null)
+            {
+                float topY = stackTop - bun.transform.localPosition.y;
+                bunTop.localPosition = new Vector3(0f, topY, 0f);
+            }
         }
     }
 
