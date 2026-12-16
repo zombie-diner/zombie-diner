@@ -2,8 +2,7 @@ using System;
 using UnityEngine;
 
 // A grid layout for the kitchen. Paint tiles in the Inspector, then click "Build Map".
-// The builder (KitchenMapEditor) creates walls, counters, stations, crates and spawn points
-// as children of this object. Put this on an empty GameObject at the world origin.
+// KitchenMapEditor instantiates each tile's prefab as a child of this object.
 public class KitchenMap : MonoBehaviour
 {
     // ---- Tile types ----
@@ -84,42 +83,27 @@ public class KitchenMap : MonoBehaviour
     [Tooltip("Size of one tile in meters")]
     [Min(0.5f)] public float cellSize = 1.5f;
 
-    [Header("Heights")]
-    [Tooltip("Counter / station height. Keep it under 0.9 so shots go over counters.")]
-    public float counterHeight = 0.85f;
-    public float wallHeight = 2f;
+    [Header("Tile Prefabs")]
+    public GameObject floorTilePrefab;
+    public GameObject wallPrefab;
+    public GameObject counterPrefab;
+    public GameObject choppingBoardPrefab;
+    public GameObject stovePrefab;
+    public GameObject servingWindowPrefab;
+    public GameObject trashBinPrefab;
+    public GameObject meatCratePrefab;
+    public GameObject lettuceCratePrefab;
+    public GameObject bunCratePrefab;
+    public GameObject plateCratePrefab;
+    public GameObject shotgunStationPrefab;
+    public GameObject rifleStationPrefab;
+    public GameObject shotgunCounterPrefab;
+    public GameObject rifleCounterPrefab;
+    public GameObject grenadeLauncherCounterPrefab;
+    public GameObject healthStationPrefab;
+    public GameObject zombieSpawnPrefab;
 
-    [Header("Food (auto-filled by name if empty)")]
-    public GameObject meatPrefab;
-    public GameObject lettucePrefab;
-    public GameObject bunPrefab;
-    public GameObject platePrefab;
-    public GameObject panPrefab;
-    [Tooltip("Dishes the serving window accepts")]
-    public Recipe[] servingRecipes;
-
-    [Header("3D Models (optional — falls back to colored cubes)")]
-    public GameObject floorModel;
-    public GameObject wallModel;
-    public GameObject counterModel;
-    [Tooltip("Placed on top of a counter for Chopping Board tiles")]
-    public GameObject choppingBoardProp;
-    public GameObject stoveModel;
-    public GameObject servingModel;
-    public GameObject trashModel;
-    public GameObject meatCrateModel;
-    public GameObject lettuceCrateModel;
-    public GameObject bunCrateModel;
-    public GameObject plateCrateModel;
-    [Tooltip("Scale applied to crate 3D models (0.7 on X/Z fits 2m crates into 1.5m cells)")]
-    public Vector3 crateModelScale = new Vector3(0.7f, 0.85f, 0.7f);
-
-    [Header("Guns (auto-filled by name if empty)")]
-    public GunData shotgun;
-    public GunData rifle;
-    public GunData grenadeLauncher;
-
-    [Header("Scene (auto-found if empty)")]
+    [Header("Scene")]
     public WaveSpawner waveSpawner;
     public Transform player;
 
@@ -127,6 +111,31 @@ public class KitchenMap : MonoBehaviour
     [HideInInspector] public string[] rows = DefaultLayout();
 
     // ---- Helpers ----
+
+    public GameObject GetPrefab(char symbol)
+    {
+        switch (symbol)
+        {
+            case Wall: return wallPrefab;
+            case Counter: return counterPrefab;
+            case ChoppingBoard: return choppingBoardPrefab;
+            case Stove: return stovePrefab;
+            case Serving: return servingWindowPrefab;
+            case Trash: return trashBinPrefab;
+            case MeatCrate: return meatCratePrefab;
+            case LettuceCrate: return lettuceCratePrefab;
+            case BunCrate: return bunCratePrefab;
+            case PlateCrate: return plateCratePrefab;
+            case ShotgunStation: return shotgunStationPrefab;
+            case RifleStation: return rifleStationPrefab;
+            case FreeShotgunCounter: return shotgunCounterPrefab;
+            case FreeRifleCounter: return rifleCounterPrefab;
+            case GrenadeLauncherCounter: return grenadeLauncherCounterPrefab;
+            case HealthStation: return healthStationPrefab;
+            case ZombieSpawn: return zombieSpawnPrefab;
+            default: return null;
+        }
+    }
 
     public char GetCell(int x, int y)
     {
