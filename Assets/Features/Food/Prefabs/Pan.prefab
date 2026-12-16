@@ -438,6 +438,9 @@ GameObject:
   - component: {fileID: 4961912249650941732}
   - component: {fileID: 2196398855665328961}
   - component: {fileID: 2507684441434570546}
+  - component: {fileID: 1019334101995417541}
+  - component: {fileID: 4022819327946383671}
+  - component: {fileID: 244710254973845682}
   m_Layer: 0
   m_Name: Pan
   m_TagString: Untagged
@@ -552,10 +555,136 @@ MonoBehaviour:
   m_GameObject: {fileID: 7216466053900608816}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76a3761ec8cd0164fb4ec21f842c234e, type: 3}
+  m_Script: {fileID: 11500000, guid: 5988604d2ebdf2678bab027caa18c35e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pan
   contentPoint: {fileID: 8884634353750224171}
+--- !u!82 &1019334101995417541
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216466053900608816}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: c49d0c4e66c6220dc890a8cc79133547, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.5
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &4022819327946383671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216466053900608816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bffe950224c66d0c8e455fcd57b56ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PanAudio
+  pan: {fileID: 2507684441434570546}
+  sizzleAudio: {fileID: 1019334101995417541}
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
+  readyVolume: 0.65
+--- !u!114 &244710254973845682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7216466053900608816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 612f4fc3e7668870dab6ec26637e2f18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PanProgressBar
+  pan: {fileID: 2507684441434570546}
   progressBar: {fileID: 2196398855665328961}
   cookingColor: {r: 0.3, g: 0.85, b: 0.3, a: 1}
   warningColor: {r: 1, g: 0.6, b: 0.1, a: 1}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,20 +16,16 @@ public class Pan : MonoBehaviour
 
     [Tooltip("Where the food sits in the pan. Made automatically if empty.")]
     [SerializeField] private Transform contentPoint;
-    [Tooltip("Uses (or adds) a StationProgressBar on this object if empty.")]
-    [SerializeField] private StationProgressBar progressBar;
-
-    [Header("Bar colors")]
-    [SerializeField] private Color cookingColor = new Color(0.3f, 0.85f, 0.3f);
-    [SerializeField] private Color warningColor = new Color(1f, 0.6f, 0.1f);
-    [SerializeField] private Color dangerColor = new Color(0.95f, 0.15f, 0.1f);
 
     private Carryable carryable;
+
+    public event Action Cooked;
 
     public Ingredient Contents { get; private set; }
     public bool IsEmpty => Contents == null;
     public bool IsBeingCarried => carryable.IsHeld;
     public bool IsOnStove => carryable.CurrentSlot is CookingPan;
+    public bool IsSizzling => IsOnStove && Contents != null && !Contents.IsBurnt;
 
     private void Awake()
     {
@@ -64,7 +61,6 @@ public class Pan : MonoBehaviour
     {
         Ingredient food = Contents;
         Contents = null;
-        progressBar.SetProgress(0f);
         return food;
     }
 
@@ -73,7 +69,6 @@ public class Pan : MonoBehaviour
     {
         if (Contents != null) Destroy(Contents.gameObject);
         Contents = null;
-        progressBar.SetProgress(0f);
     }
 
     private void Update()
@@ -83,47 +78,15 @@ public class Pan : MonoBehaviour
 
         if (Contents == null)
         {
-            progressBar.SetProgress(0f);
             return;
         }
 
-        if (carryable.CurrentSlot is CookingPan stove)
+        if (IsOnStove)
         {
             bool wasCooked = Contents.IsCooked;
             Contents.Cook(Time.deltaTime);
-            if (!wasCooked && Contents.IsCooked && stove.ReadySound != null)
-                AudioSource.PlayClipAtPoint(stove.ReadySound, transform.position, 0.65f);
+            if (!wasCooked && Contents.IsCooked)
+                Cooked?.Invoke();
         }
-        UpdateBar();
-    }
-
-    private void UpdateBar()
-    {
-        if (Contents.IsBurnt)
-        {
-            progressBar.SetProgress(0f);
-            return;
-        }
-
-        if (!Contents.IsCooked)
-        {
-            // Raw: green bar fills up while it cooks
-            progressBar.SetColor(cookingColor);
-            progressBar.SetProgress(Contents.CookProgress < 1f ? Contents.CookProgress : 0f);
-            return;
-        }
-
-        // Cooked: show how close it is to burning, flashing faster as it gets closer
-        float danger = Contents.BurnProgress;
-        if (!Contents.CanBurn || danger <= 0f)
-        {
-            progressBar.SetProgress(0f);
-            return;
-        }
-
-        progressBar.SetColor(Color.Lerp(warningColor, dangerColor, danger));
-        float flashSpeed = Mathf.Lerp(2f, 10f, danger);
-        bool visible = Mathf.Repeat(Time.time * flashSpeed, 1f) < 0.6f;
-        progressBar.SetProgress(visible ? Mathf.Max(danger, 0.05f) : 0f);
     }
 }

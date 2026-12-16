@@ -23,6 +23,8 @@ public class Ingredient : MonoBehaviour
 
     [Header("Burning (if it stays on the heat after it's cooked)")]
     [SerializeField] private bool canBurn = true;
+    [Tooltip("Grace period (seconds) after cooking before it starts burning")]
+    [SerializeField] private float burnDelay = 3f;
     [Tooltip("Seconds after it's cooked before it burns")]
     [SerializeField] private float burnTime = 5f;
     [SerializeField] private IngredientType burntType = IngredientType.BurntPatty;
@@ -31,6 +33,7 @@ public class Ingredient : MonoBehaviour
     [SerializeField] private Mesh burntMesh;
 
     private float cookProgress;
+    private float burnDelayElapsed;
     private float burnProgress;
     private bool cooked;
     private bool burnt;
@@ -81,6 +84,12 @@ public class Ingredient : MonoBehaviour
 
         // Already cooked: keep it on the heat too long and it burns
         if (!canBurn) return;
+
+        if (burnDelayElapsed < burnDelay)
+        {
+            burnDelayElapsed += deltaTime;
+            return;
+        }
 
         burnProgress += deltaTime;
         if (burntMesh == null && render != null) render.material.color = Color.Lerp(cookedColor, burntColor, BurnProgress);
