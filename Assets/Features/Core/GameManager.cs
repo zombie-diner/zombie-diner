@@ -43,6 +43,9 @@ public class GameManager : MonoBehaviour
 
     public GameState State { get; private set; } = GameState.Intermission;
     public int CurrentWave { get; private set; }
+    public float IntermissionRemaining => State == GameState.Intermission ? Mathf.Max(0f, intermissionEndTime - Time.time) : 0f;
+    public float IntermissionDuration { get; private set; }
+    public float IntermissionProgress => IntermissionDuration > 0f ? 1f - Mathf.Clamp01(IntermissionRemaining / IntermissionDuration) : 1f;
     public int Money { get; private set; }
     public int OrdersServed { get; private set; }
     public int OrdersFailed { get; private set; }
@@ -135,6 +138,7 @@ public class GameManager : MonoBehaviour
     private void BeginIntermission(float duration)
     {
         State = GameState.Intermission;
+        IntermissionDuration = duration;
         intermissionEndTime = Time.time + duration;
         lastCountdownShown = -1;
         OnIntermissionStart?.Invoke(CurrentWave + 1);

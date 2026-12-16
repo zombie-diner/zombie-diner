@@ -166,7 +166,7 @@ public class PlayerShooting : MonoBehaviour
     {
         displayedRounds = gun != null ? gun.Rounds : -1;
         string text = gun == null ? pistol.gunName :
-            displayedRounds == 0 ? $"{gun.Gun.gunName} Reloading" : $"{gun.Gun.gunName} {displayedRounds} / ∞";
+            displayedRounds == 0 ? $"{gun.Gun.gunName} | (reloading...)" : $"{gun.Gun.gunName} | {displayedRounds} / {gun.Gun.maxAmmo}";
         UIManager.Instance.UpdateWeapon(text);
     }
 
