@@ -20,6 +20,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
 
     [Header("Audio")]
     [SerializeField] private AudioClip attackSound;
+    [SerializeField] private AudioClip hurtSound;
     [SerializeField] private AudioClip deathSound;
 
     //new: lets a future wave manager know how many zombies are alive and when one dies
@@ -30,6 +31,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
     protected Transform target; //new protected
     float repathTimer;
     float attackTimer;
+    private float nextHurtSoundTime;
 
     //new
     protected float health;
@@ -149,6 +151,11 @@ public class ZombieAI : MonoBehaviour, IDamageable
         if (health <= 0f)
         {
             Die();
+        }
+        else if (amount > 0f && hurtSound != null && Time.time >= nextHurtSoundTime)
+        {
+            AudioSource.PlayClipAtPoint(hurtSound, transform.position, 0.45f);
+            nextHurtSoundTime = Time.time + 0.15f;
         }
     }
 
