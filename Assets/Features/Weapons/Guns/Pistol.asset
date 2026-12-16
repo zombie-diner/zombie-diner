@@ -13,4 +13,23 @@ MonoBehaviour:
   m_Name: Pistol
   m_EditorClassIdentifier: Assembly-CSharp::GunData
   gunName: Pistol
+  price: 0
+  maxAmmo: 1
+  reloadTime: 1.5
+  fireRate: 0.25
+  damage: 25
+  range: 15
+  bulletsPerShot: 1
+  spreadAngle: 0
   fireSound: {fileID: 8300000, guid: d92930596623437685d3d0b6c1ed728d, type: 3}
+  grenadeProjectile: {fileID: 0}
+  blastRadius: 2.5
+  projectileSpeed: 22
+  blastSound: {fileID: 0}
+  modelPrefab: {fileID: 6863886232326160868, guid: 306b46dce2dccb5839e2efe299468eef, type: 3}
+  color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
+  boxSize: {x: 0.1, y: 0.14, z: 0.4}
+  heldPosition: {x: -0.01, y: -0.05, z: -0.03}
+  heldRotation: {x: -10, y: -10, z: -11.51}
+  tablePosition: {x: 0, y: 0.06, z: 0}
+  tableRotation: {x: 0, y: 35, z: 90}

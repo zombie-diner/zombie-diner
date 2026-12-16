@@ -70,7 +70,7 @@ public class WaveSpawner : MonoBehaviour
 
     public void StartWave(int wave)
     {
-        if (WaveActive) return;
+        if (!enabled || WaveActive) return;
 
         CurrentWave = wave;
         WaveActive = true;

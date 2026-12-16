@@ -14,7 +14,10 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField] private float tracerTime = 0.05f;
 
     [Header("Where the gun shows (x = right, z = forward)")]
+    [SerializeField] private Transform pistolMount;
     [SerializeField] private Vector3 pistolOffset = new Vector3(0.5f, 0f, 0.45f);
+
+    public Transform PistolMount => pistolMount;
 
     private PlayerAiming aiming;
     private PlayerCarry carry;
@@ -57,8 +60,17 @@ public class PlayerShooting : MonoBehaviour
 
     private void Start()
     {
-        pistolModel = pistol.CreateModel(gunPivot);
-        pistolModel.transform.localPosition = pistolOffset;
+        if (pistolMount != null)
+        {
+            pistolModel = pistol.CreateModel(pistolMount);
+            pistolModel.transform.localPosition = Vector3.zero;
+            pistolModel.transform.localRotation = Quaternion.identity;
+        }
+        else
+        {
+            pistolModel = pistol.CreateModel(gunPivot);
+            pistolModel.transform.localPosition = pistolOffset;
+        }
         UpdateHud(HeldGun);
     }
 
@@ -119,6 +131,11 @@ public class PlayerShooting : MonoBehaviour
     private void LateUpdate()
     {
         gunPivot.rotation = Quaternion.LookRotation(aiming.AimDirection, Vector3.up);
+        if (pistolMount != null && pistolModel != null && pistol != null)
+        {
+            pistolModel.transform.localPosition = pistol.heldPosition;
+            pistolModel.transform.localRotation = Quaternion.Euler(pistol.heldRotation);
+        }
         UpdateGrenadeAim();
     }
 
@@ -167,10 +184,12 @@ public class PlayerShooting : MonoBehaviour
     }
 
     public event System.Action OnShot;
+    public event System.Action OnThrow;
 
     private void Shoot(GunData gun)
     {
-        OnShot?.Invoke();
+        if (gun.grenadeProjectile != null) OnThrow?.Invoke();
+        else OnShot?.Invoke();
         HideTracers();
 
         if (gun.fireSound != null) AudioSource.PlayClipAtPoint(gun.fireSound, transform.position, 0.65f);

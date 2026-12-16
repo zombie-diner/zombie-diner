@@ -10,11 +10,14 @@ public class PlayerCarry : MonoBehaviour
 {
     //button action normally E
     [SerializeField] private InputActionReference interactAction;
-    //empty child for area where food sits infront of player
+    //empty child for area where carried guns sit in front of player
     [SerializeField] private Transform holdPoint;
+    //empty child on the left side where food/plates/pans sit so the right hand can shoot the pistol
+    [SerializeField] private Transform foodHoldPoint;
     //how close to interact
     [SerializeField] private float interactRange = 2f;
 
+    public Transform FoodHoldPoint => foodHoldPoint != null ? foodHoldPoint : holdPoint;
     public Carryable Held {get; private set;}
     public event System.Action OnInteractAction;
 
@@ -86,7 +89,17 @@ public class PlayerCarry : MonoBehaviour
 
     internal void Grab(Carryable item)
     {
-        item.PickUp(holdPoint);
+        Transform mount = FoodHoldPoint;
+        GunPickup gun = item.GetComponent<GunPickup>();
+        if (gun != null)
+        {
+            bool isGrenade = gun.Gun != null && gun.Gun.grenadeProjectile != null;
+            mount = (isGrenade && shooting != null && shooting.PistolMount != null)
+                ? shooting.PistolMount
+                : holdPoint;
+        }
+
+        item.PickUp(mount);
         Held = item;
         OnInteractAction?.Invoke();
     }

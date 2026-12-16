@@ -15,11 +15,21 @@ MonoBehaviour:
   gunName: Grenade Launcher
   price: 0
   maxAmmo: 6
+  reloadTime: 1.5
   fireRate: 1.35
   damage: 60
   range: 12
-  color: {r: 0.23, g: 0.31, b: 0.22, a: 1}
-  boxSize: {x: 0.23, y: 0.24, z: 0.62}
+  bulletsPerShot: 1
+  spreadAngle: 0
   fireSound: {fileID: 8300000, guid: d3407d8610e14c78800a4713167a127a, type: 3}
   grenadeProjectile: {fileID: 3631000119, guid: 15b05cb917614e56b8c3947071846760, type: 3}
+  blastRadius: 2.5
+  projectileSpeed: 22
   blastSound: {fileID: 8300000, guid: f49573a2d2ae41c9b183dae94da09146, type: 3}
+  modelPrefab: {fileID: 560520056543248557, guid: 67aa807f57eeab4bda6553f9a17ef13f, type: 3}
+  color: {r: 0.23, g: 0.31, b: 0.22, a: 1}
+  boxSize: {x: 0.23, y: 0.24, z: 0.62}
+  heldPosition: {x: 0, y: -0.12, z: -0.18}
+  heldRotation: {x: -100, y: 0, z: 0}
+  tablePosition: {x: 0, y: -0.15, z: 0}
+  tableRotation: {x: 0, y: 35, z: 90}

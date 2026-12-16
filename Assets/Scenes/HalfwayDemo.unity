@@ -26105,7 +26105,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2412161367050800168, guid: 2489ea3fca90fc57a8f0116a3e44d83f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1247057771}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2489ea3fca90fc57a8f0116a3e44d83f, type: 3}
 --- !u!4 &1211094042 stripped
@@ -26893,6 +26896,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 40f61943e91448eae8ef548b2a066623, type: 3}
   m_PrefabInstance: {fileID: 1245157663}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1247057770
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1247057771}
+  m_Layer: 0
+  m_Name: WeaponGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1247057771
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1247057770}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5251133, y: -0.6125249, z: -0.5298619, w: -0.2613726}
+  m_LocalPosition: {x: 0.12, y: -0.04, z: 0.03}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669361308}
+  m_LocalEulerAnglesHint: {x: 338, y: 109, z: 97}
 --- !u!1001 &1248358849
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31702,6 +31736,7 @@ MonoBehaviour:
   standardAimMarker: {fileID: 506373762}
   shotRadius: 0.1
   tracerTime: 0.05
+  pistolMount: {fileID: 1247057771}
   pistolOffset: {x: 0.5, y: 0, z: 0.45}
 --- !u!114 &1474443175
 MonoBehaviour:
@@ -31717,6 +31752,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   interactAction: {fileID: 7742800501727907704, guid: a4fd7c96bc55844199bf8cf50baff8f4, type: 3}
   holdPoint: {fileID: 1724492728}
+  foodHoldPoint: {fileID: 2130359906}
   interactRange: 2
 --- !u!114 &1474443176
 MonoBehaviour:
@@ -35417,6 +35453,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5ef3e4e2a32a3b69682af308970de4a2, type: 3}
   m_PrefabInstance: {fileID: 1663068169}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1669361308 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2412161367050800168, guid: 2489ea3fca90fc57a8f0116a3e44d83f, type: 3}
+  m_PrefabInstance: {fileID: 1211094041}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1674112591
 GameObject:
@@ -42504,6 +42545,7 @@ Transform:
   - {fileID: 506373761}
   - {fileID: 1724492728}
   - {fileID: 1211094042}
+  - {fileID: 2130359906}
   m_Father: {fileID: 1474443169}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2035926521
@@ -45397,6 +45439,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 40f61943e91448eae8ef548b2a066623, type: 3}
   m_PrefabInstance: {fileID: 2126333212}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2130359905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2130359906}
+  m_Layer: 0
+  m_Name: FoodHoldPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2130359906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2130359905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.29, y: 1.23, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2032494794}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2133435000
 PrefabInstance:
   m_ObjectHideFlags: 0

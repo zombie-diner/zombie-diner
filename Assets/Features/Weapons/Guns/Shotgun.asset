@@ -15,12 +15,21 @@ MonoBehaviour:
   gunName: Shotgun
   price: 40
   maxAmmo: 16
+  reloadTime: 1.5
   fireRate: 0.8
   damage: 15
   range: 8
   bulletsPerShot: 6
   spreadAngle: 12
-  modelPrefab: {fileID: 0}
+  fireSound: {fileID: 8300000, guid: faa7d4a49b9b42b692d6d3618b805191, type: 3}
+  grenadeProjectile: {fileID: 0}
+  blastRadius: 2.5
+  projectileSpeed: 22
+  blastSound: {fileID: 0}
+  modelPrefab: {fileID: 6971947343507928095, guid: 6518e7527d5ea59c694cd092ad696024, type: 3}
   color: {r: 0.45, g: 0.25, b: 0.12, a: 1}
   boxSize: {x: 0.14, y: 0.18, z: 0.9}
-  fireSound: {fileID: 8300000, guid: faa7d4a49b9b42b692d6d3618b805191, type: 3}
+  heldPosition: {x: 0.13, y: 0.52, z: -0.58}
+  heldRotation: {x: 0, y: 0, z: 0}
+  tablePosition: {x: 0, y: 0.42, z: 0}
+  tableRotation: {x: 0, y: 35, z: 90}

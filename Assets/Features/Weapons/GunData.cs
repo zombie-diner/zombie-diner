@@ -38,6 +38,12 @@ public class GunData : ScriptableObject
     [Tooltip("Thickness, height and length of the simple box gun")]
     public Vector3 boxSize = new Vector3(0.1f, 0.14f, 0.4f);
 
+    [Header("Pose (editable live in Play mode)")]
+    public Vector3 heldPosition = new Vector3(0.25f, 0.1f, -0.35f);
+    public Vector3 heldRotation = Vector3.zero;
+    public Vector3 tablePosition = new Vector3(0f, 0.06f, 0f);
+    public Vector3 tableRotation = new Vector3(0f, 35f, 90f);
+
     // Makes the model as a child of parent, with no colliders so it can't block shots or movement
     public GameObject CreateModel(Transform parent)
     {
