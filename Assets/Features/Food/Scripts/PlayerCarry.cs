@@ -80,8 +80,7 @@ public class PlayerCarry : MonoBehaviour
         }
         else if (crate != null)
         {
-            Carryable fresh = crate.Spawn(holdPoint);
-            if (fresh != null) Grab(fresh);
+            Grab(crate.Spawn(holdPoint));
         }
     }
 
@@ -117,12 +116,16 @@ public class PlayerCarry : MonoBehaviour
             }
 
             //raw food goes into a nearby empty pan
-            Pan pan = FindNearestPanFor(heldIngredient);
-            if (pan != null)
+            Cookable heldCookable = Held.GetComponent<Cookable>();
+            if (heldCookable != null)
             {
-                pan.Add(heldIngredient);
-                Held = null;
-                return;
+                Pan pan = FindNearestPanFor(heldCookable);
+                if (pan != null)
+                {
+                    pan.Add(heldCookable);
+                    Held = null;
+                    return;
+                }
             }
         }
 
@@ -152,7 +155,7 @@ public class PlayerCarry : MonoBehaviour
         {
             if (!heldPan.IsEmpty && heldPan.Contents.IsCooked)
             {
-                Plate plate = FindNearestPlateFor(heldPan.Contents);
+                Plate plate = FindNearestPlateFor(heldPan.Contents.Ingredient);
                 if (plate != null)
                 {
                     plate.Add(heldPan.TakeOut());
@@ -161,7 +164,7 @@ public class PlayerCarry : MonoBehaviour
             }
             else if (heldPan.IsEmpty)
             {
-                Ingredient raw = FindNearestIngredientForPan(heldPan);
+                Cookable raw = FindNearestCookableForPan(heldPan);
                 if (raw != null)
                 {
                     heldPan.Add(raw);
@@ -298,14 +301,14 @@ public class PlayerCarry : MonoBehaviour
         Held = null;
     }
 
-    private Pan FindNearestPanFor(Ingredient ingredient)
+    private Pan FindNearestPanFor(Cookable cookable)
     {
         Pan best = null;
         float bestDistance = interactRange;
 
         foreach (Pan pan in Pan.All)
         {
-            if (pan.IsBeingCarried || !pan.CanAdd(ingredient)) continue;
+            if (pan.IsBeingCarried || !pan.CanAdd(cookable)) continue;
 
             float distance = FlatDistance(transform.position, pan.transform.position);
             if (distance <= bestDistance)
@@ -324,7 +327,7 @@ public class PlayerCarry : MonoBehaviour
 
         foreach (Pan pan in Pan.All)
         {
-            if (pan.IsBeingCarried || pan.IsEmpty || !pan.Contents.IsCooked || !plate.CanAccept(pan.Contents)) continue;
+            if (pan.IsBeingCarried || pan.IsEmpty || !pan.Contents.IsCooked || !plate.CanAccept(pan.Contents.Ingredient)) continue;
 
             float distance = FlatDistance(transform.position, pan.transform.position);
             if (distance <= bestDistance)
@@ -336,23 +339,23 @@ public class PlayerCarry : MonoBehaviour
         return best;
     }
 
-    private Ingredient FindNearestIngredientForPan(Pan pan)
+    private Cookable FindNearestCookableForPan(Pan pan)
     {
-        Ingredient best = null;
+        Cookable best = null;
         float bestDistance = interactRange;
 
         foreach (Carryable item in Carryable.All)
         {
             if (item.IsHeld || item.InContainer) continue;
 
-            Ingredient ingredient = item.GetComponent<Ingredient>();
-            if (ingredient == null || !pan.CanAdd(ingredient)) continue;
+            Cookable cookable = item.GetComponent<Cookable>();
+            if (cookable == null || !pan.CanAdd(cookable)) continue;
 
             float distance = FlatDistance(transform.position, item.transform.position);
             if (distance <= bestDistance)
             {
                 bestDistance = distance;
-                best = ingredient;
+                best = cookable;
             }
         }
         return best;

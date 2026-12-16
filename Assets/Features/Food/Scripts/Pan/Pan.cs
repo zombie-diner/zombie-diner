@@ -14,14 +14,14 @@ public class Pan : MonoBehaviour
 {
     public static readonly List<Pan> All = new List<Pan>();
 
-    [Tooltip("Where the food sits in the pan. Made automatically if empty.")]
+    [Tooltip("Point where food sits in the pan.")]
     [SerializeField] private Transform contentPoint;
 
     private Carryable carryable;
 
     public event Action Cooked;
 
-    public Ingredient Contents { get; private set; }
+    public Cookable Contents { get; private set; }
     public bool IsEmpty => Contents == null;
     public bool IsBeingCarried => carryable.IsHeld;
     public bool IsOnStove => carryable.CurrentSlot is CookingPan;
@@ -43,25 +43,25 @@ public class Pan : MonoBehaviour
     }
 
     // Only raw food that needs cooking, and only one thing at a time
-    public bool CanAdd(Ingredient ingredient)
+    public bool CanAdd(Cookable cookable)
     {
-        return IsEmpty && ingredient != null && ingredient.NeedsCooking;
+        return IsEmpty && cookable != null && cookable.NeedsCooking;
     }
 
-    public void Add(Ingredient ingredient)
+    public void Add(Cookable cookable)
     {
-        if (!CanAdd(ingredient)) return;
+        if (!CanAdd(cookable)) return;
 
-        Contents = ingredient;
-        ingredient.GetComponent<Carryable>().AttachTo(contentPoint, new Vector3(0f, ingredient.stackHeight * 0.5f, 0f));
+        Contents = cookable;
+        cookable.GetComponent<Carryable>().AttachTo(contentPoint, new Vector3(0f, cookable.Ingredient.stackHeight * 0.5f, 0f));
     }
 
     // Hand the food over (e.g. to a plate). The caller attaches it somewhere else.
     public Ingredient TakeOut()
     {
-        Ingredient food = Contents;
+        Cookable food = Contents;
         Contents = null;
-        return food;
+        return food.Ingredient;
     }
 
     // Throw away whatever is in the pan (trash bin)

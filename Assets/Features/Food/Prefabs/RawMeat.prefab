@@ -52,17 +52,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ingredient
   type: 4
   stackHeight: 0.22
-  canCook: 0
-  cookTime: 6
-  cookedType: 2
-  rawColor: {r: 0.85, g: 0.45, b: 0.45, a: 1}
-  cookedColor: {r: 0.45, g: 0.25, b: 0.12, a: 1}
-  cookedMesh: {fileID: 0}
-  canBurn: 1
-  burnTime: 5
-  burntType: 6
-  burntColor: {r: 0.12, g: 0.1, b: 0.08, a: 1}
-  burntMesh: {fileID: 0}
 --- !u!114 &6329017012608375731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,7 +121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Choppable
   chopTime: 2
-  choppedPrefab: {fileID: 5469769576974633054, guid: 695a7555b223149f9ae656008795582c, type: 3}
+  choppedPrefab: {fileID: 4546611890536414143, guid: 695a7555b223149f9ae656008795582c, type: 3}
 --- !u!65 &8270215491751375189
 BoxCollider:
   m_ObjectHideFlags: 0

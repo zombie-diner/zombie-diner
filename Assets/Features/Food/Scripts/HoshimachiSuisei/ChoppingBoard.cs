@@ -38,7 +38,7 @@ public class ChoppingBoard : TableSlot
         Carryable chopped = whole.SpawnChopped(SnapPoint.position, SnapPoint.rotation);
         Destroy(whole.gameObject);
 
-        if (chopped != null) chopped.PlaceOn(this);
+        chopped.PlaceOn(this);
         Chopped?.Invoke();
     }
 }

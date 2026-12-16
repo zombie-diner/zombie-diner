@@ -12,7 +12,7 @@ public class PanProgressBar : MonoBehaviour
 
     private void LateUpdate()
     {
-        Ingredient food = pan.Contents;
+        Cookable food = pan.Contents;
         if (food == null || food.IsBurnt)
         {
             progressBar.SetProgress(0f);
@@ -27,7 +27,7 @@ public class PanProgressBar : MonoBehaviour
         }
 
         float danger = food.BurnProgress;
-        if (!food.CanBurn || danger <= 0f)
+        if (danger <= 0f)
         {
             progressBar.SetProgress(0f);
             return;

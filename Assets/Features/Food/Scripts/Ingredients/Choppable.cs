@@ -8,8 +8,7 @@ public class Choppable : MonoBehaviour
     [Tooltip("Seconds of holding Chop to finish")]
     [SerializeField] private float chopTime = 2f;
 
-    [Tooltip("What this becomes once chopped. Needs a Carryable (e.g. the Patty or Lettuce prefab).")]
-    [SerializeField] private GameObject choppedPrefab;
+    [SerializeField] private Carryable choppedPrefab;
 
     private float progress;
 
@@ -25,19 +24,6 @@ public class Choppable : MonoBehaviour
 
     public Carryable SpawnChopped(Vector3 position, Quaternion rotation)
     {
-        if (choppedPrefab == null)
-        {
-            Debug.LogWarning(name + ": no chopped prefab assigned.");
-            return null;
-        }
-
-        GameObject chopped = Instantiate(choppedPrefab, position, rotation);
-        Carryable carryable = chopped.GetComponent<Carryable>();
-        if (carryable == null)
-        {
-            Debug.LogError(name + ": the chopped prefab needs a Carryable component.");
-            Destroy(chopped);
-        }
-        return carryable;
+        return Instantiate(choppedPrefab, position, rotation);
     }
 }

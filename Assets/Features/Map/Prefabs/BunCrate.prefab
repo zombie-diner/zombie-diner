@@ -178,4 +178,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df07ea11dc254400892d5180bb1084dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodCrate
-  foodPrefab: {fileID: 7279619996827745649, guid: c97550fb8959f4367aec7024617dd390, type: 3}
+  foodPrefab: {fileID: 3921537800078296659, guid: c97550fb8959f4367aec7024617dd390, type: 3}

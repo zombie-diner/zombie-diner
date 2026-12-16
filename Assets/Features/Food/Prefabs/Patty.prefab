@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 4878341166481331866}
   - component: {fileID: 4546611890536414143}
   - component: {fileID: 5424838263701465173}
+  - component: {fileID: 4273592373962961129}
+  - component: {fileID: 6444965614031206028}
   m_Layer: 0
   m_Name: Patty
   m_TagString: Untagged
@@ -51,17 +53,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ingredient
   type: 1
   stackHeight: 0.11
-  canCook: 1
-  cookTime: 6
-  cookedType: 2
-  rawColor: {r: 0.85, g: 0.45, b: 0.45, a: 1}
-  cookedColor: {r: 0.45, g: 0.25, b: 0.12, a: 1}
-  cookedMesh: {fileID: 2720608395318045412, guid: 3e2508ac716a21b4cb23433694f2525e, type: 3}
-  canBurn: 1
-  burnTime: 5
-  burntType: 6
-  burntColor: {r: 0.12, g: 0.1, b: 0.08, a: 1}
-  burntMesh: {fileID: -4774374933590487384, guid: 44e6afd22f75603fcbc33613e3200fdf, type: 3}
 --- !u!114 &6329017012608375731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,6 +130,44 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.58, y: 0.14, z: 0.58}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4273592373962961129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5469769576974633054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b141174fb9a2feb689b1ea0f01154feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cookable
+  cookTime: 6
+  cookedType: 2
+  canBurn: 1
+  burnDelay: 3
+  burnTime: 5
+  burntType: 6
+--- !u!114 &6444965614031206028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5469769576974633054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91b5952cb3a00f0d6adb600572a166c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookableVisuals
+  cookable: {fileID: 4273592373962961129}
+  targetRenderer: {fileID: 3491606143338215807}
+  targetMeshFilter: {fileID: 1697956017027812789}
+  rawColor: {r: 0.85, g: 0.45, b: 0.45, a: 1}
+  cookedColor: {r: 0.45, g: 0.25, b: 0.12, a: 1}
+  cookedMesh: {fileID: 2720608395318045412, guid: 3e2508ac716a21b4cb23433694f2525e, type: 3}
+  burntColor: {r: 0.12, g: 0.1, b: 0.08, a: 1}
+  burntMesh: {fileID: -4774374933590487384, guid: 44e6afd22f75603fcbc33613e3200fdf, type: 3}
 --- !u!1001 &2861255709219907067
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -208,8 +237,18 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a8bd6830fc5aef2c0b3e45ae6fde8c79, type: 3}
+--- !u!33 &1697956017027812789 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: -5754084199372789682, guid: a8bd6830fc5aef2c0b3e45ae6fde8c79, type: 3}
+  m_PrefabInstance: {fileID: 2861255709219907067}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2323718409983951376 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a8bd6830fc5aef2c0b3e45ae6fde8c79, type: 3}
+  m_PrefabInstance: {fileID: 2861255709219907067}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3491606143338215807 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: a8bd6830fc5aef2c0b3e45ae6fde8c79, type: 3}
   m_PrefabInstance: {fileID: 2861255709219907067}
   m_PrefabAsset: {fileID: 0}
