@@ -9,18 +9,31 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private InputActionReference moveActionReference; //WASD or Arrow
 
     private Rigidbody playerRB;
-    public Vector2 MoveInput { get; private set; } // public get for aiming script
+    private Transform movementCamera;
+    public Vector2 MoveInput { get; private set; }
+
+    public Vector3 MoveDirection
+    {
+        get
+        {
+            Vector3 right = movementCamera != null
+                ? Vector3.ProjectOnPlane(movementCamera.right, Vector3.up).normalized
+                : Vector3.right;
+            Vector3 forward = Vector3.Cross(right, Vector3.up);
+            return right * MoveInput.x + forward * MoveInput.y;
+        }
+    }
     private Vector3 currentVelocity;
 
     private void Awake()
     {
         playerRB = GetComponent<Rigidbody>();
+        movementCamera = Camera.main?.transform;
     }
 
     void FixedUpdate()
     {
-        Vector3 moveInput3d = new Vector3(MoveInput.x, 0, MoveInput.y); //converting Vector2 into Vector 3
-        Vector3 desiredVelocity = Vector3.ClampMagnitude(moveInput3d, 1f) * movSpeed; //The max speed normalized
+        Vector3 desiredVelocity = Vector3.ClampMagnitude(MoveDirection, 1f) * movSpeed;
 
         //accelerate or deaccelerate from current velocity to desired velocity
         currentVelocity = Vector3.MoveTowards(currentVelocity, desiredVelocity, movAccel * Time.fixedDeltaTime);

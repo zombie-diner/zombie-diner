@@ -66,10 +66,10 @@ public class PlayerAiming : MonoBehaviour
         // direction of their current intended movement direction
         if (!IsAiming)
         {
-            Vector2 input = movement.MoveInput;
-            if (SignificantChange(input.sqrMagnitude))
+            Vector3 direction = movement.MoveDirection;
+            if (SignificantChange(direction.sqrMagnitude))
             {
-                AimDirection = new Vector3(input.x, 0f, input.y).normalized;
+                AimDirection = direction.normalized;
             }
             return;
         }
