@@ -56,18 +56,10 @@ public class GameManager : MonoBehaviour
 
         PlayerHealth = maxPlayerHealth;
         Money = startingMoney;
-
-        // If the fields weren't filled in, use the ones in the scene
-        if (waveSpawner == null) waveSpawner = FindAnyObjectByType<WaveSpawner>();
-        if (orderManager == null) orderManager = FindAnyObjectByType<OrderManager>();
-
-        // The game manager decides when waves start and end now
-        if (waveSpawner != null) waveSpawner.UseGameManagerControl();
     }
 
     private void OnEnable()
     {
-        if (orderManager == null) return;
         orderManager.OrderServed += HandleOrderServed;
         orderManager.OrderFailed += HandleOrderFailed;
         orderManager.WaveOrdersDone += HandleWaveOrdersDone;
@@ -75,7 +67,6 @@ public class GameManager : MonoBehaviour
 
     private void OnDisable()
     {
-        if (orderManager == null) return;
         orderManager.OrderServed -= HandleOrderServed;
         orderManager.OrderFailed -= HandleOrderFailed;
         orderManager.WaveOrdersDone -= HandleWaveOrdersDone;
@@ -88,17 +79,12 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (uiManager != null)
-        {
-            uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
-            uiManager.UpdateCash(Money);
-        }
+        uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        uiManager.UpdateCash(Money);
 
         // Screens that build themselves; add them if nobody put them in the scene
         if (FindAnyObjectByType<OrderTicketsUI>() == null) new GameObject("OrderTicketsUI").AddComponent<OrderTicketsUI>();
-        if (FindAnyObjectByType<GameOverScreen>() == null) new GameObject("GameOverScreen").AddComponent<GameOverScreen>();
 
-        if (orderManager == null) Debug.LogWarning("GameManager: no OrderManager assigned, waves will never end.");
         BeginIntermission(firstWaveDelay);
     }
 
@@ -121,7 +107,7 @@ public class GameManager : MonoBehaviour
             string text = CurrentWave == 0
                 ? $"Get ready! Wave 1 in {seconds}"
                 : $"Wave {CurrentWave} done! Next wave in {seconds}";
-            if (uiManager != null) uiManager.UpdateWave(text);
+            uiManager.UpdateWave(text);
         }
     }
 
@@ -132,9 +118,9 @@ public class GameManager : MonoBehaviour
         CurrentWave = wave;
         State = GameState.Wave;
 
-        if (waveSpawner != null) waveSpawner.StartWave(wave);
-        if (orderManager != null) orderManager.StartWave(wave);
-        if (uiManager != null) uiManager.UpdateWave($"Wave {wave}");
+        waveSpawner.StartWave(wave);
+        orderManager.StartWave(wave);
+        uiManager.UpdateWave($"Wave {wave}");
 
         OnWaveStart?.Invoke(wave);
     }
@@ -152,7 +138,7 @@ public class GameManager : MonoBehaviour
         if (State != GameState.Wave) return;
 
         // Every order for this wave is finished: clear the zombies and take a break
-        if (waveSpawner != null) waveSpawner.StopWave(clearZombies: true);
+        waveSpawner.StopWave(clearZombies: true);
         BeginIntermission(intermissionTime);
     }
 
@@ -178,7 +164,7 @@ public class GameManager : MonoBehaviour
     public void AddMoney(int amount)
     {
         Money = Mathf.Max(0, Money + amount);
-        if (uiManager != null) uiManager.UpdateCash(Money);
+        uiManager.UpdateCash(Money);
         OnMoneyChanged?.Invoke(Money);
     }
 
@@ -197,7 +183,7 @@ public class GameManager : MonoBehaviour
         if (IsPlayerDead || State == GameState.GameOver) return;
 
         PlayerHealth = Mathf.Max(0f, PlayerHealth - Mathf.Max(0f, amount));
-        if (uiManager != null) uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
 
         if (IsPlayerDead) GameOver("The zombies got you");
     }
@@ -209,7 +195,7 @@ public class GameManager : MonoBehaviour
         if (!CanHeal) return;
 
         PlayerHealth = Mathf.Min(maxPlayerHealth, PlayerHealth + Mathf.Max(0f, amount));
-        if (uiManager != null) uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
     }
 
     // ---- Game over ----
@@ -221,16 +207,19 @@ public class GameManager : MonoBehaviour
         State = GameState.GameOver;
         GameOverReason = reason;
 
-        if (waveSpawner != null) waveSpawner.StopWave();
-        if (orderManager != null) orderManager.Stop();
-        DisablePlayer();
+        waveSpawner.StopWave();
+        orderManager.Stop();
+        SetPlayerControlsEnabled(false);
 
         Time.timeScale = 0f; // freeze everything behind the game over screen
         OnGameOver?.Invoke();
     }
 
-    public void Restart()
+    public static bool ShowStartMenuOnLoad { get; set; } = true;
+
+    public void Restart(bool showStartMenu = false)
     {
+        ShowStartMenuOnLoad = showStartMenu;
         Time.timeScale = 1f;
         Scene scene = SceneManager.GetActiveScene();
 
@@ -243,18 +232,18 @@ public class GameManager : MonoBehaviour
 #endif
     }
 
-    private void DisablePlayer()
+    public void SetPlayerControlsEnabled(bool enabled)
     {
         GameObject player = GameObject.FindWithTag("Player");
         if (player == null) return;
 
-        // Turn off everything that lets the player act
+        // Turn off/on everything that lets the player act
         foreach (MonoBehaviour script in player.GetComponents<MonoBehaviour>())
         {
             if (script is PlayerMovement || script is PlayerAiming || script is PlayerShooting ||
                 script is PlayerCarry || script is PlayerChop)
             {
-                script.enabled = false;
+                script.enabled = enabled;
             }
         }
     }
