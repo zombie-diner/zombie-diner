@@ -8,7 +8,6 @@ public class PlayerShooting : MonoBehaviour
 {
     [SerializeField] private InputActionReference attackActionReference;
     [SerializeField] private GunData pistol;
-    [SerializeField] private Renderer standardAimMarker;
     [SerializeField] private LineRenderer grenadeAimMarker;
     [SerializeField] private LineRenderer tracerPrefab;
     [SerializeField] private float shotRadius = 0.1f; // thickness of the shot
@@ -87,7 +86,6 @@ public class PlayerShooting : MonoBehaviour
         HideTracers();
         muzzleFlashLight.enabled = false;
         grenadeAimMarker.enabled = false;
-        standardAimMarker.enabled = true;
     }
 
     private void Update()
@@ -150,7 +148,6 @@ public class PlayerShooting : MonoBehaviour
     {
         GunData gun = CurrentGun;
         bool showGrenadeAim = gun.grenadeProjectile != null;
-        standardAimMarker.enabled = !showGrenadeAim;
         if (!showGrenadeAim)
         {
             grenadeAimMarker.enabled = false;
