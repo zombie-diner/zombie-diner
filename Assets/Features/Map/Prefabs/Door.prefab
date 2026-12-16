@@ -159,6 +159,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  openSound: {fileID: 8300000, guid: 43d2fd016560e958c8715749e088d0a4, type: 3}
+  closeSound: {fileID: 8300000, guid: 83c27bf848dd833529b66a227231f362, type: 3}
+  soundVolume: 0.65
 --- !u!1 &3020948769349480530
 GameObject:
   m_ObjectHideFlags: 0

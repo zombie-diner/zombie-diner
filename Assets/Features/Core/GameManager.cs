@@ -31,6 +31,11 @@ public class GameManager : MonoBehaviour
     [Tooltip("Game over after this many failed orders in total. 0 = never.")]
     [SerializeField] private int maxFailedOrders = 3;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource; // need this to make wave sound a global sound
+    [SerializeField] private AudioClip waveStartSound;
+    [SerializeField] private float waveStartVolume = 0.7f;
+
     public float PlayerHealth { get; private set; }
     public bool IsPlayerDead => PlayerHealth <= 0f;
 
@@ -119,6 +124,8 @@ public class GameManager : MonoBehaviour
         waveSpawner.StartWave(wave);
         orderManager.StartWave(wave);
         uiManager.UpdateWave($"Wave {wave}");
+        if (waveStartSound != null)
+            sfxSource.PlayOneShot(waveStartSound, waveStartVolume);
 
         OnWaveStart?.Invoke(wave);
     }

@@ -9,6 +9,11 @@ public class KitchenDoor : MonoBehaviour
     [SerializeField, Min(0.05f)] private float swingDuration = 0.6f;
     [SerializeField] private AnimationCurve swingCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
+    [SerializeField] private float soundVolume = 0.65f;
+
     private float progress; // 0 = closed, 1 = open
     private float target;
 
@@ -40,9 +45,21 @@ public class KitchenDoor : MonoBehaviour
         ApplyRotation();
     }
 
-    private void Open(int wave) => target = 1f;
-    private void Close(int nextWave) => target = 0f;
-    private void CloseNow() => target = 0f;
+    private void Open(int wave)
+    {
+        if (target < 1f && openSound != null)
+            AudioSource.PlayClipAtPoint(openSound, transform.position, soundVolume);
+        target = 1f;
+    }
+
+    private void Close(int nextWave) => CloseNow();
+
+    private void CloseNow()
+    {
+        if (target > 0f && closeSound != null)
+            AudioSource.PlayClipAtPoint(closeSound, transform.position, soundVolume);
+        target = 0f;
+    }
 
     private void ApplyRotation()
     {
