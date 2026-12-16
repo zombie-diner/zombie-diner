@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Player")]
+    [SerializeField] private GameObject player;
     [SerializeField, Min(1f)] private float maxPlayerHealth = 100f;
     [SerializeField] private UIManager uiManager;
 
@@ -231,9 +232,6 @@ public class GameManager : MonoBehaviour
 
     public void SetPlayerControlsEnabled(bool enabled)
     {
-        GameObject player = GameObject.FindWithTag("Player");
-        if (player == null) return;
-
         // Turn off/on everything that lets the player act
         foreach (MonoBehaviour script in player.GetComponents<MonoBehaviour>())
         {

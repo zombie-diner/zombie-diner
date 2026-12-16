@@ -18,8 +18,8 @@ public class ServingTable : TableSlot
         Recipe recipe = FindMatching(plate);
         if (recipe == null) return false;
 
-        // With an OrderManager in the scene, only take dishes someone actually ordered
-        return OrderManager.Instance == null || OrderManager.Instance.WantsDish(recipe);
+        // Only take dishes someone actually ordered
+        return OrderManager.Instance.WantsDish(recipe);
     }
 
     protected override void OnPlaced(Carryable item)
@@ -30,7 +30,7 @@ public class ServingTable : TableSlot
         if (served != null)
         {
             Debug.Log("Served: " + served.recipeName);
-            if (OrderManager.Instance != null) OrderManager.Instance.TryServe(served);
+            OrderManager.Instance.TryServe(served);
             if (serveSound != null) AudioSource.PlayClipAtPoint(serveSound, transform.position, 0.65f);
             Served?.Invoke(served);
         }

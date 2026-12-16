@@ -28,7 +28,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0.85, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 450581222853222732}
   m_Father: {fileID: 7140694227812821901}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8227083034481437240
@@ -133,7 +134,6 @@ GameObject:
   - component: {fileID: 3827199355813406395}
   - component: {fileID: 4782068053053354251}
   - component: {fileID: 1963289079673292198}
-  - component: {fileID: 3543618376946973796}
   m_Layer: 0
   m_Name: GrenadeLauncherCounter
   m_TagString: Untagged
@@ -212,16 +212,77 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TableSlot
   snapPoint: {fileID: 1387377115459929418}
---- !u!114 &3543618376946973796
-MonoBehaviour:
+  item: {fileID: 8073058492696810624}
+--- !u!1001 &2093284279404300671
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1387377115459929418}
+    m_Modifications:
+    - target: {fileID: 1165189834851676574, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_Name
+      value: GrenadeLauncherPickup
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+--- !u!4 &450581222853222732 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1966982090728482867, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+  m_PrefabInstance: {fileID: 2093284279404300671}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8714430621529424834}
+--- !u!114 &8073058492696810624 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7855849068279979519, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
+  m_PrefabInstance: {fileID: 2093284279404300671}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 948cd37975a94367bca763ad100b286f, type: 3}
+  m_Script: {fileID: 11500000, guid: 5ecddfa52ca5143158fa99d55c4564b3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GunCounter
-  gun: {fileID: 11400000, guid: bc171deec6304a958d092d7e6cbe544b, type: 2}
+  m_EditorClassIdentifier: Assembly-CSharp::Carryable

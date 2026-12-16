@@ -27,8 +27,7 @@ MonoBehaviour:
   projectileSpeed: 22
   blastSound: {fileID: 8300000, guid: f49573a2d2ae41c9b183dae94da09146, type: 3}
   modelPrefab: {fileID: 560520056543248557, guid: 67aa807f57eeab4bda6553f9a17ef13f, type: 3}
-  color: {r: 0.23, g: 0.31, b: 0.22, a: 1}
-  boxSize: {x: 0.23, y: 0.24, z: 0.62}
+  pickupPrefab: {fileID: 6415412177431332334, guid: fc1ecec16aac51e3ba10d1f30e13c090, type: 3}
   heldPosition: {x: 0, y: -0.12, z: -0.18}
   heldRotation: {x: -100, y: 0, z: 0}
   tablePosition: {x: 0, y: -0.15, z: 0}

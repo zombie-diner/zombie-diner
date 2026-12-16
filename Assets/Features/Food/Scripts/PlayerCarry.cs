@@ -30,14 +30,12 @@ public class PlayerCarry : MonoBehaviour
 
     private void OnEnable()
     {
-        if (interactAction == null) return;
         interactAction.action.Enable();
         interactAction.action.performed += OnInteract;
     }
 
     private void OnDisable()
     {
-        if (interactAction == null) return;
         interactAction.action.performed -= OnInteract;
         interactAction.action.Disable();
     }

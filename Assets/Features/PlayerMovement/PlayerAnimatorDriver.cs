@@ -57,8 +57,6 @@ public class PlayerAnimatorDriver : MonoBehaviour
 
     private void Update()
     {
-        if (animator == null) return;
-
         float speed = 0f;
         if (body != null)
         {
@@ -124,21 +122,21 @@ public class PlayerAnimatorDriver : MonoBehaviour
 
     private void TriggerShoot()
     {
-        if (animator != null) animator.SetTrigger(ShootHash);
+        animator.SetTrigger(ShootHash);
     }
 
     private void TriggerThrow()
     {
-        if (animator != null) animator.SetTrigger(ThrowHash);
+        animator.SetTrigger(ThrowHash);
     }
 
     private void TriggerPickUp()
     {
-        if (animator != null) animator.SetTrigger(PickUpHash);
+        animator.SetTrigger(PickUpHash);
     }
 
     private void TriggerHit()
     {
-        if (animator != null) animator.SetTrigger(HitHash);
+        animator.SetTrigger(HitHash);
     }
 }

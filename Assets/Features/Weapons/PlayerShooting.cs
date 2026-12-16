@@ -7,15 +7,15 @@ using UnityEngine.InputSystem;
 public class PlayerShooting : MonoBehaviour
 {
     [SerializeField] private InputActionReference attackActionReference;
-    [Tooltip("Optional. Uses the default Gun Data values if empty.")]
     [SerializeField] private GunData pistol;
     [SerializeField] private Renderer standardAimMarker;
+    [SerializeField] private LineRenderer grenadeAimMarker;
+    [SerializeField] private LineRenderer tracerPrefab;
     [SerializeField] private float shotRadius = 0.1f; // thickness of the shot
     [SerializeField] private float tracerTime = 0.05f;
 
-    [Header("Where the gun shows (x = right, z = forward)")]
+    [Header("Gun mount point")]
     [SerializeField] private Transform pistolMount;
-    [SerializeField] private Vector3 pistolOffset = new Vector3(0.5f, 0f, 0.45f);
 
     public Transform PistolMount => pistolMount;
 
@@ -23,13 +23,10 @@ public class PlayerShooting : MonoBehaviour
     private PlayerCarry carry;
     private IDamageable playerHealth;
 
-    private Transform gunPivot;
     private GameObject pistolModel;
     private GunPickup displayedGun;
     private int displayedRounds = -1;
-    private LineRenderer grenadeAimMarker;
     private readonly List<LineRenderer> tracers = new List<LineRenderer>();
-    private Material tracerMaterial;
     private float hideTracersTime;
     private float nextShotTime;
 
@@ -51,40 +48,27 @@ public class PlayerShooting : MonoBehaviour
         aiming = GetComponent<PlayerAiming>();
         carry = GetComponent<PlayerCarry>();
         playerHealth = GetComponent<IDamageable>();
-        if (pistol == null) pistol = ScriptableObject.CreateInstance<GunData>();
-
-        gunPivot = new GameObject("GunPivot").transform;
-        gunPivot.SetParent(transform, false);
-        tracerMaterial = new Material(Shader.Find("Sprites/Default"));
     }
 
     private void Start()
     {
-        if (pistolMount != null)
-        {
-            pistolModel = pistol.CreateModel(pistolMount);
-            pistolModel.transform.localPosition = Vector3.zero;
-            pistolModel.transform.localRotation = Quaternion.identity;
-        }
-        else
-        {
-            pistolModel = pistol.CreateModel(gunPivot);
-            pistolModel.transform.localPosition = pistolOffset;
-        }
+        pistolModel = Instantiate(pistol.modelPrefab, pistolMount, false);
+        pistolModel.transform.localPosition = Vector3.zero;
+        pistolModel.transform.localRotation = Quaternion.identity;
         UpdateHud(HeldGun);
     }
 
     private void OnEnable()
     {
-        if (attackActionReference != null) attackActionReference.action.Enable();
+        attackActionReference.action.Enable();
     }
 
     private void OnDisable()
     {
-        if (attackActionReference != null) attackActionReference.action.Disable();
+        attackActionReference.action.Disable();
         HideTracers();
-        if (grenadeAimMarker != null) grenadeAimMarker.enabled = false;
-        if (standardAimMarker != null) standardAimMarker.enabled = true;
+        grenadeAimMarker.enabled = false;
+        standardAimMarker.enabled = true;
     }
 
     private void Update()
@@ -108,7 +92,7 @@ public class PlayerShooting : MonoBehaviour
         if (rounds == 0) return;
 
         // Hold to keep firing
-        if (attackActionReference != null && attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
+        if (attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
         {
             GunData gun = heldGun != null ? heldGun.Gun : pistol;
             nextShotTime = Time.time + gun.fireRate;
@@ -125,17 +109,13 @@ public class PlayerShooting : MonoBehaviour
 
     public void GiveBigGun(GunData gun)
     {
-        if (CanTakeGun) carry.Grab(GunPickup.Spawn(gun));
+        if (CanTakeGun) carry.Grab(Instantiate(gun.pickupPrefab).GetComponent<Carryable>());
     }
 
     private void LateUpdate()
     {
-        gunPivot.rotation = Quaternion.LookRotation(aiming.AimDirection, Vector3.up);
-        if (pistolMount != null && pistolModel != null && pistol != null)
-        {
-            pistolModel.transform.localPosition = pistol.heldPosition;
-            pistolModel.transform.localRotation = Quaternion.Euler(pistol.heldRotation);
-        }
+        pistolModel.transform.localPosition = pistol.heldPosition;
+        pistolModel.transform.localRotation = Quaternion.Euler(pistol.heldRotation);
         UpdateGrenadeAim();
     }
 
@@ -143,26 +123,14 @@ public class PlayerShooting : MonoBehaviour
     {
         GunData gun = CurrentGun;
         bool showGrenadeAim = gun.grenadeProjectile != null;
-        if (standardAimMarker != null) standardAimMarker.enabled = !showGrenadeAim;
+        standardAimMarker.enabled = !showGrenadeAim;
         if (!showGrenadeAim)
         {
-            if (grenadeAimMarker != null) grenadeAimMarker.enabled = false;
+            grenadeAimMarker.enabled = false;
             return;
         }
 
-        const int segments = 32;
-        if (grenadeAimMarker == null)
-        {
-            GameObject marker = new GameObject("Grenade Aim");
-            marker.transform.SetParent(transform, false);
-            grenadeAimMarker = marker.AddComponent<LineRenderer>();
-            grenadeAimMarker.loop = true;
-            grenadeAimMarker.positionCount = segments;
-            grenadeAimMarker.startWidth = grenadeAimMarker.endWidth = 0.045f;
-            grenadeAimMarker.sharedMaterial = tracerMaterial;
-            grenadeAimMarker.startColor = grenadeAimMarker.endColor = new Color(1f, 0.6f, 0.2f);
-        }
-
+        int segments = grenadeAimMarker.positionCount;
         Vector3 center = GetGrenadeImpact(gun);
         center.y = GrenadeAimHeight;
         for (int i = 0; i < segments; i++)
@@ -177,7 +145,6 @@ public class PlayerShooting : MonoBehaviour
     private void UpdateHud(GunPickup gun)
     {
         displayedRounds = gun != null ? gun.Rounds : -1;
-        if (UIManager.Instance == null) return;
         string text = gun == null ? pistol.gunName :
             displayedRounds == 0 ? $"{gun.Gun.gunName} Reloading" : $"{gun.Gun.gunName} {displayedRounds} / ∞";
         UIManager.Instance.UpdateWeapon(text);
@@ -258,14 +225,7 @@ public class PlayerShooting : MonoBehaviour
     {
         while (tracers.Count <= index)
         {
-            GameObject tracerObject = new GameObject("Tracer");
-            tracerObject.transform.SetParent(transform, false);
-            LineRenderer line = tracerObject.AddComponent<LineRenderer>();
-            line.useWorldSpace = true;
-            line.positionCount = 2;
-            line.startWidth = line.endWidth = 0.08f;
-            line.sharedMaterial = tracerMaterial;
-            line.startColor = line.endColor = Color.yellow;
+            LineRenderer line = Instantiate(tracerPrefab, transform);
             line.enabled = false;
             tracers.Add(line);
         }

@@ -33,7 +33,6 @@ public class UIManager : MonoBehaviour
     // Gun name, plus shots left if it isn't infinite
     public void UpdateWeapon(string text)
     {
-        if (ammoText == null) return;
         ammoText.textWrappingMode = TextWrappingModes.NoWrap;
         ammoText.text = text;
     }

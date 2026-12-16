@@ -42,7 +42,6 @@ public class PlayerMovement : MonoBehaviour
 
     void OnEnable()
     {
-        if(moveActionReference == null) return;
         moveActionReference.action.Enable();
         moveActionReference.action.performed += OnMovePerformed;
         moveActionReference.action.canceled += OnMoveCanceled;
@@ -50,7 +49,6 @@ public class PlayerMovement : MonoBehaviour
 
     void OnDisable()
     {
-        if(moveActionReference == null) return;
         moveActionReference.action.performed -= OnMovePerformed;
         moveActionReference.action.canceled -= OnMoveCanceled;
         moveActionReference.action.Disable();

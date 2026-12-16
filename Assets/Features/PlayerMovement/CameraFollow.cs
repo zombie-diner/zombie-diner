@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 // Follows the player. Scroll to zoom, drag the middle mouse button to orbit, and click it to reset.
 public class CameraFollow : MonoBehaviour
 {
-    [Tooltip("Leave empty to follow the object tagged Player")]
     [SerializeField] private Transform target;
 
     [Tooltip("How far the camera sits from the player along its view direction")]
@@ -33,19 +32,6 @@ public class CameraFollow : MonoBehaviour
 
     private void Start()
     {
-        if (target == null)
-        {
-            GameObject player = GameObject.FindWithTag("Player");
-            if (player != null) target = player.transform;
-        }
-
-        if (target == null)
-        {
-            Debug.LogWarning("CameraFollow: no target to follow.");
-            enabled = false;
-            return;
-        }
-
         defaultRotation = transform.rotation;
         zoomDistance = targetDistance = distance;
         followPosition = target.position;

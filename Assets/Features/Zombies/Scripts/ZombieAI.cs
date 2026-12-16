@@ -96,7 +96,6 @@ public class ZombieAI : MonoBehaviour, IDamageable
 
     protected virtual Transform FindNearestPlayer() //new protected virtual
     {
-        // TEMP: uses the "Player" tag. Swap to the team's player registry once it exists.
         GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
         Transform nearest = null;
         float best = float.MaxValue;
@@ -137,7 +136,6 @@ public class ZombieAI : MonoBehaviour, IDamageable
     // weapons person finishes the shared health system, only this method needs to change.
     protected virtual void DamageTarget(Transform victim, int amount)
     {
-        // TODO: replace with shared IDamageable/Health once weapons person sets it up
         if (victim.TryGetComponent<IDamageable>(out var damageable))
             damageable.TakeDamage(amount, gameObject);
         Debug.Log($"{name} attacks {victim.name} for {amount} damage");

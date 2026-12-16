@@ -8,6 +8,6 @@ public sealed class GunCounter : MonoBehaviour
     private void Start()
     {
         TableSlot counter = GetComponent<TableSlot>();
-        if (gun != null && counter.IsFree) GunPickup.Spawn(gun).PlaceOn(counter);
+        if (counter.IsFree) Instantiate(gun.pickupPrefab).GetComponent<Carryable>().PlaceOn(counter);
     }
 }
