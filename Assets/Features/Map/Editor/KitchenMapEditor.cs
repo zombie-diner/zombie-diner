@@ -376,7 +376,7 @@ public class KitchenMapEditor : Editor
         Vector3 floorSize = new Vector3(map.width * cell, 0.1f, map.height * cell);
         if (map.floorModel == null)
         {
-            GameObject floor = Block("Floor", parent, Vector3.zero, floorSize, Mat(KitchenMap.Floor));
+            GameObject floor = Block("Floor", parent, Vector3.zero, floorSize, Mat(KitchenMap.Floor), walkable: true);
             floor.transform.localPosition = new Vector3(0f, -0.1f, 0f);
             return;
         }
@@ -431,12 +431,20 @@ public class KitchenMapEditor : Editor
 
     // A box with its pivot at floor level: collider on the root, visual model (3D prefab or cube) as a child
     private static GameObject Block(string objectName, Transform parent, Vector3 localPos, Vector3 size, Material material,
-        GameObject modelPrefab = null, float yRotation = 0f, Vector3? explicitScale = null, bool fitHeightExact = false)
+        GameObject modelPrefab = null, float yRotation = 0f, Vector3? explicitScale = null, bool fitHeightExact = false,
+        bool walkable = false)
     {
         GameObject root = new GameObject(objectName);
         root.transform.SetParent(parent, false);
         root.transform.localPosition = localPos;
         GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic);
+
+        if (!walkable)
+        {
+            NavMeshModifier modifier = root.AddComponent<NavMeshModifier>();
+            modifier.overrideArea = true;
+            modifier.area = 1; // Not Walkable
+        }
 
         if (modelPrefab != null)
         {
