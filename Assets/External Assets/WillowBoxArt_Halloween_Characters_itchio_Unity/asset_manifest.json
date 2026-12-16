@@ -1,0 +1,92 @@
+{
+ "creator": "WillowBoxArt",
+ "store": "itch.io",
+ "package": "itchio_Unity",
+ "assets": [
+  {
+   "member": "Documentation/Compatibility_Report.md",
+   "sha256": "0b90bc63512457896a61e4451131b60a4d1f2d397705e284d08edf97a1a3ddbf",
+   "bytes": 5458
+  },
+  {
+   "member": "LICENSE.txt",
+   "sha256": "b9551295ff6d5e81b9de704666a075907940371bbcab583a6933d4410dbfaca8",
+   "bytes": 532
+  },
+  {
+   "member": "README.md",
+   "sha256": "91617c6e31cdbb2ba996309315f66d95f48e917a8a9c922a95967e8f6666cb45",
+   "bytes": 1181
+  },
+  {
+   "member": "Unity/README.md",
+   "sha256": "5ec9e4f0512ffbd8982810b72da2247b45a4a2a9d369927a27c43fe791895252",
+   "bytes": 1634
+  },
+  {
+   "member": "Unity/Rigged_Models/Textures/WBA_GradientAtlas_Halloween_v1.png",
+   "sha256": "eb328ba42b936f6e50db845ae3f0360490ef81189182e69716985e9f2837f54c",
+   "bytes": 988946
+  },
+  {
+   "member": "Unity/Rigged_Models/WBA_MonsterPlant_Rigged.fbx",
+   "sha256": "9ce85c7321f329a079c8d54553db1d01627763408c381098d96d2b04c54a1958",
+   "bytes": 1637291
+  },
+  {
+   "member": "Unity/Rigged_Models/WBA_Mummy_Rigged.fbx",
+   "sha256": "486ff757c87e2d0ea410d70194b8e8cf9bf1b38c8e8b2bff433d9114d1f0acd6",
+   "bytes": 1625080
+  },
+  {
+   "member": "Unity/Rigged_Models/WBA_Skeleton_Rigged.fbx",
+   "sha256": "a35442c84beb398b5c1a9f8dd0a9c06b9bdb473ac5de47760f97fa3b864a014d",
+   "bytes": 1511170
+  },
+  {
+   "member": "Unity/Rigged_Models/WBA_Witch_Rigged.fbx",
+   "sha256": "a1f27e0c4582eeac13a7e6c637cda19b0354735e92139eed67bbaed6e5bd38fe",
+   "bytes": 1623208
+  },
+  {
+   "member": "Unity/Rigged_Models/WBA_Zombie_Rigged.fbx",
+   "sha256": "460ac3f02bb85e91dd1b4574a5ca9c014a638be5687849b7b4d3cf1919425dff",
+   "bytes": 1706809
+  },
+  {
+   "member": "Unity/TPose/Textures/WBA_GradientAtlas_Halloween_v1.png",
+   "sha256": "eb328ba42b936f6e50db845ae3f0360490ef81189182e69716985e9f2837f54c",
+   "bytes": 988946
+  },
+  {
+   "member": "Unity/TPose/WBA_MonsterPlant_Unrigged_TPose.fbx",
+   "sha256": "a2c0b3bc093638545940e51d96d66ee1e5492d4578f10b180667d9665670baf1",
+   "bytes": 1461474
+  },
+  {
+   "member": "Unity/TPose/WBA_Mummy_Unrigged_TPose.fbx",
+   "sha256": "7b9243af55f3bd153f17c299a613cd359d7b906957996b6a0e17dea3dc673f52",
+   "bytes": 1456441
+  },
+  {
+   "member": "Unity/TPose/WBA_Skeleton_Unrigged_TPose.fbx",
+   "sha256": "14cefc410498d3e8834664396386a52bd3e2139c37ca3f8cfa6e0245f7422fa0",
+   "bytes": 1360086
+  },
+  {
+   "member": "Unity/TPose/WBA_Witch_Unrigged_TPose.fbx",
+   "sha256": "bc902d4c59273eadaccff415c7410f2d25a8267349737b5ab16e648e47f16d83",
+   "bytes": 1462928
+  },
+  {
+   "member": "Unity/TPose/WBA_Zombie_Unrigged_TPose.fbx",
+   "sha256": "10fe5d7fe5b6e18896cb6e3614e6db3556acd2e2f0435eea126304999a2a91c0",
+   "bytes": 2380471
+  },
+  {
+   "member": "Unity/WBA_Halloween_Characters.unitypackage",
+   "sha256": "c8eec852de98cc3a422be418562aab16cd8511ba877d13f2545c0c2351afbeda",
+   "bytes": 9471180
+  }
+ ]
+}
