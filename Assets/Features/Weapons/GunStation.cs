@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Sells one gun. Press E next to it with no food in your hands to buy the gun,
-// or to refill it if you already own it.
+// Sells one gun. Press E next to it with empty hands to buy and pick up the gun.
 public class GunStation : ShopStation
 {
     [SerializeField] private GunData gun;
@@ -12,7 +11,7 @@ public class GunStation : ShopStation
 
     protected override bool IsNeeded(PlayerShooting player)
     {
-        return player.NeedsGun(gun);
+        return player.CanTakeGun;
     }
 
     protected override void Give(PlayerShooting player)

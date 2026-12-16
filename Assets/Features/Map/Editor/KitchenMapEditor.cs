@@ -267,13 +267,23 @@ public class KitchenMapEditor : Editor
                     case KitchenMap.ShotgunStation:
                         Guns("Shotgun Station" + suffix, root.transform, pos, counterSize, symbol, map.shotgun);
                         break;
+                    case KitchenMap.FreeShotgunCounter:
+                        StockGunCounter("Shotgun Counter" + suffix, root.transform, pos, counterSize, map.shotgun);
+                        break;
                     case KitchenMap.RifleStation:
                         Guns("Rifle Station" + suffix, root.transform, pos, counterSize, symbol, map.rifle);
                         break;
+                    case KitchenMap.FreeRifleCounter:
+                        StockGunCounter("Rifle Counter" + suffix, root.transform, pos, counterSize, map.rifle);
+                        break;
+
+                    case KitchenMap.GrenadeLauncherCounter:
+                        StockGunCounter("Grenade Launcher Counter" + suffix, root.transform, pos, counterSize, map.grenadeLauncher);
+                        break;
 
                     case KitchenMap.HealthStation:
-                        Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
-                            .AddComponent<HealthStation>();
+                        SetPurchaseSound(Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
+                            .AddComponent<HealthStation>());
                         break;
 
                     case KitchenMap.Serving:
@@ -410,6 +420,26 @@ public class KitchenMapEditor : Editor
         SerializedObject so = new SerializedObject(station);
         so.FindProperty("gun").objectReferenceValue = gun;
         so.ApplyModifiedPropertiesWithoutUndo();
+        SetPurchaseSound(station);
+    }
+
+    private static void StockGunCounter(string objectName, Transform parent, Vector3 localPos, Vector3 size, GunData gun)
+    {
+        if (gun == null) Debug.LogWarning($"KitchenMap: {objectName} has no gun assigned.");
+
+        TableSlot slot = Station<TableSlot>(objectName, parent, localPos, size, KitchenMap.Counter);
+        GunCounter station = slot.gameObject.AddComponent<GunCounter>();
+        SerializedObject so = new SerializedObject(station);
+        so.FindProperty("gun").objectReferenceValue = gun;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetPurchaseSound(ShopStation station)
+    {
+        SerializedObject settings = new SerializedObject(station);
+        settings.FindProperty("purchaseSound").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Features/Audio/Stations/Purchase.ogg");
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void SetArray(Object target, string property, Object[] values)
@@ -458,6 +488,7 @@ public class KitchenMapEditor : Editor
 
         if (map.shotgun == null) map.shotgun = FindGun("Shotgun");
         if (map.rifle == null) map.rifle = FindGun("Rifle");
+        if (map.grenadeLauncher == null) map.grenadeLauncher = FindGun("Grenade Launcher");
 
         if (map.servingRecipes == null || map.servingRecipes.Length == 0)
         {

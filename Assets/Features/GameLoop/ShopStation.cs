@@ -14,6 +14,8 @@ public abstract class ShopStation : MonoBehaviour
     [SerializeField] private Color canBuyColor = Color.white;
     [SerializeField] private Color tooExpensiveColor = new Color(1f, 0.4f, 0.35f);
 
+    [SerializeField] private AudioClip purchaseSound;
+
     private Transform display;
     private TextMeshPro label;
     private Camera cam;
@@ -82,5 +84,6 @@ public abstract class ShopStation : MonoBehaviour
         if (GameManager.Instance != null && !GameManager.Instance.TrySpend(Price)) return;
 
         Give(player);
+        if (purchaseSound != null) AudioSource.PlayClipAtPoint(purchaseSound, transform.position, 0.65f);
     }
 }

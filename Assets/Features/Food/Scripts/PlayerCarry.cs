@@ -52,10 +52,8 @@ public class PlayerCarry : MonoBehaviour
 
     private void PickUp()
     {
-        // The big gun needs both hands: no food while it's out, but shop stations still work
-        bool handsFull = shooting != null && shooting.BigGunOut;
-        Carryable item = handsFull ? null : FindNearestItem();
-        FoodCrate crate = handsFull ? null : FindNearestCrate();
+        Carryable item = FindNearestItem();
+        FoodCrate crate = FindNearestCrate();
 
         // Buy something if a shop station is the closest thing
         ShopStation station = FindNearestShop();
@@ -85,7 +83,7 @@ public class PlayerCarry : MonoBehaviour
         }
     }
 
-    private void Grab(Carryable item)
+    internal void Grab(Carryable item)
     {
         item.PickUp(holdPoint);
         Held = item;

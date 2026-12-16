@@ -2,44 +2,46 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// All of the player's shooting and gun switching.
-//   1 = pistol: always there, never runs out, can be fired while carrying food.
-//   2 = big gun (shotgun or rifle), bought at a GunStation. Only one at a time.
-//       Needs both hands: no picking up food or chopping while it's out.
-//       Press 1 to put it away. When its ammo runs out it's gone.
+// Shoots the gun in the carry slot, or the pistol while carrying food.
 [RequireComponent(typeof(PlayerAiming))]
 public class PlayerShooting : MonoBehaviour
 {
     [SerializeField] private InputActionReference attackActionReference;
     [Tooltip("Optional. Uses the default Gun Data values if empty.")]
     [SerializeField] private GunData pistol;
+    [SerializeField] private Renderer standardAimMarker;
     [SerializeField] private float shotRadius = 0.1f; // thickness of the shot
     [SerializeField] private float tracerTime = 0.05f;
 
     [Header("Where the gun shows (x = right, z = forward)")]
     [SerializeField] private Vector3 pistolOffset = new Vector3(0.5f, 0f, 0.45f);
-    [SerializeField] private Vector3 bigGunOffset = new Vector3(0.2f, 0f, 0.7f);
 
     private PlayerAiming aiming;
     private PlayerCarry carry;
     private IDamageable playerHealth;
-    private InputAction pistolAction;
-    private InputAction bigGunAction;
 
     private Transform gunPivot;
-    private GameObject gunModel;
+    private GameObject pistolModel;
+    private GunPickup displayedGun;
+    private int displayedRounds = -1;
+    private LineRenderer grenadeAimMarker;
     private readonly List<LineRenderer> tracers = new List<LineRenderer>();
     private Material tracerMaterial;
     private float hideTracersTime;
     private float nextShotTime;
 
-    public GunData BigGun { get; private set; }
-    public int BigGunAmmo { get; private set; }
+    private GunPickup HeldGun => carry != null && carry.Held != null
+        ? carry.Held.GetComponent<GunPickup>()
+        : null;
 
-    // True while the two-handed gun is in the player's hands (not just put away)
-    public bool BigGunOut { get; private set; }
-
-    public GunData CurrentGun => BigGunOut ? BigGun : pistol;
+    public GunData CurrentGun
+    {
+        get
+        {
+            GunPickup gun = HeldGun;
+            return gun != null ? gun.Gun : pistol;
+        }
+    }
 
     private void Awake()
     {
@@ -48,14 +50,6 @@ public class PlayerShooting : MonoBehaviour
         playerHealth = GetComponent<IDamageable>();
         if (pistol == null) pistol = ScriptableObject.CreateInstance<GunData>();
 
-        // Already bound to 1 / 2 and d-pad left / right
-        if (InputSystem.actions != null)
-        {
-            pistolAction = InputSystem.actions.FindAction("Player/Previous");
-            bigGunAction = InputSystem.actions.FindAction("Player/Next");
-        }
-        if (pistolAction == null || bigGunAction == null) Debug.LogWarning(name + ": no gun switching input actions found.");
-
         gunPivot = new GameObject("GunPivot").transform;
         gunPivot.SetParent(transform, false);
         tracerMaterial = new Material(Shader.Find("Sprites/Default"));
@@ -63,22 +57,22 @@ public class PlayerShooting : MonoBehaviour
 
     private void Start()
     {
-        ShowCurrentGun();
+        pistolModel = pistol.CreateModel(gunPivot);
+        pistolModel.transform.localPosition = pistolOffset;
+        UpdateHud(HeldGun);
     }
 
     private void OnEnable()
     {
         if (attackActionReference != null) attackActionReference.action.Enable();
-        pistolAction?.Enable();
-        bigGunAction?.Enable();
     }
 
     private void OnDisable()
     {
         if (attackActionReference != null) attackActionReference.action.Disable();
-        pistolAction?.Disable();
-        bigGunAction?.Disable();
         HideTracers();
+        if (grenadeAimMarker != null) grenadeAimMarker.enabled = false;
+        if (standardAimMarker != null) standardAimMarker.enabled = true;
     }
 
     private void Update()
@@ -86,110 +80,122 @@ public class PlayerShooting : MonoBehaviour
         if (Time.time >= hideTracersTime) HideTracers();
         if (playerHealth != null && playerHealth.IsDead) return;
 
-        if (pistolAction != null && pistolAction.WasPressedThisFrame()) SwitchToPistol();
-        else if (bigGunAction != null && bigGunAction.WasPressedThisFrame()) SwitchToBigGun();
+        GunPickup heldGun = HeldGun;
+        int rounds = heldGun != null ? heldGun.Rounds : -1;
+        if (!ReferenceEquals(heldGun, displayedGun))
+        {
+            displayedGun = heldGun;
+            pistolModel.SetActive(heldGun == null);
+            UpdateHud(heldGun);
+        }
+        else if (rounds != displayedRounds)
+        {
+            UpdateHud(heldGun);
+        }
+
+        if (rounds == 0) return;
 
         // Hold to keep firing
         if (attackActionReference != null && attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
         {
-            nextShotTime = Time.time + CurrentGun.fireRate;
-            Shoot();
+            GunData gun = heldGun != null ? heldGun.Gun : pistol;
+            nextShotTime = Time.time + gun.fireRate;
+            Shoot(gun);
+            if (heldGun != null)
+            {
+                heldGun.SpendRound();
+                UpdateHud(heldGun);
+            }
         }
+    }
+
+    public bool CanTakeGun => carry != null && carry.Held == null;
+
+    public void GiveBigGun(GunData gun)
+    {
+        if (CanTakeGun) carry.Grab(GunPickup.Spawn(gun));
     }
 
     private void LateUpdate()
     {
         gunPivot.rotation = Quaternion.LookRotation(aiming.AimDirection, Vector3.up);
+        UpdateGrenadeAim();
     }
 
-    // ---- Switching ----
-
-    public void SwitchToPistol()
-    {
-        if (!BigGunOut) return;
-        BigGunOut = false;
-        ShowCurrentGun();
-    }
-
-    public void SwitchToBigGun()
-    {
-        if (BigGunOut || BigGun == null) return;
-        if (carry != null && carry.Held != null) return; // hands are full, put the food down first
-
-        BigGunOut = true;
-        ShowCurrentGun();
-    }
-
-    // Can't buy more of a gun that's already full
-    public bool NeedsGun(GunData gun)
-    {
-        return BigGun != gun || BigGunAmmo < gun.maxAmmo;
-    }
-
-    // Replaces the current big gun, or refills it if it's the same one
-    public void GiveBigGun(GunData gun)
-    {
-        BigGun = gun;
-        BigGunAmmo = gun.maxAmmo;
-        BigGunOut = carry == null || carry.Held == null;
-        ShowCurrentGun();
-    }
-
-    private void ShowCurrentGun()
-    {
-        if (gunModel != null) Destroy(gunModel);
-        gunModel = CurrentGun.CreateModel(gunPivot);
-        gunModel.transform.localPosition = BigGunOut ? bigGunOffset : pistolOffset;
-        UpdateHud();
-    }
-
-    private void UpdateHud()
-    {
-        if (UIManager.Instance == null) return;
-        string text = BigGunOut ? $"{BigGun.gunName} {BigGunAmmo}" : pistol.gunName;
-        UIManager.Instance.UpdateWeapon(text);
-    }
-
-    // ---- Shooting ----
-
-    private void Shoot()
+    private void UpdateGrenadeAim()
     {
         GunData gun = CurrentGun;
-        HideTracers();
-
-        for (int i = 0; i < gun.bulletsPerShot; i++)
+        bool showGrenadeAim = gun.grenadeProjectile != null;
+        if (standardAimMarker != null) standardAimMarker.enabled = !showGrenadeAim;
+        if (!showGrenadeAim)
         {
-            float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
-            FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i);
-        }
-        hideTracersTime = Time.time + tracerTime;
-
-        if (!BigGunOut) return;
-
-        BigGunAmmo--;
-        if (BigGunAmmo > 0)
-        {
-            UpdateHud();
+            if (grenadeAimMarker != null) grenadeAimMarker.enabled = false;
             return;
         }
 
-        // Out of ammo: the gun is gone, back to the pistol
-        BigGun = null;
-        BigGunOut = false;
-        ShowCurrentGun();
+        const int segments = 32;
+        if (grenadeAimMarker == null)
+        {
+            GameObject marker = new GameObject("Grenade Aim");
+            marker.transform.SetParent(transform, false);
+            grenadeAimMarker = marker.AddComponent<LineRenderer>();
+            grenadeAimMarker.loop = true;
+            grenadeAimMarker.positionCount = segments;
+            grenadeAimMarker.startWidth = grenadeAimMarker.endWidth = 0.045f;
+            grenadeAimMarker.sharedMaterial = tracerMaterial;
+            grenadeAimMarker.startColor = grenadeAimMarker.endColor = new Color(1f, 0.6f, 0.2f);
+        }
+
+        Vector3 center = GetGrenadeImpact(gun);
+        center.y = GrenadeAimHeight;
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = i * (2f * Mathf.PI / segments);
+            Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * gun.blastRadius;
+            grenadeAimMarker.SetPosition(i, center + offset);
+        }
+        grenadeAimMarker.enabled = true;
+    }
+
+    private void UpdateHud(GunPickup gun)
+    {
+        displayedRounds = gun != null ? gun.Rounds : -1;
+        if (UIManager.Instance == null) return;
+        string text = gun == null ? pistol.gunName :
+            displayedRounds == 0 ? $"{gun.Gun.gunName} Reloading" : $"{gun.Gun.gunName} {displayedRounds} / ∞";
+        UIManager.Instance.UpdateWeapon(text);
+    }
+
+    private void Shoot(GunData gun)
+    {
+        HideTracers();
+
+        if (gun.fireSound != null) AudioSource.PlayClipAtPoint(gun.fireSound, transform.position, 0.65f);
+        if (gun.grenadeProjectile != null)
+        {
+            Vector3 origin = transform.position;
+            Vector3 impact = GetGrenadeImpact(gun);
+            float duration = Mathf.Max(0.12f, Vector3.Distance(origin, impact) / gun.projectileSpeed);
+            GrenadeProjectile projectile = Instantiate(gun.grenadeProjectile, origin, Quaternion.identity);
+            projectile.Launch(impact, duration, gun.blastRadius, gun.damage, gameObject, gun.blastSound);
+        }
+        else
+        {
+            for (int i = 0; i < gun.bulletsPerShot; i++)
+            {
+                float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
+                FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i);
+            }
+            hideTracersTime = Time.time + tracerTime;
+        }
     }
 
     private void FireBullet(GunData gun, Vector3 direction, int tracerIndex)
     {
         Vector3 origin = transform.position;
-        Vector3 end = origin + direction * gun.range;
-
-        // Starts inside the player's collider, so it can't hit the player
-        if (Physics.SphereCast(origin, shotRadius, direction, out RaycastHit hit, gun.range,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        Vector3 end = GetShotEnd(origin, direction, gun.range, out RaycastHit hit);
+        if (hit.collider != null)
         {
-            end = origin + direction * hit.distance;
-
             IDamageable victim = hit.collider.GetComponentInParent<IDamageable>();
             if (victim != null && !victim.IsDead) victim.TakeDamage(gun.damage, gameObject);
         }
@@ -198,6 +204,31 @@ public class PlayerShooting : MonoBehaviour
         tracer.SetPosition(0, origin + direction * 0.6f);
         tracer.SetPosition(1, end);
         tracer.enabled = true;
+    }
+
+    private float GrenadeAimHeight => transform.position.y - 0.49f;
+
+    private Vector3 GetGrenadeImpact(GunData gun)
+    {
+        Vector3 origin = transform.position;
+        Plane ground = new(Vector3.up, Vector3.up * GrenadeAimHeight);
+        if (!(aiming.MouseAimRay is Ray ray) || !ground.Raycast(ray, out float hitDistance))
+            return GetShotEnd(origin, aiming.AimDirection, gun.range, out _);
+
+        Vector3 offset = ray.GetPoint(hitDistance) - origin;
+        offset.y = 0f;
+        float distance = offset.magnitude;
+        if (distance < 0.001f) return origin;
+
+        return GetShotEnd(origin, offset / distance, Mathf.Min(gun.range, distance), out _);
+    }
+
+    private Vector3 GetShotEnd(Vector3 origin, Vector3 direction, float range, out RaycastHit hit)
+    {
+        // avoid the player's own body blocking the shot
+        bool blocked = Physics.SphereCast(origin, shotRadius, direction, out hit, range,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        return origin + direction * (blocked ? hit.distance : range);
     }
 
     // One line per bullet, made the first time it's needed
