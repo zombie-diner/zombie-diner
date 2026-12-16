@@ -72,6 +72,9 @@ public class PlayerAnimatorDriver : MonoBehaviour
         animator.SetBool(IsChoppingHash, isChopping);
         animator.SetBool(IsDeadHash, isDead);
 
+        // Game over freezes time, so the death animation has to run on unscaled time
+        animator.updateMode = isDead ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal;
+
         if (upperBodyLayer >= 0)
         {
             float targetWeight = (isDead || isChopping) ? 0f : 1f;

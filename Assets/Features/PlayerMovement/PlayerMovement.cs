@@ -124,6 +124,8 @@ public class PlayerMovement : MonoBehaviour
         dashActionReference.action.performed -= OnDashPerformed;
         dashActionReference.action.Disable();
 
+        // Keys released while paused never send "canceled", so forget the old input here
+        MoveInput = Vector2.zero;
         dashTimeRemaining = 0f;
         dashTrail.emitting = false;
     }
