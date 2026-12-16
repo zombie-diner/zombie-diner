@@ -1172,6 +1172,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20217bbfd23904109971916f6c78bda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingPan
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
   snapPoint: {fileID: 773047936}
   spawnPanOnStart: 1
 --- !u!65 &77681518
@@ -1889,6 +1890,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20217bbfd23904109971916f6c78bda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingPan
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
   snapPoint: {fileID: 1455679824}
   spawnPanOnStart: 1
 --- !u!65 &144640629
@@ -5015,6 +5017,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fd2b09cbe1e34d69afcf9226c520ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ServingTable
+  serveSound: {fileID: 8300000, guid: d427d58679f8483f957b87045142589a, type: 3}
   snapPoint: {fileID: 1845553786}
   recipes:
   - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
@@ -7872,6 +7875,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fd2b09cbe1e34d69afcf9226c520ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ServingTable
+  serveSound: {fileID: 8300000, guid: d427d58679f8483f957b87045142589a, type: 3}
   snapPoint: {fileID: 955457211}
   recipes:
   - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
@@ -12351,6 +12355,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9214285f662d6845be89b2d5da7b0e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
+  hurtSound: {fileID: 8300000, guid: 931982da8e1c400b9811fe84bb984ef0, type: 3}
+  deathSound: {fileID: 8300000, guid: ba4df151b23a408d847fa7da196f0716, type: 3}
   gameManager: {fileID: 323230619}
   hurtVignette: {fileID: 1474443176}
 --- !u!114 &1474443174

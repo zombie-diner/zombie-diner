@@ -99,5 +99,5 @@ MonoBehaviour:
   damagesZombies: 1
   explodeOnDeath: 1
   explosionEffect: {fileID: 0}
-  fuseSound: {fileID: 8300000, guid: d3407d8610e14c78800a4713167a127a, type: 3}
-  blastSound: {fileID: 8300000, guid: f49573a2d2ae41c9b183dae94da09146, type: 3}
+  fuseSound: {fileID: 8300000, guid: 63c7005f78d14feaa02126bd40f01f0c, type: 3}
+  blastSound: {fileID: 8300000, guid: bba85873319c4a778f8de735bffed0b7, type: 3}

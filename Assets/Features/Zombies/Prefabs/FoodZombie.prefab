@@ -150,6 +150,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1a98356910f84c43966760f833dc329, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodZombie
+  attackSound: {fileID: 8300000, guid: 7fd57bef2beb4d65b785b67d675b43c0, type: 3}
+  deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
   moveSpeed: 2.5
   repathInterval: 0.25
   attackRange: 1.5
@@ -158,3 +160,4 @@ MonoBehaviour:
   maxHealth: 50
   bitesToFinish: 4
   attackPlayersWhenNoFood: 1
+  biteSound: {fileID: 8300000, guid: d4af25db3b884dd195956547668602d3, type: 3}

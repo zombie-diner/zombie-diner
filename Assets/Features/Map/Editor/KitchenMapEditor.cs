@@ -255,7 +255,8 @@ public class KitchenMapEditor : Editor
 
                     case KitchenMap.Stove:
                         // Comes with its own pan when the game starts; the pan shows the cooking bar
-                        Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize, symbol);
+                        CookingPan stove = Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize, symbol);
+                        SetStationSound(stove, "readySound", "Pan ready");
                         break;
 
                     case KitchenMap.Trash:
@@ -289,6 +290,7 @@ public class KitchenMapEditor : Editor
                     case KitchenMap.Serving:
                         ServingTable serving = Station<ServingTable>("Serving Window" + suffix, root.transform, pos, counterSize, symbol);
                         SetArray(serving, "recipes", map.servingRecipes);
+                        SetStationSound(serving, "serveSound", "Order served");
                         break;
 
                     case KitchenMap.MeatCrate:
@@ -436,9 +438,14 @@ public class KitchenMapEditor : Editor
 
     private static void SetPurchaseSound(ShopStation station)
     {
+        SetStationSound(station, "purchaseSound", "Purchase");
+    }
+
+    private static void SetStationSound(Component station, string field, string clipName)
+    {
         SerializedObject settings = new SerializedObject(station);
-        settings.FindProperty("purchaseSound").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Features/Audio/Stations/Purchase.ogg");
+        settings.FindProperty(field).objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Features/Audio/Stations/{clipName}.ogg");
         settings.ApplyModifiedPropertiesWithoutUndo();
     }
 

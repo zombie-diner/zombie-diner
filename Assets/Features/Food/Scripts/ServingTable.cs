@@ -3,6 +3,7 @@ using UnityEngine;
 public class ServingTable : TableSlot
 {
     [SerializeField] private Recipe[] recipes;
+    [SerializeField] private AudioClip serveSound;
 
     //Anyone can listen to this
     public static event System.Action<Recipe> Served;
@@ -30,6 +31,7 @@ public class ServingTable : TableSlot
         {
             Debug.Log("Served: " + served.recipeName);
             if (OrderManager.Instance != null) OrderManager.Instance.TryServe(served);
+            if (serveSound != null) AudioSource.PlayClipAtPoint(serveSound, transform.position, 0.65f);
             Served?.Invoke(served);
         }
         Destroy(item.gameObject);
