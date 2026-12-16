@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: BrattyVampire_Dash
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 1a0a4f7ac6ca4fc378e75931833b094d, type: 3}
+  - {fileID: 8300000, guid: 3a0f366dfc1bd6f43ad96b7fe19fee6a, type: 3}
+  - {fileID: 8300000, guid: 883e1cf6674c00d40b3181e042d3fefd, type: 3}
+  - {fileID: 8300000, guid: 2f8525fba181a34feb2137a398e03dc9, type: 3}
+  - {fileID: 8300000, guid: 9204b61b6d465b59cb073f73d4790533, type: 3}
+  - {fileID: 8300000, guid: 603f1d8de1fac76edb350aa4bdf4dfdf, type: 3}

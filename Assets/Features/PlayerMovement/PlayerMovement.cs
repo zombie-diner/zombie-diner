@@ -15,6 +15,14 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float dashDuration = 0.12f;
     [SerializeField] private float dashCooldown = 0.65f;
     [SerializeField] private TrailRenderer dashTrail;
+    [SerializeField] private SfxPool dashSounds;
+    [SerializeField] private float dashSoundVolume = 0.6f;
+
+    [Header("Footsteps")]
+    [SerializeField] private SfxPool leftStepSounds;
+    [SerializeField] private SfxPool rightStepSounds;
+    [SerializeField] private float stepDistance = 1.6f;
+    [SerializeField, Range(0f, 1f)] private float stepVolume = 0.25f;
 
     private Rigidbody playerRB;
     private Transform movementCamera;
@@ -36,12 +44,16 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 dashDirection;
     private float dashTimeRemaining;
     private float nextDashTime;
+    private Vector3 lastStepPosition;
+    private float stepDistanceAccum;
+    private bool nextStepLeft = true;
 
     private void Awake()
     {
         playerRB = GetComponent<Rigidbody>();
         movementCamera = Camera.main?.transform;
         dashTrail.emitting = false;
+        lastStepPosition = transform.position;
     }
 
     void FixedUpdate()
@@ -50,6 +62,7 @@ public class PlayerMovement : MonoBehaviour
         {
             currentVelocity = dashDirection * dashSpeed;
             playerRB.linearVelocity = new Vector3(currentVelocity.x, playerRB.linearVelocity.y, currentVelocity.z);
+            lastStepPosition = transform.position;
 
             dashTimeRemaining -= Time.fixedDeltaTime;
             if (dashTimeRemaining <= 0f)
@@ -62,10 +75,38 @@ public class PlayerMovement : MonoBehaviour
         //accelerate or deaccelerate from current velocity to desired velocity
         currentVelocity = Vector3.MoveTowards(currentVelocity, desiredVelocity, movAccel * Time.fixedDeltaTime);
         playerRB.linearVelocity = new Vector3(currentVelocity.x, playerRB.linearVelocity.y, currentVelocity.z);
+
+        UpdateFootsteps();
+    }
+
+    private void UpdateFootsteps()
+    {
+        Vector3 pos = transform.position;
+        Vector3 delta = pos - lastStepPosition;
+        delta.y = 0f;
+        lastStepPosition = pos;
+
+        float moved = delta.magnitude;
+        if (moved > 0.005f)
+        {
+            stepDistanceAccum += moved;
+            if (stepDistanceAccum >= stepDistance)
+            {
+                stepDistanceAccum -= stepDistance;
+                SfxPool pool = nextStepLeft ? leftStepSounds : rightStepSounds;
+                if (pool != null) pool.Play(GameManager.Instance, stepVolume);
+                nextStepLeft = !nextStepLeft;
+            }
+        }
+        else
+        {
+            stepDistanceAccum = stepDistance * 0.6f;
+        }
     }
 
     void OnEnable()
     {
+        lastStepPosition = transform.position;
         moveActionReference.action.Enable();
         moveActionReference.action.performed += OnMovePerformed;
         moveActionReference.action.canceled += OnMoveCanceled;
@@ -111,6 +152,8 @@ public class PlayerMovement : MonoBehaviour
         dashTimeRemaining = dashDuration;
         nextDashTime = Time.time + dashCooldown;
         dashTrail.emitting = true;
+
+        if (dashSounds != null) dashSounds.Play(GameManager.Instance, dashSoundVolume);
     }
 
 }

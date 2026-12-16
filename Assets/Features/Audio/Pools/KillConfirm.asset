@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: KillConfirm
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: e399cb9b2c924b817884e42ddfd45459, type: 3}
+  - {fileID: 8300000, guid: 2034d68c4f99e2176a9e081decc751e6, type: 3}
+  - {fileID: 8300000, guid: d5752ccc8069629c39b9d3f16776b0ad, type: 3}

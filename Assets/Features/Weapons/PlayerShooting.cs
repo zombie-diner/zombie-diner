@@ -24,9 +24,9 @@ public class PlayerShooting : MonoBehaviour
 
     [Header("Hit & Kill Audio")]
     [SerializeField, Range(0f, 1f)] private float fireVolume = 0.45f;
-    [SerializeField] private AudioClip[] hitConfirmSounds;
+    [SerializeField] private SfxPool hitConfirmSounds;
     [SerializeField, Range(0f, 1f)] private float hitConfirmVolume = 0.16f;
-    [SerializeField] private AudioClip[] killConfirmSounds;
+    [SerializeField] private SfxPool killConfirmSounds;
     [SerializeField, Range(0f, 1f)] private float killConfirmVolume = 0.28f;
 
     public Transform PistolMount => pistolMount;
@@ -199,16 +199,10 @@ public class PlayerShooting : MonoBehaviour
                 float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
                 FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i, ref hitAny, ref killedAny);
             }
-            if (killedAny) PlayRandomGlobal(killConfirmSounds, killConfirmVolume);
-            else if (hitAny) PlayRandomGlobal(hitConfirmSounds, hitConfirmVolume);
+            if (killedAny && killConfirmSounds != null) killConfirmSounds.Play(GameManager.Instance, killConfirmVolume);
+            else if (hitAny && hitConfirmSounds != null) hitConfirmSounds.Play(GameManager.Instance, hitConfirmVolume);
             hideTracersTime = Time.time + tracerTime;
         }
-    }
-
-    private void PlayRandomGlobal(AudioClip[] clips, float volume)
-    {
-        if (clips == null || clips.Length == 0) return;
-        GameManager.Instance.PlaySfx(clips[Random.Range(0, clips.Length)], volume);
     }
 
     private void FireBullet(GunData gun, Vector3 direction, int tracerIndex, ref bool hitAny, ref bool killedAny)

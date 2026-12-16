@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: Rifle_Fire
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: d5ee57694bc2360eb86769d0f7c5de7d, type: 3}
+  - {fileID: 8300000, guid: 9d743deeb30dc271bb8d6b9a65765041, type: 3}
+  - {fileID: 8300000, guid: 0870c9060aea04113bfdc2e07763c213, type: 3}
+  - {fileID: 8300000, guid: 5d79c01bafa1d25abac909dc0649f5d9, type: 3}
+  - {fileID: 8300000, guid: 12a083846133f058896973cca27eaada, type: 3}

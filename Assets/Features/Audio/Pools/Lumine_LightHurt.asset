@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: Lumine_LightHurt
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 45ff423abfdb07f13946dac6614cbd4a, type: 3}
+  - {fileID: 8300000, guid: 6815180280fa48ab7bdca0db4f55b87c, type: 3}
+  - {fileID: 8300000, guid: 2e12cade0bf2fc27ba737499285fef40, type: 3}
+  - {fileID: 8300000, guid: ec761d88bcb686382aee233236d5390d, type: 3}
+  - {fileID: 8300000, guid: 8afbf73df30a983129d1c77ab143e4de, type: 3}
+  - {fileID: 8300000, guid: 5e452e3cefc943d978091eadca983964, type: 3}

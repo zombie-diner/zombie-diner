@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: BrattyVampire_HeavyHurt
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 3be7a885e3af9eedcac8206800fb4801, type: 3}
+  - {fileID: 8300000, guid: 54420fb1f05195a84898aa81e6943ed2, type: 3}
+  - {fileID: 8300000, guid: b929ba7bc081815f28b40b9b3adcf2e8, type: 3}
+  - {fileID: 8300000, guid: 7b9abf56c75061057aab3cb69e0217b9, type: 3}
+  - {fileID: 8300000, guid: 1249f7327d842a3c686c0c5bffec4a7a, type: 3}
+  - {fileID: 8300000, guid: 6b895a875838099a78695da1410778b9, type: 3}
+  - {fileID: 8300000, guid: afb23bfc2251212e986c5c4551b1264f, type: 3}
