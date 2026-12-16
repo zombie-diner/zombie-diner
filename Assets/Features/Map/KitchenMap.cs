@@ -94,8 +94,25 @@ public class KitchenMap : MonoBehaviour
     public GameObject lettucePrefab;
     public GameObject bunPrefab;
     public GameObject platePrefab;
+    public GameObject panPrefab;
     [Tooltip("Dishes the serving window accepts")]
     public Recipe[] servingRecipes;
+
+    [Header("3D Models (optional — falls back to colored cubes)")]
+    public GameObject floorModel;
+    public GameObject wallModel;
+    public GameObject counterModel;
+    [Tooltip("Placed on top of a counter for Chopping Board tiles")]
+    public GameObject choppingBoardProp;
+    public GameObject stoveModel;
+    public GameObject servingModel;
+    public GameObject trashModel;
+    public GameObject meatCrateModel;
+    public GameObject lettuceCrateModel;
+    public GameObject bunCrateModel;
+    public GameObject plateCrateModel;
+    [Tooltip("Scale applied to crate 3D models (0.7 on X/Z fits 2m crates into 1.5m cells)")]
+    public Vector3 crateModelScale = new Vector3(0.7f, 0.85f, 0.7f);
 
     [Header("Guns (auto-filled by name if empty)")]
     public GunData shotgun;

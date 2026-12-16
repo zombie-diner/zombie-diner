@@ -223,9 +223,7 @@ public class KitchenMapEditor : Editor
         Vector3 counterSize = new Vector3(cell * 0.98f, map.counterHeight, cell * 0.98f);
 
         // One floor under the whole grid, top at y = 0
-        GameObject floor = Block("Floor", root.transform, Vector3.zero,
-            new Vector3(map.width * cell, 0.1f, map.height * cell), Mat(KitchenMap.Floor));
-        floor.transform.localPosition = new Vector3(0f, -0.1f, 0f);
+        BuildFloor(map, root.transform, cell);
 
         List<Transform> spawns = new List<Transform>();
         Vector3? playerStart = null;
@@ -237,73 +235,103 @@ public class KitchenMapEditor : Editor
                 char symbol = map.GetCell(x, y);
                 Vector3 pos = map.CellToLocal(x, y);
                 string suffix = $" ({x},{y})";
+                float facing = FacingRotation(map, x, y);
 
                 switch (symbol)
                 {
                     case KitchenMap.Wall:
-                        Block("Wall" + suffix, root.transform, pos, new Vector3(cell, map.wallHeight, cell), Mat(symbol));
+                        Block("Wall" + suffix, root.transform, pos, new Vector3(cell, map.wallHeight, cell),
+                            Mat(symbol), map.wallModel, facing, fitHeightExact: true);
                         break;
 
                     case KitchenMap.Counter:
-                        Station<TableSlot>("Counter" + suffix, root.transform, pos, counterSize, symbol);
+                        Station<TableSlot>("Counter" + suffix, root.transform, pos, counterSize, symbol,
+                            map.counterModel, facing);
                         break;
 
                     case KitchenMap.ChoppingBoard:
-                        Station<ChoppingBoard>("Chopping Board" + suffix, root.transform, pos, counterSize, symbol)
-                            .gameObject.AddComponent<StationProgressBar>();
+                        ChoppingBoard board = Station<ChoppingBoard>("Chopping Board" + suffix, root.transform, pos,
+                            counterSize, symbol, map.counterModel, facing);
+                        board.gameObject.AddComponent<StationProgressBar>();
+                        if (map.choppingBoardProp != null)
+                        {
+                            AddTopProp(board.transform, map.choppingBoardProp, counterSize.y,
+                                new Vector3(0.6f, 0.6f, 0.6f), facing);
+                            Transform snap = board.transform.Find("SnapPoint");
+                            if (snap != null) snap.localPosition = new Vector3(0f, counterSize.y + 0.08f, 0f);
+                        }
                         break;
 
                     case KitchenMap.Stove:
                         // Comes with its own pan when the game starts; the pan shows the cooking bar
-                        CookingPan stove = Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize, symbol);
+                        CookingPan stove = Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize,
+                            symbol, map.stoveModel, facing);
                         SetStationSound(stove, "readySound", "Pan ready");
+                        if (map.panPrefab != null)
+                        {
+                            SerializedObject stoveSo = new SerializedObject(stove);
+                            stoveSo.FindProperty("panPrefab").objectReferenceValue = map.panPrefab;
+                            stoveSo.ApplyModifiedPropertiesWithoutUndo();
+                        }
                         break;
 
                     case KitchenMap.Trash:
                         Block("Trash Bin" + suffix, root.transform, pos,
-                            new Vector3(cell * 0.7f, map.counterHeight, cell * 0.7f), Mat(symbol))
+                            new Vector3(cell * 0.7f, map.counterHeight, cell * 0.7f), Mat(symbol),
+                            map.trashModel, facing, fitHeightExact: true)
                             .AddComponent<TrashBin>();
                         break;
 
                     case KitchenMap.ShotgunStation:
-                        Guns("Shotgun Station" + suffix, root.transform, pos, counterSize, symbol, map.shotgun);
+                        Guns("Shotgun Station" + suffix, root.transform, pos, counterSize, symbol, map.shotgun,
+                            map.counterModel, facing);
                         break;
                     case KitchenMap.FreeShotgunCounter:
-                        StockGunCounter("Shotgun Counter" + suffix, root.transform, pos, counterSize, map.shotgun);
+                        StockGunCounter("Shotgun Counter" + suffix, root.transform, pos, counterSize, map.shotgun,
+                            map.counterModel, facing);
                         break;
                     case KitchenMap.RifleStation:
-                        Guns("Rifle Station" + suffix, root.transform, pos, counterSize, symbol, map.rifle);
+                        Guns("Rifle Station" + suffix, root.transform, pos, counterSize, symbol, map.rifle,
+                            map.counterModel, facing);
                         break;
                     case KitchenMap.FreeRifleCounter:
-                        StockGunCounter("Rifle Counter" + suffix, root.transform, pos, counterSize, map.rifle);
+                        StockGunCounter("Rifle Counter" + suffix, root.transform, pos, counterSize, map.rifle,
+                            map.counterModel, facing);
                         break;
 
                     case KitchenMap.GrenadeLauncherCounter:
-                        StockGunCounter("Grenade Launcher Counter" + suffix, root.transform, pos, counterSize, map.grenadeLauncher);
+                        StockGunCounter("Grenade Launcher Counter" + suffix, root.transform, pos, counterSize,
+                            map.grenadeLauncher, map.counterModel, facing);
                         break;
 
                     case KitchenMap.HealthStation:
-                        SetPurchaseSound(Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
+                        SetPurchaseSound(Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol),
+                            map.counterModel, facing)
                             .AddComponent<HealthStation>());
                         break;
 
                     case KitchenMap.Serving:
-                        ServingTable serving = Station<ServingTable>("Serving Window" + suffix, root.transform, pos, counterSize, symbol);
+                        ServingTable serving = Station<ServingTable>("Serving Window" + suffix, root.transform, pos,
+                            counterSize, symbol, map.servingModel != null ? map.servingModel : map.counterModel, facing);
                         SetArray(serving, "recipes", map.servingRecipes);
                         SetStationSound(serving, "serveSound", "Order served");
                         break;
 
                     case KitchenMap.MeatCrate:
-                        Crate("Meat Crate" + suffix, root.transform, pos, counterSize, symbol, map.meatPrefab);
+                        Crate("Meat Crate" + suffix, root.transform, pos, counterSize, symbol, map.meatPrefab,
+                            map.meatCrateModel, map.crateModelScale, facing, showIcon: map.meatCrateModel == null);
                         break;
                     case KitchenMap.LettuceCrate:
-                        Crate("Lettuce Crate" + suffix, root.transform, pos, counterSize, symbol, map.lettucePrefab);
+                        Crate("Lettuce Crate" + suffix, root.transform, pos, counterSize, symbol, map.lettucePrefab,
+                            map.lettuceCrateModel, map.crateModelScale, facing, showIcon: map.lettuceCrateModel == null);
                         break;
                     case KitchenMap.BunCrate:
-                        Crate("Bun Crate" + suffix, root.transform, pos, counterSize, symbol, map.bunPrefab);
+                        Crate("Bun Crate" + suffix, root.transform, pos, counterSize, symbol, map.bunPrefab,
+                            map.bunCrateModel, map.crateModelScale, facing, showIcon: map.bunCrateModel == null);
                         break;
                     case KitchenMap.PlateCrate:
-                        Crate("Plate Crate" + suffix, root.transform, pos, counterSize, symbol, map.platePrefab);
+                        Crate("Plate Crate" + suffix, root.transform, pos, counterSize, symbol, map.platePrefab,
+                            map.plateCrateModel, map.crateModelScale, facing, showIcon: true);
                         break;
 
                     case KitchenMap.ZombieSpawn:
@@ -341,22 +369,114 @@ public class KitchenMapEditor : Editor
         Debug.Log($"KitchenMap: built {map.width}x{map.height} kitchen with {spawns.Count} zombie spawns.");
     }
 
-    // A box with its pivot at floor level: collider on the root, visual cube as a child
-    private static GameObject Block(string objectName, Transform parent, Vector3 localPos, Vector3 size, Material material)
+    private const string KayKitFolder = "Assets/External Assets/KayKit_Restaurant_Bits_1.0_FREE/Assets/fbx (unity)";
+
+    private static void BuildFloor(KitchenMap map, Transform parent, float cell)
+    {
+        Vector3 floorSize = new Vector3(map.width * cell, 0.1f, map.height * cell);
+        if (map.floorModel == null)
+        {
+            GameObject floor = Block("Floor", parent, Vector3.zero, floorSize, Mat(KitchenMap.Floor));
+            floor.transform.localPosition = new Vector3(0f, -0.1f, 0f);
+            return;
+        }
+
+        // Seamless flat collider at y = 0, with tiled 3D floor meshes underneath
+        GameObject floorRoot = new GameObject("Floor");
+        floorRoot.transform.SetParent(parent, false);
+        floorRoot.transform.localPosition = new Vector3(0f, -0.1f, 0f);
+        GameObjectUtility.SetStaticEditorFlags(floorRoot, StaticEditorFlags.BatchingStatic);
+
+        BoxCollider box = floorRoot.AddComponent<BoxCollider>();
+        box.center = new Vector3(0f, 0.05f, 0f);
+        box.size = floorSize;
+
+        Bounds tileBounds = GetPrefabBounds(map.floorModel);
+        float scaleX = tileBounds.size.x > 0.001f ? cell / tileBounds.size.x : 1f;
+        float scaleZ = tileBounds.size.z > 0.001f ? cell / tileBounds.size.z : 1f;
+        float scaleY = Mathf.Min(scaleX, scaleZ);
+        Vector3 tileScale = new Vector3(scaleX, scaleY, scaleZ);
+        float topY = tileBounds.max.y * scaleY;
+
+        for (int y = 0; y < map.height; y++)
+        {
+            for (int x = 0; x < map.width; x++)
+            {
+                GameObject tile = InstantiateModel(map.floorModel, floorRoot.transform, $"Tile ({x},{y})");
+                Vector3 pos = map.CellToLocal(x, y);
+                tile.transform.localScale = tileScale;
+                tile.transform.localPosition = new Vector3(
+                    pos.x - tileBounds.center.x * scaleX,
+                    0.1f - topY,
+                    pos.z - tileBounds.center.z * scaleZ);
+                SetBatchingStaticRecursive(tile);
+            }
+        }
+    }
+
+    // Face away from an adjacent wall (or toward an adjacent floor tile; default toward camera / south)
+    private static float FacingRotation(KitchenMap map, int x, int y)
+    {
+        if (map.GetCell(x, y - 1) == KitchenMap.Wall) return 180f;
+        if (map.GetCell(x, y + 1) == KitchenMap.Wall) return 0f;
+        if (map.GetCell(x - 1, y) == KitchenMap.Wall) return 90f;
+        if (map.GetCell(x + 1, y) == KitchenMap.Wall) return 270f;
+
+        if (map.GetCell(x, y + 1) == KitchenMap.Floor) return 180f;
+        if (map.GetCell(x, y - 1) == KitchenMap.Floor) return 0f;
+        if (map.GetCell(x + 1, y) == KitchenMap.Floor) return 90f;
+        if (map.GetCell(x - 1, y) == KitchenMap.Floor) return 270f;
+        return 180f;
+    }
+
+    // A box with its pivot at floor level: collider on the root, visual model (3D prefab or cube) as a child
+    private static GameObject Block(string objectName, Transform parent, Vector3 localPos, Vector3 size, Material material,
+        GameObject modelPrefab = null, float yRotation = 0f, Vector3? explicitScale = null, bool fitHeightExact = false)
     {
         GameObject root = new GameObject(objectName);
         root.transform.SetParent(parent, false);
         root.transform.localPosition = localPos;
         GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic);
 
-        GameObject model = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        model.name = "Model";
-        Object.DestroyImmediate(model.GetComponent<Collider>());
-        model.transform.SetParent(root.transform, false);
-        model.transform.localPosition = new Vector3(0f, size.y * 0.5f, 0f);
-        model.transform.localScale = size;
-        model.GetComponent<Renderer>().sharedMaterial = material;
-        GameObjectUtility.SetStaticEditorFlags(model, StaticEditorFlags.BatchingStatic);
+        if (modelPrefab != null)
+        {
+            GameObject model = InstantiateModel(modelPrefab, root.transform, "Model");
+            Bounds b = GetLocalBounds(model);
+
+            Vector3 scale;
+            if (explicitScale.HasValue)
+            {
+                scale = explicitScale.Value;
+            }
+            else
+            {
+                float sx = b.size.x > 0.001f ? size.x / b.size.x : 1f;
+                float sz = b.size.z > 0.001f ? size.z / b.size.z : 1f;
+                float refHeight = fitHeightExact ? b.size.y : Mathf.Min(b.size.y, 1f);
+                float sy = refHeight > 0.001f ? size.y / refHeight : 1f;
+                scale = new Vector3(sx, sy, sz);
+            }
+
+            Quaternion rot = Quaternion.Euler(0f, yRotation, 0f);
+            Vector3 scaledCenter = Vector3.Scale(b.center, scale);
+            Vector3 rotatedOffset = rot * new Vector3(-scaledCenter.x, 0f, -scaledCenter.z);
+
+            model.transform.localScale = scale;
+            model.transform.localRotation = rot;
+            model.transform.localPosition = new Vector3(rotatedOffset.x, -b.min.y * scale.y, rotatedOffset.z);
+            SetBatchingStaticRecursive(model);
+        }
+        else
+        {
+            GameObject model = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            model.name = "Model";
+            Object.DestroyImmediate(model.GetComponent<Collider>());
+            model.transform.SetParent(root.transform, false);
+            model.transform.localPosition = new Vector3(0f, size.y * 0.5f, 0f);
+            model.transform.localScale = size;
+            model.GetComponent<Renderer>().sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(model, StaticEditorFlags.BatchingStatic);
+        }
 
         BoxCollider box = root.AddComponent<BoxCollider>();
         box.center = new Vector3(0f, size.y * 0.5f, 0f);
@@ -364,11 +484,97 @@ public class KitchenMapEditor : Editor
         return root;
     }
 
+    private static void AddTopProp(Transform parent, GameObject propPrefab, float surfaceY, Vector3 scale, float yRotation)
+    {
+        GameObject prop = InstantiateModel(propPrefab, parent, "Prop");
+        Bounds b = GetLocalBounds(prop);
+        Quaternion rot = Quaternion.Euler(0f, yRotation, 0f);
+        Vector3 scaledCenter = Vector3.Scale(b.center, scale);
+        Vector3 rotatedOffset = rot * new Vector3(-scaledCenter.x, 0f, -scaledCenter.z);
+
+        prop.transform.localScale = scale;
+        prop.transform.localRotation = rot;
+        prop.transform.localPosition = new Vector3(rotatedOffset.x, surfaceY - b.min.y * scale.y, rotatedOffset.z);
+        SetBatchingStaticRecursive(prop);
+    }
+
+    private static GameObject InstantiateModel(GameObject prefab, Transform parent, string name)
+    {
+        GameObject instance = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+        if (instance == null)
+        {
+            instance = Object.Instantiate(prefab, parent);
+        }
+        instance.name = name;
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = Quaternion.identity;
+        instance.transform.localScale = Vector3.one;
+
+        foreach (Collider col in instance.GetComponentsInChildren<Collider>(true))
+        {
+            Object.DestroyImmediate(col);
+        }
+        return instance;
+    }
+
+    private static Bounds GetPrefabBounds(GameObject prefab)
+    {
+        GameObject temp = InstantiateModel(prefab, null, "TempBounds");
+        Bounds b = GetLocalBounds(temp);
+        Object.DestroyImmediate(temp);
+        return b;
+    }
+
+    private static Bounds GetLocalBounds(GameObject obj)
+    {
+        MeshFilter[] filters = obj.GetComponentsInChildren<MeshFilter>();
+        bool hasBounds = false;
+        Bounds combined = new Bounds(Vector3.zero, Vector3.one);
+
+        foreach (MeshFilter mf in filters)
+        {
+            if (mf.sharedMesh == null) continue;
+            Bounds mb = mf.sharedMesh.bounds;
+            Matrix4x4 toRoot = obj.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+
+            Vector3 min = mb.min;
+            Vector3 max = mb.max;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3(
+                    (i & 1) == 0 ? min.x : max.x,
+                    (i & 2) == 0 ? min.y : max.y,
+                    (i & 4) == 0 ? min.z : max.z);
+                Vector3 localCorner = toRoot.MultiplyPoint3x4(corner);
+                if (!hasBounds)
+                {
+                    combined = new Bounds(localCorner, Vector3.zero);
+                    hasBounds = true;
+                }
+                else
+                {
+                    combined.Encapsulate(localCorner);
+                }
+            }
+        }
+        return combined;
+    }
+
+    private static void SetBatchingStaticRecursive(GameObject obj)
+    {
+        GameObjectUtility.SetStaticEditorFlags(obj, StaticEditorFlags.BatchingStatic);
+        foreach (Transform child in obj.transform)
+        {
+            SetBatchingStaticRecursive(child.gameObject);
+        }
+    }
+
     // A counter-height block with a station script and a snap point on top
-    private static T Station<T>(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol)
+    private static T Station<T>(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol,
+        GameObject modelPrefab = null, float yRotation = 0f)
         where T : TableSlot
     {
-        GameObject root = Block(objectName, parent, localPos, size, Mat(symbol));
+        GameObject root = Block(objectName, parent, localPos, size, Mat(symbol), modelPrefab, yRotation);
 
         GameObject snap = new GameObject("SnapPoint");
         snap.transform.SetParent(root.transform, false);
@@ -382,9 +588,11 @@ public class KitchenMapEditor : Editor
     }
 
     // A counter-height crate with a little model of its food on top so you can tell them apart
-    private static void Crate(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol, GameObject food)
+    private static void Crate(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol,
+        GameObject food, GameObject crateModel = null, Vector3? crateScale = null, float yRotation = 0f, bool showIcon = true)
     {
-        GameObject root = Block(objectName, parent, localPos, size, Mat(symbol));
+        GameObject root = Block(objectName, parent, localPos, size, Mat(symbol), crateModel, yRotation,
+            crateModel != null ? crateScale : null);
         FoodCrate crate = root.AddComponent<FoodCrate>();
 
         if (food == null)
@@ -397,39 +605,51 @@ public class KitchenMapEditor : Editor
         so.FindProperty("foodPrefab").objectReferenceValue = food;
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        if (!showIcon) return;
+
         // Icon: copy just the mesh and materials of the food
         MeshFilter foodMesh = food.GetComponentInChildren<MeshFilter>();
         MeshRenderer foodRenderer = food.GetComponentInChildren<MeshRenderer>();
-        if (foodMesh == null || foodRenderer == null) return;
+        if (foodMesh == null || foodRenderer == null || foodMesh.sharedMesh == null) return;
 
         GameObject icon = new GameObject("Icon");
         icon.transform.SetParent(root.transform, false);
-        icon.transform.localScale = foodMesh.transform.lossyScale * 1.3f;
+        icon.transform.localScale = foodMesh.transform.lossyScale * 1.15f;
         icon.AddComponent<MeshFilter>().sharedMesh = foodMesh.sharedMesh;
         MeshRenderer iconRenderer = icon.AddComponent<MeshRenderer>();
         iconRenderer.sharedMaterials = foodRenderer.sharedMaterials;
 
-        float iconHalfHeight = foodMesh.sharedMesh.bounds.extents.y * icon.transform.localScale.y;
-        icon.transform.localPosition = new Vector3(0f, size.y + iconHalfHeight, 0f);
+        float iconBottom = foodMesh.sharedMesh.bounds.min.y * icon.transform.localScale.y;
+        float topSurface = size.y;
+        Transform crateVisual = root.transform.Find("Model");
+        if (crateVisual != null && crateModel != null)
+        {
+            Bounds cb = GetLocalBounds(crateVisual.gameObject);
+            topSurface = crateVisual.localPosition.y + cb.max.y * crateVisual.localScale.y;
+        }
+        icon.transform.localPosition = new Vector3(0f, topSurface - iconBottom + 0.02f, 0f);
     }
 
     // A counter-height block that sells a gun
-    private static void Guns(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol, GunData gun)
+    private static void Guns(string objectName, Transform parent, Vector3 localPos, Vector3 size, char symbol, GunData gun,
+        GameObject modelPrefab = null, float yRotation = 0f)
     {
         if (gun == null) Debug.LogWarning($"KitchenMap: {objectName} has no gun assigned.");
 
-        GunStation station = Block(objectName, parent, localPos, size, Mat(symbol)).AddComponent<GunStation>();
+        GunStation station = Block(objectName, parent, localPos, size, Mat(symbol), modelPrefab, yRotation)
+            .AddComponent<GunStation>();
         SerializedObject so = new SerializedObject(station);
         so.FindProperty("gun").objectReferenceValue = gun;
         so.ApplyModifiedPropertiesWithoutUndo();
         SetPurchaseSound(station);
     }
 
-    private static void StockGunCounter(string objectName, Transform parent, Vector3 localPos, Vector3 size, GunData gun)
+    private static void StockGunCounter(string objectName, Transform parent, Vector3 localPos, Vector3 size, GunData gun,
+        GameObject modelPrefab = null, float yRotation = 0f)
     {
         if (gun == null) Debug.LogWarning($"KitchenMap: {objectName} has no gun assigned.");
 
-        TableSlot slot = Station<TableSlot>(objectName, parent, localPos, size, KitchenMap.Counter);
+        TableSlot slot = Station<TableSlot>(objectName, parent, localPos, size, KitchenMap.Counter, modelPrefab, yRotation);
         GunCounter station = slot.gameObject.AddComponent<GunCounter>();
         SerializedObject so = new SerializedObject(station);
         so.FindProperty("gun").objectReferenceValue = gun;
@@ -492,6 +712,17 @@ public class KitchenMapEditor : Editor
         if (map.lettucePrefab == null) map.lettucePrefab = FindPrefab("LettuceHead");
         if (map.bunPrefab == null) map.bunPrefab = FindPrefab("Bun");
         if (map.platePrefab == null) map.platePrefab = FindPrefab("Plate");
+        if (map.panPrefab == null) map.panPrefab = FindPrefab("Pan");
+
+        if (map.floorModel == null) map.floorModel = LoadKayKit("floor_kitchen_small.fbx");
+        if (map.counterModel == null) map.counterModel = LoadKayKit("kitchencounter_straight_A.fbx");
+        if (map.choppingBoardProp == null) map.choppingBoardProp = LoadKayKit("cuttingboard.fbx");
+        if (map.stoveModel == null) map.stoveModel = LoadKayKit("stove_single.fbx");
+        if (map.servingModel == null) map.servingModel = LoadKayKit("kitchencounter_straight_B.fbx");
+        if (map.meatCrateModel == null) map.meatCrateModel = LoadKayKit("crate_steak.fbx");
+        if (map.lettuceCrateModel == null) map.lettuceCrateModel = LoadKayKit("crate_lettuce.fbx");
+        if (map.bunCrateModel == null) map.bunCrateModel = LoadKayKit("crate_buns.fbx");
+        if (map.plateCrateModel == null) map.plateCrateModel = LoadKayKit("crate.fbx");
 
         if (map.shotgun == null) map.shotgun = FindGun("Shotgun");
         if (map.rifle == null) map.rifle = FindGun("Rifle");
@@ -512,6 +743,11 @@ public class KitchenMapEditor : Editor
             if (player != null) map.player = player.transform;
         }
         EditorUtility.SetDirty(map);
+    }
+
+    private static GameObject LoadKayKit(string fileName)
+    {
+        return AssetDatabase.LoadAssetAtPath<GameObject>($"{KayKitFolder}/{fileName}");
     }
 
     private static GunData FindGun(string assetName)

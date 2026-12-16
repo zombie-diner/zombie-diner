@@ -18,6 +18,8 @@ public class Ingredient : MonoBehaviour
     [SerializeField] private IngredientType cookedType = IngredientType.CookedPatty;
     [SerializeField] private Color rawColor = new Color(0.85f, 0.45f, 0.45f);
     [SerializeField] private Color cookedColor = new Color(0.45f, 0.25f, 0.12f);
+    [Tooltip("Optional mesh to swap in once cooked (skips raw/cooked color tinting when set)")]
+    [SerializeField] private Mesh cookedMesh;
 
     [Header("Burning (if it stays on the heat after it's cooked)")]
     [SerializeField] private bool canBurn = true;
@@ -25,12 +27,15 @@ public class Ingredient : MonoBehaviour
     [SerializeField] private float burnTime = 5f;
     [SerializeField] private IngredientType burntType = IngredientType.BurntPatty;
     [SerializeField] private Color burntColor = new Color(0.12f, 0.1f, 0.08f);
+    [Tooltip("Optional mesh to swap in once burnt")]
+    [SerializeField] private Mesh burntMesh;
 
     private float cookProgress;
     private float burnProgress;
     private bool cooked;
     private bool burnt;
     private Renderer render;
+    private MeshFilter meshFilter;
 
     // Raw and still needs cooking (goes in a pan)
     public bool NeedsCooking => canCook && !cooked && !burnt;
@@ -49,7 +54,8 @@ public class Ingredient : MonoBehaviour
     private void Awake()
     {
         render = GetComponentInChildren<Renderer>();
-        if (canCook && render != null) render.material.color = rawColor;
+        meshFilter = GetComponentInChildren<MeshFilter>();
+        if (canCook && cookedMesh == null && render != null) render.material.color = rawColor;
     }
 
     // Called every frame this sits on the heat (in a pan on a stove)
@@ -61,12 +67,13 @@ public class Ingredient : MonoBehaviour
         {
             cookProgress += deltaTime;
             float t = CookProgress;
-            if (render != null) render.material.color = Color.Lerp(rawColor, cookedColor, t);
+            if (cookedMesh == null && render != null) render.material.color = Color.Lerp(rawColor, cookedColor, t);
 
             if (t >= 1f)
             {
                 cooked = true;
                 type = cookedType; //now acceptable ingredient for meal
+                if (cookedMesh != null && meshFilter != null) meshFilter.sharedMesh = cookedMesh;
                 Debug.Log(name + " finished cooking and is now " + type);
             }
             return;
@@ -76,12 +83,13 @@ public class Ingredient : MonoBehaviour
         if (!canBurn) return;
 
         burnProgress += deltaTime;
-        if (render != null) render.material.color = Color.Lerp(cookedColor, burntColor, BurnProgress);
+        if (burntMesh == null && render != null) render.material.color = Color.Lerp(cookedColor, burntColor, BurnProgress);
 
         if (BurnProgress >= 1f)
         {
             burnt = true;
             type = burntType; // no recipe uses this, so it can only go in the trash
+            if (burntMesh != null && meshFilter != null) meshFilter.sharedMesh = burntMesh;
             Debug.Log(name + " burnt!");
         }
     }
