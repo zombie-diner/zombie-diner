@@ -1,22 +1,17 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 //crate with infinite food. press E to grab from crate with empty hands
-public class FoodCrate : MonoBehaviour
+public class FoodCrate : MonoBehaviour, IInteractable
 {
-    // Every enabled crate in the scene, so the player can find the nearest one
-    public static readonly List<FoodCrate> All = new List<FoodCrate>();
-
     [SerializeField] private Carryable foodPrefab;
 
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
+    public int InteractPriority => 10;
 
-    private void OnDisable()
+    public bool CanInteract(PlayerCarry player) => player.Held == null;
+
+    public void Interact(PlayerCarry player)
     {
-        All.Remove(this);
+        player.Grab(Spawn(player.HoldPoint));
     }
 
     public Carryable Spawn(Transform spawnPoint)

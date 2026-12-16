@@ -1,11 +1,16 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-public class TableSlot : MonoBehaviour
+public class TableSlot : MonoBehaviour, IInteractable
 {
-    //every enabled slot in scene
-    public static readonly List<TableSlot> All = new List<TableSlot>();
+    public bool CanInteract(PlayerCarry player)
+    {
+        return player.Held != null && CanAccept(player.Held);
+    }
 
+    public void Interact(PlayerCarry player)
+    {
+        player.Release().PlaceOn(this);
+    }
     [Tooltip("Where the item sits. Leave empty to use this object's own position.")]
     [SerializeField] private Transform snapPoint;
 
@@ -30,16 +35,6 @@ public class TableSlot : MonoBehaviour
             if (tableCollider != null && tableCollider.enabled) height = Mathf.Max(height, tableCollider.bounds.max.y);
             return height;
         }
-    }
-
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        All.Remove(this);
     }
 
     protected virtual void Start()

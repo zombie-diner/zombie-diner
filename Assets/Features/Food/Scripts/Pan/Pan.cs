@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 // A frying pan you can carry around, like Overcooked.
@@ -10,10 +9,34 @@ using UnityEngine;
 //   - Burnt food only goes in the trash.
 // Stoves make one of these at the start, so there's nothing to set up.
 [RequireComponent(typeof(Carryable))]
-public class Pan : MonoBehaviour
+public class Pan : MonoBehaviour, IInteractable
 {
-    public static readonly List<Pan> All = new List<Pan>();
+    public int InteractPriority => 20;
 
+    public bool CanInteract(PlayerCarry player)
+    {
+        if (IsBeingCarried || player.Held == null) return false;
+
+        Cookable heldCookable = player.Held.GetComponent<Cookable>();
+        if (heldCookable != null) return CanAdd(heldCookable);
+
+        Plate heldPlate = player.Held.GetComponent<Plate>();
+        return heldPlate != null && !IsEmpty && Contents.IsCooked && heldPlate.CanAccept(Contents.Ingredient);
+    }
+
+    public void Interact(PlayerCarry player)
+    {
+        Cookable heldCookable = player.Held.GetComponent<Cookable>();
+        if (heldCookable != null)
+        {
+            player.Release();
+            Add(heldCookable);
+            return;
+        }
+
+        Plate heldPlate = player.Held.GetComponent<Plate>();
+        if (heldPlate != null) heldPlate.Add(TakeOut());
+    }
     [Tooltip("Point where food sits in the pan.")]
     [SerializeField] private Transform contentPoint;
 
@@ -30,16 +53,6 @@ public class Pan : MonoBehaviour
     private void Awake()
     {
         carryable = GetComponent<Carryable>();
-    }
-
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        All.Remove(this);
     }
 
     // Only raw food that needs cooking, and only one thing at a time

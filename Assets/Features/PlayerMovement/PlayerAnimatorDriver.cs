@@ -16,7 +16,7 @@ public class PlayerAnimatorDriver : MonoBehaviour
     [SerializeField] private CharacterWeaponIK weaponIK;
 
     private Rigidbody body;
-    private PlayerChop chop;
+    private PlayerInteractor interactor;
     private PlayerCarry carry;
     private PlayerShooting shooting;
     private Health health;
@@ -27,7 +27,7 @@ public class PlayerAnimatorDriver : MonoBehaviour
         upperBodyLayer = animator.GetLayerIndex("UpperBody");
 
         body = GetComponent<Rigidbody>();
-        chop = GetComponent<PlayerChop>();
+        interactor = GetComponent<PlayerInteractor>();
         carry = GetComponent<PlayerCarry>();
         shooting = GetComponent<PlayerShooting>();
         health = GetComponent<Health>();
@@ -65,7 +65,7 @@ public class PlayerAnimatorDriver : MonoBehaviour
             speed = v.magnitude;
         }
 
-        bool isChopping = chop != null && chop.IsChopping;
+        bool isChopping = interactor != null && interactor.IsPerformingAction;
         bool isDead = health != null && health.IsDead;
 
         animator.SetFloat(SpeedHash, speed);

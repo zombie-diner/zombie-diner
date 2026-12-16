@@ -2,9 +2,24 @@ using System;
 using UnityEngine;
 
 // Put on an ingredient that needs to be cooked in a pan (e.g. raw patty).
-[RequireComponent(typeof(Ingredient))]
-public class Cookable : MonoBehaviour
+[RequireComponent(typeof(Ingredient), typeof(Carryable))]
+public class Cookable : MonoBehaviour, IInteractable
 {
+    public int InteractPriority => 20;
+
+    private Carryable carryable;
+
+    public bool CanInteract(PlayerCarry player)
+    {
+        if (carryable.IsHeld || carryable.InContainer || player.Held == null) return false;
+        Pan heldPan = player.Held.GetComponent<Pan>();
+        return heldPan != null && heldPan.CanAdd(this);
+    }
+
+    public void Interact(PlayerCarry player)
+    {
+        player.Held.GetComponent<Pan>().Add(this);
+    }
     [Header("Cooking")]
     [SerializeField] private float cookTime = 6f;
     [SerializeField] private IngredientType cookedType = IngredientType.CookedPatty;
@@ -37,6 +52,7 @@ public class Cookable : MonoBehaviour
     private void Awake()
     {
         ingredient = GetComponent<Ingredient>();
+        carryable = GetComponent<Carryable>();
     }
 
     // Called every frame this sits on the heat (in a pan on a stove)

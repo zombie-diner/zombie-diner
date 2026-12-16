@@ -1,14 +1,21 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 //put on anything a player can pickup with a Rigidbody
 
 [RequireComponent(typeof(Rigidbody))]
-public class Carryable : MonoBehaviour
+public class Carryable : MonoBehaviour, IInteractable
 {
-    //every enabled carryable in scene so player can find nearest one
-    public static readonly List<Carryable> All = new List<Carryable>();
+    public int InteractPriority => 10;
 
+    public bool CanInteract(PlayerCarry player)
+    {
+        return player.Held == null && !IsHeld && !InContainer;
+    }
+
+    public void Interact(PlayerCarry player)
+    {
+        player.Grab(this);
+    }
     //if dropped on floor can zombies eat it
     [SerializeField] private bool edibleOnFloor = true;
 
@@ -28,15 +35,6 @@ public class Carryable : MonoBehaviour
         body = GetComponent<Rigidbody>();
         colliders = GetComponentsInChildren<Collider>();
         edible = GetComponent<Edible>();
-    }
-
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
-    private void OnDisable()
-    {
-        All.Remove(this);
     }
 
     //frees up table slot if zombie eats it

@@ -236,7 +236,7 @@ public class GameManager : MonoBehaviour
         foreach (MonoBehaviour script in player.GetComponents<MonoBehaviour>())
         {
             if (script is PlayerMovement || script is PlayerAiming || script is PlayerShooting ||
-                script is PlayerCarry || script is PlayerChop)
+                script is PlayerCarry || script is PlayerInteractor)
             {
                 script.enabled = enabled;
             }

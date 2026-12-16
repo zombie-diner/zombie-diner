@@ -3,12 +3,16 @@ using UnityEngine;
 
 // A table slot that accepts any item, and lets the player chop it if it has a Choppable component.
 // Put a Choppable down (E), then hold Chop (F / gamepad X) next to the board with empty hands.
-public class ChoppingBoard : TableSlot
+public class ChoppingBoard : TableSlot, IActionable
 {
     public event Action Chopped;
 
     public Choppable CurrentChoppable { get; private set; }
     public bool HasSomethingToChop => CurrentChoppable != null;
+
+    public bool CanPerformAction(PlayerCarry player) => player.Held == null && HasSomethingToChop;
+
+    public void PerformAction(PlayerCarry player, float deltaTime) => Chop(deltaTime);
 
     protected override void OnPlaced(Carryable item)
     {

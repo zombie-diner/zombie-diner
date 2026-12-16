@@ -1,20 +1,28 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // Press E next to it while holding something:
 //   - a pan or plate: empties it (you keep the pan / plate)
 //   - anything else: throws it away
-public class TrashBin : MonoBehaviour
+public class TrashBin : MonoBehaviour, IInteractable
 {
-    public static readonly List<TrashBin> All = new List<TrashBin>();
+    public bool CanInteract(PlayerCarry player) => player.Held != null;
 
-    private void OnEnable()
+    public void Interact(PlayerCarry player)
     {
-        All.Add(this);
-    }
+        Pan pan = player.Held.GetComponent<Pan>();
+        if (pan != null)
+        {
+            pan.Empty();
+            return;
+        }
 
-    private void OnDisable()
-    {
-        All.Remove(this);
+        Plate plate = player.Held.GetComponent<Plate>();
+        if (plate != null)
+        {
+            plate.Empty();
+            return;
+        }
+
+        player.DestroyHeld();
     }
 }

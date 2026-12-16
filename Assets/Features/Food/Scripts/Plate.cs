@@ -5,10 +5,34 @@ using UnityEngine;
 //accepts next ingredient in recipes
 //food zombies only target when food is actively on it
 [RequireComponent(typeof(Carryable), typeof(Edible))]
-public class Plate : MonoBehaviour
+public class Plate : MonoBehaviour, IInteractable
 {
-    public static readonly List<Plate> All = new List<Plate>();
+    public int InteractPriority => 20;
 
+    public bool CanInteract(PlayerCarry player)
+    {
+        if (IsBeingCarried || player.Held == null) return false;
+
+        Ingredient heldIngredient = player.Held.GetComponent<Ingredient>();
+        if (heldIngredient != null) return CanAccept(heldIngredient);
+
+        Pan heldPan = player.Held.GetComponent<Pan>();
+        return heldPan != null && !heldPan.IsEmpty && heldPan.Contents.IsCooked && CanAccept(heldPan.Contents.Ingredient);
+    }
+
+    public void Interact(PlayerCarry player)
+    {
+        Ingredient heldIngredient = player.Held.GetComponent<Ingredient>();
+        if (heldIngredient != null)
+        {
+            player.Release();
+            Add(heldIngredient);
+            return;
+        }
+
+        Pan heldPan = player.Held.GetComponent<Pan>();
+        if (heldPan != null) Add(heldPan.TakeOut());
+    }
     [Tooltip("Empty child where stack starts")]
     [SerializeField] private Transform stackPoint;
 
@@ -34,16 +58,6 @@ public class Plate : MonoBehaviour
         edible.destroyOnConsume = false;
         edible.onEaten.AddListener(ClearContents);
         RefreshEdible();
-    }
-
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        All.Remove(this);
     }
 
     // Forget any ingredient that is no longer actually on the plate (eaten, destroyed or taken off),

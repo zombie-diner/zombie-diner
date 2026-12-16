@@ -1,13 +1,15 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 // Base for anything the player can buy with E (guns, healing...).
 // Spins its display model and updates its price label. PlayerCarry calls Buy.
-public abstract class ShopStation : MonoBehaviour
+public abstract class ShopStation : MonoBehaviour, IInteractable
 {
-    public static readonly List<ShopStation> All = new List<ShopStation>();
+    public int InteractPriority => 10;
 
+    public bool CanInteract(PlayerCarry player) => player.Held == null && player.Shooting != null;
+
+    public void Interact(PlayerCarry player) => Buy(player.Shooting);
     [SerializeField] private Transform display;
     [SerializeField] private TextMeshPro priceLabel;
     [SerializeField] private Color canBuyColor = Color.white;
@@ -24,16 +26,6 @@ public abstract class ShopStation : MonoBehaviour
 
     // Hand over the item. The money is already paid.
     protected abstract void Give(PlayerShooting player);
-
-    private void OnEnable()
-    {
-        All.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        All.Remove(this);
-    }
 
     private void Start()
     {
