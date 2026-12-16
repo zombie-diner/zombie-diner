@@ -22550,7 +22550,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 419afeb7ae6007447a9be02f58e7a11a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerChop
-  chopAction: {fileID: 0}
+  chopAction: {fileID: 1186789783622687119, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   chopRange: 2
 --- !u!114 &1474443178
 MonoBehaviour:

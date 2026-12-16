@@ -6,35 +6,28 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerCarry))]
 public class PlayerChop : MonoBehaviour
 {
-    [Tooltip("Player/Chop. If left empty it uses Player/Chop from the project-wide input actions.")]
     [SerializeField] private InputActionReference chopAction;
     [SerializeField] private float chopRange = 2f;
 
     private PlayerCarry carry;
-    private InputAction action;
 
     public bool IsChopping { get; private set; }
 
     private void Awake()
     {
         carry = GetComponent<PlayerCarry>();
-
-        if (chopAction != null) action = chopAction.action;
-        else if (InputSystem.actions != null) action = InputSystem.actions.FindAction("Player/Chop");
-
-        if (action == null) Debug.LogWarning(name + ": no Chop input action found.");
     }
 
     private void OnEnable()
     {
-        if (action != null) action.Enable();
+        chopAction.action.Enable();
         IsChopping = false;
     }
 
     private void Update()
     {
         IsChopping = false;
-        if (action == null || !action.IsPressed() || carry.Held != null) return;
+        if (!chopAction.action.IsPressed() || carry.Held != null) return;
 
         ChoppingBoard board = FindNearestBoard();
         if (board == null) return;

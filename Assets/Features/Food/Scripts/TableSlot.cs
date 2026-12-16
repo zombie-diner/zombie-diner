@@ -9,12 +9,11 @@ public class TableSlot : MonoBehaviour
     [Tooltip("Where the item sits. Leave empty to use this object's own position.")]
     [SerializeField] private Transform snapPoint;
 
-    public Carryable Item {get; private set;}
+    [SerializeField] private Carryable item;
 
-    public bool IsFree
-    {
-        get { return Item == null; }
-    }
+    public Carryable Item => item;
+
+    public bool IsFree => item == null;
 
     public Transform SnapPoint
     {
@@ -43,26 +42,32 @@ public class TableSlot : MonoBehaviour
         All.Remove(this);
     }
 
+    protected virtual void Start()
+    {
+        if (item != null && item.CurrentSlot != this)
+        {
+            item.PlaceOn(this);
+        }
+    }
+
     public virtual bool CanAccept(Carryable item)
     {
         return IsFree;
     }
 
-
     //called by Carryable.PlaceOn
     public void Place(Carryable item)
     {
-        Item = item;
+        this.item = item;
         OnPlaced(item);
     }
-
 
     //called when item is picked up or destroyed
     public void Clear(Carryable item)
     {
-        if (Item == item)
+        if (this.item == item)
         {
-            Item = null;
+            this.item = null;
             OnCleared(item);
         }
     }

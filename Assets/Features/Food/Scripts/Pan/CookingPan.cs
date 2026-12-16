@@ -1,23 +1,11 @@
 using UnityEngine;
 
-// The stove (kept the old CookingPan name so existing scenes still work).
-// It only holds a Pan; the pan cooks whatever is in it while it sits here.
+// this is required because tableslots are all runtime only right now
+// so this thing would only know its item from the start
 public class CookingPan : TableSlot
 {
-    [Tooltip("Put a pan on this stove when the game starts")]
-    [SerializeField] private bool spawnPanOnStart = true;
-    [SerializeField] private GameObject panPrefab;
-
     public override bool CanAccept(Carryable item)
     {
         return IsFree && item.GetComponent<Pan>() != null;
-    }
-
-    private void Start()
-    {
-        if (!spawnPanOnStart || !IsFree) return;
-
-        GameObject instance = Instantiate(panPrefab, SnapPoint.position, SnapPoint.rotation);
-        instance.GetComponent<Carryable>().PlaceOn(this);
     }
 }

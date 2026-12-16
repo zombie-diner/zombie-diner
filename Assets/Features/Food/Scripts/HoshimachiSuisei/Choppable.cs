@@ -11,7 +11,17 @@ public class Choppable : MonoBehaviour
     [Tooltip("What this becomes once chopped. Needs a Carryable (e.g. the Patty or Lettuce prefab).")]
     [SerializeField] private GameObject choppedPrefab;
 
+    private float progress;
+
     public float ChopTime => chopTime;
+    public float ChopProgress => chopTime > 0f ? Mathf.Clamp01(progress / chopTime) : 1f;
+    public bool IsChopped => progress >= chopTime;
+
+    public void Chop(float deltaTime)
+    {
+        if (IsChopped) return;
+        progress = Mathf.Min(progress + deltaTime, chopTime);
+    }
 
     public Carryable SpawnChopped(Vector3 position, Quaternion rotation)
     {

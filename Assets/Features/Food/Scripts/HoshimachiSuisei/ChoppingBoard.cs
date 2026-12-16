@@ -1,67 +1,44 @@
+using System;
 using UnityEngine;
 
-// A table slot that only takes Choppable items. Put one down (E), then hold Chop (F / gamepad X)
-// next to the board with empty hands. When the bar fills, the item turns into its chopped version.
+// A table slot that accepts any item, and lets the player chop it if it has a Choppable component.
+// Put a Choppable down (E), then hold Chop (F / gamepad X) next to the board with empty hands.
 public class ChoppingBoard : TableSlot
 {
-    [Tooltip("Optional. Uses the StationProgressBar on this object if left empty.")]
-    [SerializeField] private StationProgressBar progressBar;
+    public event Action Chopped;
 
-    private Choppable current;
-    private float progress;
-
-    public bool HasSomethingToChop => current != null;
-
-    private void Awake()
-    {
-        if (progressBar == null) progressBar = GetComponent<StationProgressBar>();
-    }
-
-    public override bool CanAccept(Carryable item)
-    {
-        return IsFree && item.GetComponent<Choppable>() != null;
-    }
+    public Choppable CurrentChoppable { get; private set; }
+    public bool HasSomethingToChop => CurrentChoppable != null;
 
     protected override void OnPlaced(Carryable item)
     {
-        current = item.GetComponent<Choppable>();
-        progress = 0f;
-        UpdateBar();
+        CurrentChoppable = item.GetComponent<Choppable>();
     }
 
     protected override void OnCleared(Carryable item)
     {
-        current = null;
-        progress = 0f;
-        UpdateBar();
+        CurrentChoppable = null;
     }
 
     // Called by PlayerChop every frame the player holds Chop at this board
     public void Chop(float deltaTime)
     {
-        if (current == null) return;
+        if (CurrentChoppable == null) return;
 
-        progress += deltaTime;
-        UpdateBar();
+        CurrentChoppable.Chop(deltaTime);
 
-        if (progress >= current.ChopTime) FinishChopping();
+        if (CurrentChoppable.IsChopped) FinishChopping();
     }
 
     private void FinishChopping()
     {
-        Choppable whole = current;
-        Clear(Item); // empties the board and resets progress
+        Choppable whole = CurrentChoppable;
+        Clear(Item);
 
         Carryable chopped = whole.SpawnChopped(SnapPoint.position, SnapPoint.rotation);
         Destroy(whole.gameObject);
 
         if (chopped != null) chopped.PlaceOn(this);
-    }
-
-    private void UpdateBar()
-    {
-        if (progressBar == null) return;
-        float total = current != null ? current.ChopTime : 1f;
-        progressBar.SetProgress(current != null ? progress / total : 0f);
+        Chopped?.Invoke();
     }
 }
