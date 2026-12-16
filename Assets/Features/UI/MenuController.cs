@@ -50,11 +50,23 @@ public class MenuController : MonoBehaviour
 
         bool escapePressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
         bool gamepadStart = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
+        bool gamepadCancel = isPaused && Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
 
         if (escapePressed || gamepadStart)
         {
-            if (isPaused) ResumeGame();
-            else PauseGame();
+            if (isPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                DivisionButton.UseSelectionHighlight = gamepadStart;
+                PauseGame();
+            }
+        }
+        else if (gamepadCancel)
+        {
+            ResumeGame();
         }
     }
 

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Follows the player. Scroll to zoom, drag the middle mouse button to orbit, and click it to reset.
+// Follows the player. Mouse: scroll to zoom, middle-drag to orbit, middle-click to reset. Gamepad: D-pad to zoom/orbit, R3 to reset.
 public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
@@ -41,6 +41,7 @@ public class CameraFollow : MonoBehaviour
     private void LateUpdate()
     {
         ReadMouse();
+        ReadGamepad();
         if (smoothTime > 0f && Time.deltaTime > 0f)
         {
             followPosition = Vector3.SmoothDamp(followPosition, target.position, ref velocity, smoothTime);
@@ -92,6 +93,31 @@ public class CameraFollow : MonoBehaviour
                 targetYaw = 0f;
             }
             middlePressed = false;
+        }
+    }
+
+    private void ReadGamepad()
+    {
+        if (Time.deltaTime <= 0f) return;
+
+        Gamepad gamepad = Gamepad.current;
+        if (gamepad == null) return;
+
+        Vector2 dpad = gamepad.dpad.ReadValue();
+        if (dpad.y != 0f)
+        {
+            targetDistance = Mathf.Clamp(targetDistance - dpad.y * distance * 0.9f * Time.deltaTime,
+                distance * MinZoomScale, distance);
+        }
+        if (dpad.x != 0f)
+        {
+            targetYaw += dpad.x * 110f * Time.deltaTime;
+        }
+
+        if (gamepad.rightStickButton.wasPressedThisFrame)
+        {
+            targetDistance = distance;
+            targetYaw = 0f;
         }
     }
 

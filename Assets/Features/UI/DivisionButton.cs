@@ -1,13 +1,17 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
 
-// Animates a left-to-right hover fill and label shift on a menu button.
+// Animates a left-to-right hover/selection fill and label shift on a menu button.
 public class DivisionButton : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler,
-    IPointerDownHandler, IPointerUpHandler
+    IPointerDownHandler, IPointerUpHandler,
+    ISelectHandler, IDeselectHandler, IMoveHandler
 {
+    public static bool UseSelectionHighlight { get; set; }
+
     [SerializeField] private RectTransform fillBar;
     [SerializeField] private Image fillImage;
     [SerializeField] private TextMeshProUGUI label;
@@ -21,12 +25,14 @@ public class DivisionButton : MonoBehaviour,
     [SerializeField] private float hoverLeftPadding = 28f;
 
     private bool isHovered;
+    private bool isSelected;
     private bool isPressed;
     private float fillAmount;
 
     private void OnEnable()
     {
         isHovered = false;
+        isSelected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
         isPressed = false;
         fillAmount = 0f;
         ApplyVisual(0f);
@@ -34,7 +40,11 @@ public class DivisionButton : MonoBehaviour,
 
     private void Update()
     {
-        float target = isHovered ? 1f : 0f;
+        if (UseSelectionHighlight && Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 4f)
+            UseSelectionHighlight = false;
+
+        bool highlighted = isHovered || (isSelected && UseSelectionHighlight);
+        float target = highlighted ? 1f : 0f;
         if (!Mathf.Approximately(fillAmount, target))
         {
             fillAmount = Mathf.MoveTowards(fillAmount, target, fillSpeed * Time.unscaledDeltaTime);
@@ -42,10 +52,13 @@ public class DivisionButton : MonoBehaviour,
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData) { isHovered = true; }
+    public void OnPointerEnter(PointerEventData eventData) { UseSelectionHighlight = false; isHovered = true; }
     public void OnPointerExit(PointerEventData eventData)  { isHovered = false; isPressed = false; ApplyPressColor(); }
     public void OnPointerDown(PointerEventData eventData)  { isPressed = true; ApplyPressColor(); }
     public void OnPointerUp(PointerEventData eventData)    { isPressed = false; ApplyPressColor(); }
+    public void OnSelect(BaseEventData eventData)          { isSelected = true; }
+    public void OnDeselect(BaseEventData eventData)        { isSelected = false; isPressed = false; ApplyPressColor(); }
+    public void OnMove(AxisEventData eventData)            { UseSelectionHighlight = true; }
 
     private void ApplyVisual(float t)
     {
