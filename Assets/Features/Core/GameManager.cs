@@ -82,9 +82,6 @@ public class GameManager : MonoBehaviour
         uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
         uiManager.UpdateCash(Money);
 
-        // Screens that build themselves; add them if nobody put them in the scene
-        if (FindAnyObjectByType<OrderTicketsUI>() == null) new GameObject("OrderTicketsUI").AddComponent<OrderTicketsUI>();
-
         BeginIntermission(firstWaveDelay);
     }
 

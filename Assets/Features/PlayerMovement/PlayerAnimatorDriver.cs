@@ -13,8 +13,8 @@ public class PlayerAnimatorDriver : MonoBehaviour
     private static readonly int HitHash = Animator.StringToHash("Hit");
 
     [SerializeField] private Animator animator;
+    [SerializeField] private CharacterWeaponIK weaponIK;
 
-    private CharacterWeaponIK weaponIK;
     private Rigidbody body;
     private PlayerChop chop;
     private PlayerCarry carry;
@@ -24,13 +24,7 @@ public class PlayerAnimatorDriver : MonoBehaviour
 
     private void Awake()
     {
-        if (animator == null) animator = GetComponentInChildren<Animator>();
-        if (animator != null)
-        {
-            upperBodyLayer = animator.GetLayerIndex("UpperBody");
-            weaponIK = animator.GetComponent<CharacterWeaponIK>();
-            if (weaponIK == null) weaponIK = animator.gameObject.AddComponent<CharacterWeaponIK>();
-        }
+        upperBodyLayer = animator.GetLayerIndex("UpperBody");
 
         body = GetComponent<Rigidbody>();
         chop = GetComponent<PlayerChop>();

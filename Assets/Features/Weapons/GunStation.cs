@@ -5,7 +5,6 @@ public class GunStation : ShopStation
 {
     [SerializeField] private GunData gun;
 
-    protected override bool IsReady => gun != null;
     protected override int Price => gun.price;
     protected override string Label => gun.gunName;
 
@@ -17,10 +16,5 @@ public class GunStation : ShopStation
     protected override void Give(PlayerShooting player)
     {
         player.GiveBigGun(gun);
-    }
-
-    protected override GameObject CreateDisplay()
-    {
-        return gun.CreateModel(transform);
     }
 }

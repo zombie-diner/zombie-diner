@@ -33,20 +33,6 @@ public class Pan : MonoBehaviour
     private void Awake()
     {
         carryable = GetComponent<Carryable>();
-
-        if (contentPoint == null)
-        {
-            contentPoint = new GameObject("ContentPoint").transform;
-            contentPoint.SetParent(transform, false);
-            contentPoint.localPosition = new Vector3(0f, 0.08f, 0f);
-        }
-
-        if (progressBar == null) progressBar = GetComponent<StationProgressBar>();
-        if (progressBar == null)
-        {
-            progressBar = gameObject.AddComponent<StationProgressBar>();
-            progressBar.Offset = new Vector3(0f, 1f, 0f);
-        }
     }
 
     private void OnEnable()
@@ -139,36 +125,5 @@ public class Pan : MonoBehaviour
         float flashSpeed = Mathf.Lerp(2f, 10f, danger);
         bool visible = Mathf.Repeat(Time.time * flashSpeed, 1f) < 0.6f;
         progressBar.SetProgress(visible ? Mathf.Max(danger, 0.05f) : 0f);
-    }
-
-    // Builds a simple pan (flat dark disc with a handle) at a position. Used by stoves.
-    public static Pan Create(Vector3 position)
-    {
-        GameObject root = new GameObject("Pan");
-        root.transform.position = position;
-
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        body.name = "Model";
-        Destroy(body.GetComponent<Collider>());
-        body.transform.SetParent(root.transform, false);
-        body.transform.localPosition = new Vector3(0f, 0.04f, 0f);
-        body.transform.localScale = new Vector3(0.8f, 0.04f, 0.8f);
-        body.GetComponent<Renderer>().material.color = new Color(0.2f, 0.2f, 0.22f);
-
-        GameObject handle = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        handle.name = "Handle";
-        Destroy(handle.GetComponent<Collider>());
-        handle.transform.SetParent(root.transform, false);
-        handle.transform.localPosition = new Vector3(0.6f, 0.06f, 0f);
-        handle.transform.localScale = new Vector3(0.45f, 0.06f, 0.12f);
-        handle.GetComponent<Renderer>().material.color = new Color(0.3f, 0.18f, 0.1f);
-
-        // Collider first, so Carryable finds it when it starts up
-        BoxCollider box = root.AddComponent<BoxCollider>();
-        box.center = new Vector3(0f, 0.05f, 0f);
-        box.size = new Vector3(0.8f, 0.1f, 0.8f);
-
-        root.AddComponent<Carryable>(); // also adds the Rigidbody
-        return root.AddComponent<Pan>();
     }
 }
