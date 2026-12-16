@@ -24,6 +24,7 @@ public class KitchenMap : MonoBehaviour
 
     public const char Floor = '.';
     public const char Wall = '#';
+    public const char Door = 'D';
     public const char Counter = 'C';
     public const char ChoppingBoard = 'K';
     public const char Stove = 'S';
@@ -47,6 +48,7 @@ public class KitchenMap : MonoBehaviour
     {
         new Tile(Floor, "Floor", new Color(0.85f, 0.82f, 0.75f)),
         new Tile(Wall, "Wall", new Color(0.35f, 0.35f, 0.4f)),
+        new Tile(Door, "Door", new Color(0.55f, 0.32f, 0.18f)),
         new Tile(Counter, "Counter", new Color(0.75f, 0.6f, 0.4f)),
         new Tile(ChoppingBoard, "Chopping Board", new Color(0.9f, 0.85f, 0.55f)),
         new Tile(Stove, "Stove", new Color(0.25f, 0.25f, 0.25f)),
@@ -86,6 +88,7 @@ public class KitchenMap : MonoBehaviour
     [Header("Tile Prefabs")]
     public GameObject floorTilePrefab;
     public GameObject wallPrefab;
+    public GameObject doorPrefab;
     public GameObject counterPrefab;
     public GameObject choppingBoardPrefab;
     public GameObject stovePrefab;
@@ -117,6 +120,7 @@ public class KitchenMap : MonoBehaviour
         switch (symbol)
         {
             case Wall: return wallPrefab;
+            case Door: return doorPrefab;
             case Counter: return counterPrefab;
             case ChoppingBoard: return choppingBoardPrefab;
             case Stove: return stovePrefab;

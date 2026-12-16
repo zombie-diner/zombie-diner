@@ -244,7 +244,8 @@ public class KitchenMapEditor : Editor
                 instance.transform.localPosition = pos;
 
                 bool rotate = symbol != KitchenMap.Wall && symbol != KitchenMap.ZombieSpawn;
-                instance.transform.localRotation = rotate ? Quaternion.Euler(0f, FacingRotation(map, x, y), 0f) : Quaternion.identity;
+                float yaw = symbol == KitchenMap.Door ? DoorRotation(map, x, y) : FacingRotation(map, x, y);
+                instance.transform.localRotation = rotate ? Quaternion.Euler(0f, yaw, 0f) : Quaternion.identity;
 
                 if (symbol == KitchenMap.ZombieSpawn) spawns.Add(instance.transform);
             }
@@ -301,6 +302,14 @@ public class KitchenMapEditor : Editor
                 tile.transform.localPosition = new Vector3(pos.x, tileY, pos.z);
             }
         }
+    }
+
+    // Align doors flush with the surrounding wall and face inward into the kitchen
+    private static float DoorRotation(KitchenMap map, int x, int y)
+    {
+        bool verticalWall = map.GetCell(x, y - 1) == KitchenMap.Wall || map.GetCell(x, y + 1) == KitchenMap.Wall;
+        if (verticalWall) return x < map.width / 2 ? 90f : 270f;
+        return y < map.height / 2 ? 180f : 0f;
     }
 
     // Face away from an adjacent wall (or toward an adjacent floor tile; default toward camera / south)
