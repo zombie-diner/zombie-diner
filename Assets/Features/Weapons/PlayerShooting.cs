@@ -14,6 +14,12 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField] private float shotRadius = 0.1f; // thickness of the shot
     [SerializeField] private float tracerTime = 0.05f;
 
+    [Header("Out of ammo")]
+    [Tooltip("Seconds before the pistol can fire after a gun runs out")]
+    [SerializeField, Min(0f)] private float breakDelay = 0.5f;
+    [SerializeField] private AudioClip gunBreakSound;
+    [SerializeField, Range(0f, 1f)] private float gunBreakVolume = 0.6f;
+
     [Header("Gun mount point")]
     [SerializeField] private Transform pistolMount;
 
@@ -37,7 +43,6 @@ public class PlayerShooting : MonoBehaviour
 
     private GameObject pistolModel;
     private GunPickup displayedGun;
-    private int displayedRounds = -1;
     private readonly List<LineRenderer> tracers = new List<LineRenderer>();
     private float hideTracersTime;
     private float flashEndTime;
@@ -97,19 +102,12 @@ public class PlayerShooting : MonoBehaviour
         if (playerHealth != null && playerHealth.IsDead) return;
 
         GunPickup heldGun = HeldGun;
-        int rounds = heldGun != null ? heldGun.Rounds : -1;
         if (!ReferenceEquals(heldGun, displayedGun))
         {
             displayedGun = heldGun;
             pistolModel.SetActive(heldGun == null);
             UpdateHud(heldGun);
         }
-        else if (rounds != displayedRounds)
-        {
-            UpdateHud(heldGun);
-        }
-
-        if (rounds == 0) return;
 
         // Hold to keep firing
         if (attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
@@ -120,9 +118,18 @@ public class PlayerShooting : MonoBehaviour
             if (heldGun != null)
             {
                 heldGun.SpendRound();
-                UpdateHud(heldGun);
+                if (heldGun.IsEmpty) BreakHeldGun();
+                else UpdateHud(heldGun);
             }
         }
+    }
+
+    // Out of ammo: the gun is gone and the player is back to the pistol until they buy another
+    private void BreakHeldGun()
+    {
+        carry.DestroyHeld();
+        nextShotTime = Mathf.Max(nextShotTime, Time.time + breakDelay);
+        if (gunBreakSound != null) GameManager.Instance.PlaySfx(gunBreakSound, gunBreakVolume);
     }
 
     public bool CanTakeGun => carry != null && carry.Held == null;
@@ -164,9 +171,7 @@ public class PlayerShooting : MonoBehaviour
 
     private void UpdateHud(GunPickup gun)
     {
-        displayedRounds = gun != null ? gun.Rounds : -1;
-        string text = gun == null ? pistol.gunName :
-            displayedRounds == 0 ? $"{gun.Gun.gunName} | (reloading...)" : $"{gun.Gun.gunName} | {displayedRounds} / {gun.Gun.maxAmmo}";
+        string text = gun == null ? pistol.gunName : $"{gun.Gun.gunName} | {gun.Rounds} / {gun.Gun.maxAmmo}";
         UIManager.Instance.UpdateWeapon(text);
     }
 

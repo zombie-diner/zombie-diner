@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Grenade Launcher
   m_EditorClassIdentifier: Assembly-CSharp::GunData
   gunName: Grenade Launcher
-  price: 0
+  price: 80
   maxAmmo: 6
-  reloadTime: 1.5
   fireRate: 1.35
   damage: 60
   range: 12

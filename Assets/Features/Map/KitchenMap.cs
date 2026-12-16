@@ -39,6 +39,7 @@ public class KitchenMap : MonoBehaviour
     public const char Trash = 'T';
     public const char ShotgunStation = 'G';
     public const char RifleStation = 'R';
+    public const char GrenadeLauncherStation = 'V';
     public const char FreeShotgunCounter = 'g';
     public const char FreeRifleCounter = 'r';
     public const char GrenadeLauncherCounter = 'N';
@@ -66,9 +67,10 @@ public class KitchenMap : MonoBehaviour
         new Tile(Trash, "Trash Bin", new Color(0.15f, 0.15f, 0.15f)),
         new Tile(ShotgunStation, "Shotgun Station", new Color(0.7f, 0.45f, 0.25f)),
         new Tile(RifleStation, "Rifle Station", new Color(0.45f, 0.55f, 0.4f)),
+        new Tile(GrenadeLauncherStation, "Grenade Launcher Station", new Color(0.32f, 0.45f, 0.3f)),
         new Tile(FreeShotgunCounter, "Free Shotgun Counter", new Color(0.7f, 0.45f, 0.25f)),
         new Tile(FreeRifleCounter, "Free Rifle Counter", new Color(0.45f, 0.55f, 0.4f)),
-        new Tile(GrenadeLauncherCounter, "Grenade Launcher Counter", new Color(0.32f, 0.45f, 0.3f)),
+        new Tile(GrenadeLauncherCounter, "Free Grenade Launcher Counter", new Color(0.32f, 0.45f, 0.3f)),
         new Tile(HealthStation, "Health Station", new Color(0.55f, 0.95f, 0.75f)),
         new Tile(ZombieSpawn, "Zombie Spawn", new Color(0.45f, 0.75f, 0.3f)),
         new Tile(PlayerStart, "Player Start", new Color(0.95f, 0.3f, 0.85f)),
@@ -109,6 +111,7 @@ public class KitchenMap : MonoBehaviour
     public GameObject plateCratePrefab;
     public GameObject shotgunStationPrefab;
     public GameObject rifleStationPrefab;
+    public GameObject grenadeLauncherStationPrefab;
     public GameObject shotgunCounterPrefab;
     public GameObject rifleCounterPrefab;
     public GameObject grenadeLauncherCounterPrefab;
@@ -144,6 +147,7 @@ public class KitchenMap : MonoBehaviour
             case PlateCrate: return plateCratePrefab;
             case ShotgunStation: return shotgunStationPrefab;
             case RifleStation: return rifleStationPrefab;
+            case GrenadeLauncherStation: return grenadeLauncherStationPrefab;
             case FreeShotgunCounter: return shotgunCounterPrefab;
             case FreeRifleCounter: return rifleCounterPrefab;
             case GrenadeLauncherCounter: return grenadeLauncherCounterPrefab;
@@ -187,7 +191,8 @@ public class KitchenMap : MonoBehaviour
         return new Vector3((x - (width - 1) * 0.5f) * cellSize, 0f, ((height - 1) * 0.5f - y) * cellSize);
     }
 
-    // A starter kitchen: crates and stations along the top wall, two islands, doors left/right/bottom
+    // A starter kitchen: ingredients top left, prep and cooking top right, a plating island in the middle,
+    // gun shops on the left wall, healing on the right, doors left/right/bottom
     // with zombie spawns just outside them.
     public static string[] DefaultLayout()
     {
@@ -195,20 +200,20 @@ public class KitchenMap : MonoBehaviour
         {
             "......................",
             ".##########XX########.",
-            ".#BEMLAOP........KKS#.",
-            ".#.................S#.",
-            ".#.................T#.",
-            ".#.....CCgrNC.......#.",
-            ".#.....CCCCCC.......#.",
-            "Z.........@..........Z",
+            ".#BEMLAOP....CKKSSCT#.",
             ".#..................#.",
             ".#..................#.",
-            ".#..CCC........CCC..#.",
+            ".#......CCCCCC......#.",
+            ".#..................#.",
+            "ZD........@.........DZ",
+            ".#..................#.",
             ".#G.................#.",
-            ".#R................H#.",
-            ".#########....#######.",
-            "......................",
+            ".#R..CCC......CCC..H#.",
+            ".#V.................#.",
+            ".#..................#.",
+            ".##########D#########.",
             "...........Z..........",
+            "......................",
         };
     }
 

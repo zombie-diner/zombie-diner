@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunData
   gunName: Rifle
   price: 60
-  maxAmmo: 60
-  reloadTime: 1.5
+  maxAmmo: 90
   fireRate: 0.1
   damage: 30
   range: 20

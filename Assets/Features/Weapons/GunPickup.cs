@@ -9,12 +9,12 @@ public sealed class GunPickup : MonoBehaviour
     [SerializeField] private Transform leftGrip;
 
     public GunData Gun => gun;
-    public int Rounds => rounds == 0 && Time.time >= reloadEndsAt ? gun.maxAmmo : rounds;
+    public int Rounds => rounds;
+    public bool IsEmpty => rounds <= 0;
     public Transform RightGrip => rightGrip;
     public Transform LeftGrip => leftGrip;
 
     private int rounds;
-    private float reloadEndsAt;
     private Carryable carryable;
 
     private void Awake()
@@ -26,8 +26,7 @@ public sealed class GunPickup : MonoBehaviour
 
     public void SpendRound()
     {
-        rounds = Rounds - 1;
-        if (rounds == 0) reloadEndsAt = Time.time + gun.reloadTime;
+        rounds--;
     }
 
     private void LateUpdate()

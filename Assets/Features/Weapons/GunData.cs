@@ -9,9 +9,8 @@ public class GunData : ScriptableObject
 
     [Header("Shop (not used by the pistol)")]
     [Min(0)] public int price = 0;
-    [Tooltip("Shots per magazine before the gun reloads automatically.")]
+    [Tooltip("Total shots in the gun. It breaks after the last one.")]
     [Min(1)] public int maxAmmo = 1;
-    [Min(0.1f)] public float reloadTime = 1.5f;
 
     [Header("Shooting")]
     [Tooltip("Seconds between shots")]
