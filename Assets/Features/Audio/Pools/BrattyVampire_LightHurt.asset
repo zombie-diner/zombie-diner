@@ -20,3 +20,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 2c6de714cc8bad8f2a24c696e2297de8, type: 3}
   - {fileID: 8300000, guid: 0fd88a931de499412b36fef1304cb9d2, type: 3}
   - {fileID: 8300000, guid: d4b01205e58201e8d9c328ae2d64ac91, type: 3}
+  playChance: 1
+  minInterval: 1.2

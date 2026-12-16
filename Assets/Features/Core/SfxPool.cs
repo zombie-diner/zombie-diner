@@ -7,12 +7,32 @@ public class SfxPool : ScriptableObject
 {
     [SerializeField] private AudioClip[] clips;
 
+    // make sounds be debounced by both backoff or chance
+    // to away all the gooners listening to Mina and Lumine
+    // making effort and hurt noises out of context
+    [SerializeField, Range(0f, 1f)] private float playChance = 1f;
+    [SerializeField, Min(0f)] private float minInterval = 0f;
+
     [System.NonSerialized] private int lastIndex = -1;
+    [System.NonSerialized] private float lastPlayTime = float.NegativeInfinity;
 
     public AudioClip Next()
     {
         if (clips == null || clips.Length == 0) return null;
-        if (clips.Length == 1) return clips[0];
+
+        if (minInterval > 0f)
+        {
+            if (Time.time < lastPlayTime) lastPlayTime = float.NegativeInfinity;
+            if (Time.time < lastPlayTime + minInterval) return null;
+        }
+
+        if (playChance < 1f && Random.value > playChance) return null;
+
+        if (clips.Length == 1)
+        {
+            lastPlayTime = Time.time;
+            return clips[0];
+        }
 
         int index;
         if (lastIndex < 0 || lastIndex >= clips.Length)
@@ -26,6 +46,7 @@ public class SfxPool : ScriptableObject
         }
 
         lastIndex = index;
+        lastPlayTime = Time.time;
         return clips[index];
     }
 
