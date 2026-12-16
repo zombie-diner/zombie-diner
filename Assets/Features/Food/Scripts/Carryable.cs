@@ -5,7 +5,9 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Carryable : MonoBehaviour, IInteractable
 {
-    public int InteractPriority => 10;
+    // give more priority to items on the floor
+    // solves when you throw your gun on the crate because you're silly
+    public int InteractPriority => CurrentSlot == null ? 15 : 10;
 
     public bool CanInteract(PlayerCarry player)
     {
