@@ -28,6 +28,8 @@ public class ExplosionZombie : ZombieAI
 
     [Tooltip("Optional particle effect or sound object spawned at the blast")]
     public GameObject explosionEffect;
+    [SerializeField] private AudioClip fuseSound;
+    [SerializeField] private AudioClip blastSound;
 
     private bool fuseLit;
     private float fuseEndTime;
@@ -54,6 +56,7 @@ public class ExplosionZombie : ZombieAI
             fuseLit = true;
             fuseEndTime = Time.time + fuseTime;
             agent.speed = moveSpeed * fuseSpeedMultiplier;
+            if (fuseSound != null) AudioSource.PlayClipAtPoint(fuseSound, transform.position, 0.65f);
         }
         if (fuseLit)
         {
@@ -96,6 +99,7 @@ public class ExplosionZombie : ZombieAI
     {
         if (exploded) return;
         exploded = true;
+        if (blastSound != null) AudioSource.PlayClipAtPoint(blastSound, transform.position, 0.65f);
 
         if (explosionEffect != null)
         {

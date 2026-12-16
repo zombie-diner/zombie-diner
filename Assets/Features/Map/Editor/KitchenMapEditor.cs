@@ -255,7 +255,8 @@ public class KitchenMapEditor : Editor
 
                     case KitchenMap.Stove:
                         // Comes with its own pan when the game starts; the pan shows the cooking bar
-                        Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize, symbol);
+                        CookingPan stove = Station<CookingPan>("Stove" + suffix, root.transform, pos, counterSize, symbol);
+                        SetStationSound(stove, "readySound", "Pan ready");
                         break;
 
                     case KitchenMap.Trash:
@@ -267,18 +268,29 @@ public class KitchenMapEditor : Editor
                     case KitchenMap.ShotgunStation:
                         Guns("Shotgun Station" + suffix, root.transform, pos, counterSize, symbol, map.shotgun);
                         break;
+                    case KitchenMap.FreeShotgunCounter:
+                        StockGunCounter("Shotgun Counter" + suffix, root.transform, pos, counterSize, map.shotgun);
+                        break;
                     case KitchenMap.RifleStation:
                         Guns("Rifle Station" + suffix, root.transform, pos, counterSize, symbol, map.rifle);
                         break;
+                    case KitchenMap.FreeRifleCounter:
+                        StockGunCounter("Rifle Counter" + suffix, root.transform, pos, counterSize, map.rifle);
+                        break;
+
+                    case KitchenMap.GrenadeLauncherCounter:
+                        StockGunCounter("Grenade Launcher Counter" + suffix, root.transform, pos, counterSize, map.grenadeLauncher);
+                        break;
 
                     case KitchenMap.HealthStation:
-                        Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
-                            .AddComponent<HealthStation>();
+                        SetPurchaseSound(Block("Health Station" + suffix, root.transform, pos, counterSize, Mat(symbol))
+                            .AddComponent<HealthStation>());
                         break;
 
                     case KitchenMap.Serving:
                         ServingTable serving = Station<ServingTable>("Serving Window" + suffix, root.transform, pos, counterSize, symbol);
                         SetArray(serving, "recipes", map.servingRecipes);
+                        SetStationSound(serving, "serveSound", "Order served");
                         break;
 
                     case KitchenMap.MeatCrate:
@@ -410,6 +422,31 @@ public class KitchenMapEditor : Editor
         SerializedObject so = new SerializedObject(station);
         so.FindProperty("gun").objectReferenceValue = gun;
         so.ApplyModifiedPropertiesWithoutUndo();
+        SetPurchaseSound(station);
+    }
+
+    private static void StockGunCounter(string objectName, Transform parent, Vector3 localPos, Vector3 size, GunData gun)
+    {
+        if (gun == null) Debug.LogWarning($"KitchenMap: {objectName} has no gun assigned.");
+
+        TableSlot slot = Station<TableSlot>(objectName, parent, localPos, size, KitchenMap.Counter);
+        GunCounter station = slot.gameObject.AddComponent<GunCounter>();
+        SerializedObject so = new SerializedObject(station);
+        so.FindProperty("gun").objectReferenceValue = gun;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetPurchaseSound(ShopStation station)
+    {
+        SetStationSound(station, "purchaseSound", "Purchase");
+    }
+
+    private static void SetStationSound(Component station, string field, string clipName)
+    {
+        SerializedObject settings = new SerializedObject(station);
+        settings.FindProperty(field).objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Features/Audio/Stations/{clipName}.ogg");
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void SetArray(Object target, string property, Object[] values)
@@ -458,6 +495,7 @@ public class KitchenMapEditor : Editor
 
         if (map.shotgun == null) map.shotgun = FindGun("Shotgun");
         if (map.rifle == null) map.rifle = FindGun("Rifle");
+        if (map.grenadeLauncher == null) map.grenadeLauncher = FindGun("Grenade Launcher");
 
         if (map.servingRecipes == null || map.servingRecipes.Length == 0)
         {

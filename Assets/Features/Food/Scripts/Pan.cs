@@ -101,7 +101,13 @@ public class Pan : MonoBehaviour
             return;
         }
 
-        if (IsOnStove) Contents.Cook(Time.deltaTime);
+        if (carryable.CurrentSlot is CookingPan stove)
+        {
+            bool wasCooked = Contents.IsCooked;
+            Contents.Cook(Time.deltaTime);
+            if (!wasCooked && Contents.IsCooked && stove.ReadySound != null)
+                AudioSource.PlayClipAtPoint(stove.ReadySound, transform.position, 0.65f);
+        }
         UpdateBar();
     }
 

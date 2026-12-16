@@ -9,8 +9,9 @@ public class GunData : ScriptableObject
 
     [Header("Shop (not used by the pistol)")]
     [Min(0)] public int price = 0;
-    [Tooltip("Shots you get when you buy it. The gun is gone when they run out.")]
+    [Tooltip("Shots per magazine before the gun reloads automatically.")]
     [Min(1)] public int maxAmmo = 1;
+    [Min(0.1f)] public float reloadTime = 1.5f;
 
     [Header("Shooting")]
     [Tooltip("Seconds between shots")]
@@ -22,6 +23,13 @@ public class GunData : ScriptableObject
     [Min(1)] public int bulletsPerShot = 1;
     [Tooltip("How far bullets can stray to each side, in degrees")]
     [Range(0f, 45f)] public float spreadAngle = 0f;
+
+    [Header("Audio and optional grenade")]
+    public AudioClip fireSound;
+    public GrenadeProjectile grenadeProjectile;
+    [Min(0.1f)] public float blastRadius = 2.5f;
+    [Min(1f)] public float projectileSpeed = 22f;
+    public AudioClip blastSound;
 
     [Header("Look")]
     [Tooltip("Optional model pointing along +Z. A simple box gun is made if empty.")]

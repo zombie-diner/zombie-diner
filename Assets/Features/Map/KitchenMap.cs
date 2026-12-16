@@ -36,6 +36,9 @@ public class KitchenMap : MonoBehaviour
     public const char Trash = 'T';
     public const char ShotgunStation = 'G';
     public const char RifleStation = 'R';
+    public const char FreeShotgunCounter = 'g';
+    public const char FreeRifleCounter = 'r';
+    public const char GrenadeLauncherCounter = 'N';
     public const char HealthStation = 'H';
     public const char ZombieSpawn = 'Z';
     public const char PlayerStart = '@';
@@ -56,6 +59,9 @@ public class KitchenMap : MonoBehaviour
         new Tile(Trash, "Trash Bin", new Color(0.15f, 0.15f, 0.15f)),
         new Tile(ShotgunStation, "Shotgun Station", new Color(0.7f, 0.45f, 0.25f)),
         new Tile(RifleStation, "Rifle Station", new Color(0.45f, 0.55f, 0.4f)),
+        new Tile(FreeShotgunCounter, "Free Shotgun Counter", new Color(0.7f, 0.45f, 0.25f)),
+        new Tile(FreeRifleCounter, "Free Rifle Counter", new Color(0.45f, 0.55f, 0.4f)),
+        new Tile(GrenadeLauncherCounter, "Grenade Launcher Counter", new Color(0.32f, 0.45f, 0.3f)),
         new Tile(HealthStation, "Health Station", new Color(0.55f, 0.95f, 0.75f)),
         new Tile(ZombieSpawn, "Zombie Spawn", new Color(0.45f, 0.75f, 0.3f)),
         new Tile(PlayerStart, "Player Start", new Color(0.95f, 0.3f, 0.85f)),
@@ -94,6 +100,7 @@ public class KitchenMap : MonoBehaviour
     [Header("Guns (auto-filled by name if empty)")]
     public GunData shotgun;
     public GunData rifle;
+    public GunData grenadeLauncher;
 
     [Header("Scene (auto-found if empty)")]
     public WaveSpawner waveSpawner;
@@ -149,7 +156,7 @@ public class KitchenMap : MonoBehaviour
             ".#BBMLLPP........KKS#.",
             ".#.................S#.",
             ".#.................T#.",
-            ".#.....CCCCCC.......#.",
+            ".#.....CCgrNC.......#.",
             ".#.....CCCCCC.......#.",
             "Z.........@..........Z",
             ".#..................#.",

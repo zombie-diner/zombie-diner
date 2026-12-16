@@ -1172,6 +1172,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20217bbfd23904109971916f6c78bda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingPan
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
   snapPoint: {fileID: 773047936}
   spawnPanOnStart: 1
 --- !u!65 &77681518
@@ -1206,8 +1207,9 @@ GameObject:
   - component: {fileID: 87060185}
   - component: {fileID: 87060187}
   - component: {fileID: 87060186}
+  - component: {fileID: 2110000002}
   m_Layer: 0
-  m_Name: Counter (10,5)
+  m_Name: Rifle Counter (10,5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1504,6 +1506,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
   shotgun: {fileID: 11400000, guid: 26bf8a1648af8f94695bb4f2220317bd, type: 2}
   rifle: {fileID: 11400000, guid: 03749ea75eeefe44d94349cab3d2e08b, type: 2}
+  grenadeLauncher: {fileID: 11400000, guid: bc171deec6304a958d092d7e6cbe544b, type: 2}
   waveSpawner: {fileID: 323230621}
   player: {fileID: 1474443169}
   rows:
@@ -1512,7 +1515,7 @@ MonoBehaviour:
   - .#BBMLLPP........KKS#.
   - .#.................S#.
   - .#.................T#.
-  - .#.....CCCCCC.......#.
+  - .#.....CCgrNC.......#.
   - .#.....CCCCCC.......#.
   - Z.........@..........Z
   - .#..................#.
@@ -1887,6 +1890,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20217bbfd23904109971916f6c78bda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingPan
+  readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
   snapPoint: {fileID: 1455679824}
   spawnPanOnStart: 1
 --- !u!65 &144640629
@@ -5013,6 +5017,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fd2b09cbe1e34d69afcf9226c520ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ServingTable
+  serveSound: {fileID: 8300000, guid: d427d58679f8483f957b87045142589a, type: 3}
   snapPoint: {fileID: 1845553786}
   recipes:
   - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
@@ -5632,8 +5637,9 @@ GameObject:
   - component: {fileID: 712817298}
   - component: {fileID: 712817300}
   - component: {fileID: 712817299}
+  - component: {fileID: 2110000003}
   m_Layer: 0
-  m_Name: Counter (11,5)
+  m_Name: Grenade Launcher Counter (11,5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7869,6 +7875,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fd2b09cbe1e34d69afcf9226c520ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ServingTable
+  serveSound: {fileID: 8300000, guid: d427d58679f8483f957b87045142589a, type: 3}
   snapPoint: {fileID: 955457211}
   recipes:
   - {fileID: 11400000, guid: 8e50cca71b02d4519b3372d96070fd67, type: 2}
@@ -10501,6 +10508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b8ddb1336606a742aa3f580a83b807e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthStation
+  purchaseSound: {fileID: 8300000, guid: e13b21d209a94b1ebea445f09fab986f, type: 3}
   displayHeight: 1.15
   canBuyColor: {r: 1, g: 1, b: 1, a: 1}
   tooExpensiveColor: {r: 1, g: 0.4, b: 0.35, a: 1}
@@ -11300,6 +11308,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ff9628d03661bc43bc4632f5be2adee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunStation
+  purchaseSound: {fileID: 8300000, guid: e13b21d209a94b1ebea445f09fab986f, type: 3}
   displayHeight: 1.15
   canBuyColor: {r: 1, g: 1, b: 1, a: 1}
   tooExpensiveColor: {r: 1, g: 0.4, b: 0.35, a: 1}
@@ -12346,6 +12355,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9214285f662d6845be89b2d5da7b0e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
+  hurtSound: {fileID: 8300000, guid: 931982da8e1c400b9811fe84bb984ef0, type: 3}
+  deathSound: {fileID: 8300000, guid: ba4df151b23a408d847fa7da196f0716, type: 3}
   gameManager: {fileID: 323230619}
   hurtVignette: {fileID: 1474443176}
 --- !u!114 &1474443174
@@ -12361,11 +12372,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
   attackActionReference: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  pistol: {fileID: 0}
+  pistol: {fileID: 11400000, guid: e7009c24552c4f8fbeca7bb46c356178, type: 2}
+  standardAimMarker: {fileID: 506373762}
   shotRadius: 0.1
   tracerTime: 0.05
   pistolOffset: {x: 0.5, y: 0, z: 0.45}
-  bigGunOffset: {x: 0.2, y: 0, z: 0.7}
 --- !u!114 &1474443175
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12946,6 +12957,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ff9628d03661bc43bc4632f5be2adee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunStation
+  purchaseSound: {fileID: 8300000, guid: e13b21d209a94b1ebea445f09fab986f, type: 3}
   displayHeight: 1.15
   canBuyColor: {r: 1, g: 1, b: 1, a: 1}
   tooExpensiveColor: {r: 1, g: 0.4, b: 0.35, a: 1}
@@ -15214,8 +15226,9 @@ GameObject:
   - component: {fileID: 1942254643}
   - component: {fileID: 1942254645}
   - component: {fileID: 1942254644}
+  - component: {fileID: 2110000001}
   m_Layer: 0
-  m_Name: Counter (9,5)
+  m_Name: Shotgun Counter (9,5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17328,6 +17341,45 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2135897706}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2110000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942254642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948cd37975a94367bca763ad100b286f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GunCounter
+  gun: {fileID: 11400000, guid: 26bf8a1648af8f94695bb4f2220317bd, type: 2}
+--- !u!114 &2110000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87060184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948cd37975a94367bca763ad100b286f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GunCounter
+  gun: {fileID: 11400000, guid: 03749ea75eeefe44d94349cab3d2e08b, type: 2}
+--- !u!114 &2110000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712817297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948cd37975a94367bca763ad100b286f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GunCounter
+  gun: {fileID: 11400000, guid: bc171deec6304a958d092d7e6cbe544b, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

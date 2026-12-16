@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// ensure that the cursor ray used for the grenade circle
+// runs earlier i.e. before PlayerShooting.Update()
+[DefaultExecutionOrder(-10)]
 [RequireComponent(typeof(PlayerMovement), typeof(Rigidbody))]
 public class PlayerAiming : MonoBehaviour
 {
@@ -16,6 +19,7 @@ public class PlayerAiming : MonoBehaviour
 
 
     public Vector3 AimDirection { get; private set; }
+    public Ray? MouseAimRay { get; private set; }
     public bool IsAiming => aimActionReference.action.IsPressed()
         || SignificantChange(controllerAimActionReference.action.ReadValue<Vector2>().sqrMagnitude);
 
@@ -50,6 +54,7 @@ public class PlayerAiming : MonoBehaviour
 
     private void Update()
     {
+        MouseAimRay = null;
         Vector2 stickInput = controllerAimActionReference.action.ReadValue<Vector2>();
         if (SignificantChange(stickInput.sqrMagnitude))
         {
@@ -61,18 +66,21 @@ public class PlayerAiming : MonoBehaviour
         // direction of their current intended movement direction
         if (!IsAiming)
         {
-            Vector2 input = movement.MoveInput;
-            if (SignificantChange(input.sqrMagnitude))
+            Vector3 direction = movement.MoveDirection;
+            if (SignificantChange(direction.sqrMagnitude))
             {
-                AimDirection = new Vector3(input.x, 0f, input.y).normalized;
+                AimDirection = direction.normalized;
             }
             return;
         }
 
 
         // while aiming with mouse, point toward cursor
+        if (aimCamera == null) return;
+
         Plane plane = new(Vector3.up, transform.position);
         Ray ray = aimCamera.ScreenPointToRay(cursorPositionActionReference.action.ReadValue<Vector2>());
+        MouseAimRay = ray;
         if (plane.Raycast(ray, out float distance))
         {
             Vector3 direction = ray.GetPoint(distance) - transform.position;

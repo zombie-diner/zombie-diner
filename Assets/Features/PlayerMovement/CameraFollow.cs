@@ -1,7 +1,7 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
-// Put on the Main Camera. Keeps the camera's angle from the scene, places it so the
-// player is in the middle of the screen, and smoothly follows them around.
+// Follows the player. Scroll to zoom, drag the middle mouse button to orbit, and click it to reset.
 public class CameraFollow : MonoBehaviour
 {
     [Tooltip("Leave empty to follow the object tagged Player")]
@@ -10,11 +10,26 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("How far the camera sits from the player along its view direction")]
     [SerializeField] private float distance = 17f;
 
-    [Tooltip("Seconds to catch up. 0 = locked to the player, higher = floatier")]
+    [Tooltip("Seconds for camera movement to catch up. 0 = instant")]
     [SerializeField] private float smoothTime = 0.15f;
 
-    private Vector3 offset;
+    private const float MinZoomScale = 0.45f;
+    private const float CloseZoomTilt = 18f;
+
+    private Quaternion defaultRotation;
+    private Vector3 followPosition;
     private Vector3 velocity;
+    private float zoomDistance;
+    private float targetDistance;
+    private float zoomVelocity;
+    private float yaw;
+    private float targetYaw;
+    private float yawVelocity;
+    private Vector2 dragStart;
+    private float dragStartYaw;
+    private float pressedAt;
+    private bool middlePressed;
+    private bool dragged;
 
     private void Start()
     {
@@ -31,16 +46,74 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        // Back the camera away from the player along the way it's facing, so the player is centered
-        offset = -transform.forward * distance;
-        transform.position = target.position + offset;
+        defaultRotation = transform.rotation;
+        zoomDistance = targetDistance = distance;
+        followPosition = target.position;
+        UpdateView();
     }
 
     private void LateUpdate()
     {
-        Vector3 goal = target.position + offset;
-        transform.position = smoothTime > 0f
-            ? Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime)
-            : goal;
+        ReadMouse();
+        if (smoothTime > 0f && Time.deltaTime > 0f)
+        {
+            followPosition = Vector3.SmoothDamp(followPosition, target.position, ref velocity, smoothTime);
+            zoomDistance = Mathf.SmoothDamp(zoomDistance, targetDistance, ref zoomVelocity, smoothTime);
+            yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVelocity, smoothTime);
+        }
+        else if (smoothTime <= 0f)
+        {
+            followPosition = target.position;
+            zoomDistance = targetDistance;
+            yaw = targetYaw;
+        }
+        UpdateView();
+    }
+
+    private void ReadMouse()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return;
+
+        float scroll = mouse.scroll.ReadValue().y;
+        if (scroll != 0f)
+        {
+            targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * distance * 0.1f,
+                distance * MinZoomScale, distance);
+        }
+
+        Vector2 position = mouse.position.ReadValue();
+        if (mouse.middleButton.wasPressedThisFrame)
+        {
+            dragStart = position;
+            dragStartYaw = targetYaw;
+            pressedAt = Time.unscaledTime;
+            middlePressed = true;
+            dragged = false;
+        }
+
+        if (!middlePressed) return;
+
+        Vector2 drag = position - dragStart;
+        if (drag.sqrMagnitude > 16f) dragged = true;
+        if (dragged) targetYaw = dragStartYaw + drag.x * 0.25f;
+
+        if (!mouse.middleButton.isPressed)
+        {
+            if (!dragged && mouse.middleButton.wasReleasedThisFrame && Time.unscaledTime - pressedAt <= 0.25f)
+            {
+                targetDistance = distance;
+                targetYaw = 0f;
+            }
+            middlePressed = false;
+        }
+    }
+
+    private void UpdateView()
+    {
+        float zoom = Mathf.InverseLerp(distance, distance * MinZoomScale, zoomDistance);
+        Quaternion tilt = Quaternion.AngleAxis(-CloseZoomTilt * zoom, Vector3.right);
+        Quaternion rotation = Quaternion.AngleAxis(yaw, Vector3.up) * defaultRotation * tilt;
+        transform.SetPositionAndRotation(followPosition - rotation * Vector3.forward * zoomDistance, rotation);
     }
 }

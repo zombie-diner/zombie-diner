@@ -18,6 +18,11 @@ public class ZombieAI : MonoBehaviour, IDamageable
     [Header("Health")]
     [SerializeField] protected float maxHealth = 50f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip attackSound;
+    [SerializeField] private AudioClip hurtSound;
+    [SerializeField] private AudioClip deathSound;
+
     //new: lets a future wave manager know how many zombies are alive and when one dies
     public static int AliveCount { get; private set; }
     public static event System.Action<ZombieAI> ZombieDied;
@@ -26,6 +31,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
     protected Transform target; //new protected
     float repathTimer;
     float attackTimer;
+    private float nextHurtSoundTime;
 
     //new
     protected float health;
@@ -121,7 +127,10 @@ public class ZombieAI : MonoBehaviour, IDamageable
     protected virtual void Attack() //new protected virtual
     {
         if (target.TryGetComponent<IDamageable>(out var damageable))
+        {
             damageable.TakeDamage(attackDamage, gameObject);
+            if (attackSound != null) AudioSource.PlayClipAtPoint(attackSound, transform.position, 0.45f);
+        }
     }
 
     //new: the ONE place zombies hurt a player. Zombie types call this too, so when the
@@ -143,6 +152,11 @@ public class ZombieAI : MonoBehaviour, IDamageable
         {
             Die();
         }
+        else if (amount > 0f && hurtSound != null && Time.time >= nextHurtSoundTime)
+        {
+            AudioSource.PlayClipAtPoint(hurtSound, transform.position, 0.45f);
+            nextHurtSoundTime = Time.time + 0.15f;
+        }
     }
 
     //new
@@ -151,6 +165,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
         if (isDead) return;
 
         isDead = true;
+        if (deathSound != null) AudioSource.PlayClipAtPoint(deathSound, transform.position, 0.4f);
         ZombieDied?.Invoke(this);
         Destroy(gameObject);
     }

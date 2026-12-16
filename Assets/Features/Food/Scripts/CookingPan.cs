@@ -7,6 +7,9 @@ public class CookingPan : TableSlot
 {
     [Tooltip("Put a pan on this stove when the game starts")]
     [SerializeField] private bool spawnPanOnStart = true;
+    [SerializeField] private AudioClip readySound;
+
+    public AudioClip ReadySound => readySound;
 
     public override bool CanAccept(Carryable item)
     {

@@ -150,6 +150,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 516fad76ac860e442b7533c9dcb96dd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieAI
+  hurtSound: {fileID: 8300000, guid: 773e4f5c680c4500819f64053ba5cb5f, type: 3}
+  attackSound: {fileID: 8300000, guid: 7fd57bef2beb4d65b785b67d675b43c0, type: 3}
+  deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
   moveSpeed: 2.5
   repathInterval: 0.25
   attackRange: 1.5
