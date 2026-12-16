@@ -25,11 +25,17 @@ public class GunData : ScriptableObject
     [Range(0f, 45f)] public float spreadAngle = 0f;
 
     [Header("Audio and optional grenade")]
-    public AudioClip fireSound;
+    public AudioClip[] fireSounds;
     public GrenadeProjectile grenadeProjectile;
     [Min(0.1f)] public float blastRadius = 2.5f;
     [Min(1f)] public float projectileSpeed = 22f;
     public AudioClip blastSound;
+
+    public AudioClip RandomFireSound()
+    {
+        if (fireSounds == null || fireSounds.Length == 0) return null;
+        return fireSounds[Random.Range(0, fireSounds.Length)];
+    }
 
     [Header("Look")]
     public GameObject modelPrefab;

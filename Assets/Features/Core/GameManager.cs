@@ -35,6 +35,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioSource sfxSource; // need this to make wave sound a global sound
     [SerializeField] private AudioClip waveStartSound;
     [SerializeField] private float waveStartVolume = 0.7f;
+    [SerializeField] private AudioClip waveClearSound;
+    [SerializeField] private float waveClearVolume = 0.7f;
 
     public float PlayerHealth { get; private set; }
     public bool IsPlayerDead => PlayerHealth <= 0f;
@@ -144,7 +146,14 @@ public class GameManager : MonoBehaviour
 
         // Every order for this wave is finished: clear the zombies and take a break
         waveSpawner.StopWave(clearZombies: true);
+        if (waveClearSound != null)
+            sfxSource.PlayOneShot(waveClearSound, waveClearVolume);
         BeginIntermission(intermissionTime);
+    }
+
+    public void PlaySfx(AudioClip clip, float volume = 1f)
+    {
+        if (clip != null) sfxSource.PlayOneShot(clip, volume);
     }
 
     // ---- Orders & money ----

@@ -21,14 +21,17 @@ MonoBehaviour:
   range: 15
   bulletsPerShot: 1
   spreadAngle: 0
-  fireSound: {fileID: 8300000, guid: d92930596623437685d3d0b6c1ed728d, type: 3}
+  fireSounds:
+  - {fileID: 8300000, guid: 5dbbda40e9bf6c9f6b002da0d06e36b8, type: 3}
+  - {fileID: 8300000, guid: 7a79972ed7a9dac2eaaf2e6b1f135222, type: 3}
+  - {fileID: 8300000, guid: dbe5fcc0b2351fc4197e76de579e6c6e, type: 3}
+  - {fileID: 8300000, guid: 6a97a80979804265da63da48c0ae1f55, type: 3}
   grenadeProjectile: {fileID: 0}
   blastRadius: 2.5
   projectileSpeed: 22
   blastSound: {fileID: 0}
   modelPrefab: {fileID: 6863886232326160868, guid: 306b46dce2dccb5839e2efe299468eef, type: 3}
-  color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
-  boxSize: {x: 0.1, y: 0.14, z: 0.4}
+  pickupPrefab: {fileID: 0}
   heldPosition: {x: -0.01, y: -0.05, z: -0.03}
   heldRotation: {x: -10, y: -10, z: -11.51}
   tablePosition: {x: 0, y: 0.06, z: 0}

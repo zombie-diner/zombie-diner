@@ -21,7 +21,11 @@ MonoBehaviour:
   range: 8
   bulletsPerShot: 6
   spreadAngle: 12
-  fireSound: {fileID: 8300000, guid: faa7d4a49b9b42b692d6d3618b805191, type: 3}
+  fireSounds:
+  - {fileID: 8300000, guid: d3026f420648047c1a4591ad6877f50d, type: 3}
+  - {fileID: 8300000, guid: 8725d354b3dbd9685994536929ffdfdb, type: 3}
+  - {fileID: 8300000, guid: 7c4dcf216c7c3e97e8056a547c635f71, type: 3}
+  - {fileID: 8300000, guid: 2128b53e844b1e48ab6a4b3f5c5f94d4, type: 3}
   grenadeProjectile: {fileID: 0}
   blastRadius: 2.5
   projectileSpeed: 22

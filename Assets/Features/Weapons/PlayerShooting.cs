@@ -17,6 +17,17 @@ public class PlayerShooting : MonoBehaviour
     [Header("Gun mount point")]
     [SerializeField] private Transform pistolMount;
 
+    [Header("Muzzle Flash")]
+    [SerializeField] private Light muzzleFlashLight;
+    [SerializeField] private float flashDuration = 0.07f;
+    [SerializeField] private float flashIntensity = 12f;
+
+    [Header("Hit & Kill Audio")]
+    [SerializeField] private AudioClip[] hitConfirmSounds;
+    [SerializeField, Range(0f, 1f)] private float hitConfirmVolume = 0.25f;
+    [SerializeField] private AudioClip[] killConfirmSounds;
+    [SerializeField, Range(0f, 1f)] private float killConfirmVolume = 0.55f;
+
     public Transform PistolMount => pistolMount;
 
     private PlayerAiming aiming;
@@ -28,6 +39,7 @@ public class PlayerShooting : MonoBehaviour
     private int displayedRounds = -1;
     private readonly List<LineRenderer> tracers = new List<LineRenderer>();
     private float hideTracersTime;
+    private float flashEndTime;
     private float nextShotTime;
 
     private GunPickup HeldGun => carry != null && carry.Held != null
@@ -67,6 +79,7 @@ public class PlayerShooting : MonoBehaviour
     {
         attackActionReference.action.Disable();
         HideTracers();
+        muzzleFlashLight.enabled = false;
         grenadeAimMarker.enabled = false;
         standardAimMarker.enabled = true;
     }
@@ -74,6 +87,12 @@ public class PlayerShooting : MonoBehaviour
     private void Update()
     {
         if (Time.time >= hideTracersTime) HideTracers();
+        if (muzzleFlashLight.enabled)
+        {
+            float remaining = flashEndTime - Time.time;
+            if (remaining <= 0f) muzzleFlashLight.enabled = false;
+            else muzzleFlashLight.intensity = flashIntensity * (remaining / flashDuration);
+        }
         if (playerHealth != null && playerHealth.IsDead) return;
 
         GunPickup heldGun = HeldGun;
@@ -159,7 +178,9 @@ public class PlayerShooting : MonoBehaviour
         else OnShot?.Invoke();
         HideTracers();
 
-        if (gun.fireSound != null) AudioSource.PlayClipAtPoint(gun.fireSound, transform.position, 0.65f);
+        AudioClip fireClip = gun.RandomFireSound();
+        if (fireClip != null) AudioSource.PlayClipAtPoint(fireClip, transform.position, 0.65f);
+        TriggerMuzzleFlash();
         if (gun.grenadeProjectile != null)
         {
             Vector3 origin = transform.position;
@@ -170,23 +191,38 @@ public class PlayerShooting : MonoBehaviour
         }
         else
         {
+            bool hitAny = false;
+            bool killedAny = false;
             for (int i = 0; i < gun.bulletsPerShot; i++)
             {
                 float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
-                FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i);
+                FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i, ref hitAny, ref killedAny);
             }
+            if (killedAny) PlayRandomGlobal(killConfirmSounds, killConfirmVolume);
+            else if (hitAny) PlayRandomGlobal(hitConfirmSounds, hitConfirmVolume);
             hideTracersTime = Time.time + tracerTime;
         }
     }
 
-    private void FireBullet(GunData gun, Vector3 direction, int tracerIndex)
+    private void PlayRandomGlobal(AudioClip[] clips, float volume)
+    {
+        if (clips == null || clips.Length == 0) return;
+        GameManager.Instance.PlaySfx(clips[Random.Range(0, clips.Length)], volume);
+    }
+
+    private void FireBullet(GunData gun, Vector3 direction, int tracerIndex, ref bool hitAny, ref bool killedAny)
     {
         Vector3 origin = transform.position;
         Vector3 end = GetShotEnd(origin, direction, gun.range, out RaycastHit hit);
         if (hit.collider != null)
         {
             IDamageable victim = hit.collider.GetComponentInParent<IDamageable>();
-            if (victim != null && !victim.IsDead) victim.TakeDamage(gun.damage, gameObject);
+            if (victim != null && !victim.IsDead)
+            {
+                victim.TakeDamage(gun.damage, gameObject);
+                hitAny = true;
+                if (victim.IsDead) killedAny = true;
+            }
         }
 
         LineRenderer tracer = GetTracer(tracerIndex);
@@ -230,6 +266,14 @@ public class PlayerShooting : MonoBehaviour
             tracers.Add(line);
         }
         return tracers[index];
+    }
+
+    private void TriggerMuzzleFlash()
+    {
+        muzzleFlashLight.transform.position = transform.position + aiming.AimDirection * 0.7f + Vector3.up * 0.1f;
+        muzzleFlashLight.intensity = flashIntensity;
+        muzzleFlashLight.enabled = true;
+        flashEndTime = Time.time + flashDuration;
     }
 
     private void HideTracers()
