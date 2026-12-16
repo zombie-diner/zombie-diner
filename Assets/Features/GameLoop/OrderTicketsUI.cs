@@ -47,7 +47,7 @@ public class OrderTicketsUI : MonoBehaviour
         moreComingText.text = coming > 0 ? $"+{coming} more order{(coming == 1 ? "" : "s")} coming" : "";
     }
 
-    // "Bun + Patty + Lettuce + Bun"
+    // "Bun + Patty + Lettuce"
     private static string DescribeLayers(Recipe recipe)
     {
         List<string> names = new List<string>();
@@ -59,7 +59,7 @@ public class OrderTicketsUI : MonoBehaviour
     {
         switch (type)
         {
-            case IngredientType.CookedPatty: return "Cooked Patty";
+            case IngredientType.CookedPatty: return "Patty";
             case IngredientType.RawPatty: return "Raw Patty";
             case IngredientType.RawMeat: return "Meat";
             case IngredientType.LettuceHead: return "Lettuce Head";
