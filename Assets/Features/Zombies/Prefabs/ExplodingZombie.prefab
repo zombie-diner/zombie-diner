@@ -105,10 +105,10 @@ MonoBehaviour:
   deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
   hitCollider: {fileID: 3804986624944985355}
   deathDestroyDelay: 1.8
-  triggerRadius: 3
+  triggerRadius: 2.2
   fuseTime: 1.2
   fuseSpeedMultiplier: 1.5
-  blastRadius: 4
+  blastRadius: 2.5
   blastDamage: 40
   damageMask:
     serializedVersion: 2
