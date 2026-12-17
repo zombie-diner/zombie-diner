@@ -116,7 +116,7 @@ public class WaveSpawner : MonoBehaviour
             return;
         }
 
-        ZombieAI zombie = Instantiate(prefab, hit.position, point.rotation);
+        ZombieAI zombie = CoopSession.Spawn(prefab, hit.position, point.rotation);
         alive.Add(zombie);
     }
 

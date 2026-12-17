@@ -8,6 +8,6 @@ public sealed class GunCounter : MonoBehaviour
     private void Start()
     {
         TableSlot counter = GetComponent<TableSlot>();
-        if (counter.IsFree) Instantiate(gun.pickupPrefab).GetComponent<Carryable>().PlaceOn(counter);
+        if (counter.IsFree) CoopSession.Spawn(gun.pickupPrefab, Vector3.zero, Quaternion.identity).GetComponent<Carryable>().PlaceOn(counter);
     }
 }

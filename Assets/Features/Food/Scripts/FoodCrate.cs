@@ -16,6 +16,6 @@ public class FoodCrate : MonoBehaviour, IInteractable
 
     public Carryable Spawn(Transform spawnPoint)
     {
-        return Instantiate(foodPrefab, spawnPoint.position, spawnPoint.rotation);
+        return CoopSession.Spawn(foodPrefab, spawnPoint.position, spawnPoint.rotation);
     }
 }

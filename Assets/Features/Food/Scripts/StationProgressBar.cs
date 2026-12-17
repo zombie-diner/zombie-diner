@@ -11,6 +11,8 @@ public class StationProgressBar : MonoBehaviour
     [SerializeField] private Renderer fillRenderer;
 
     private Camera cam;
+    internal float Progress { get; private set; }
+    internal Color BarColor { get; private set; } = Color.white;
 
     public Vector3 Offset
     {
@@ -26,6 +28,8 @@ public class StationProgressBar : MonoBehaviour
     // Change the fill color (e.g. red for "about to burn")
     public void SetColor(Color color)
     {
+        if (BarColor == color) return;
+        BarColor = color;
         fillRenderer.material.color = color;
     }
 
@@ -33,6 +37,7 @@ public class StationProgressBar : MonoBehaviour
     public void SetProgress(float progress)
     {
         progress = Mathf.Clamp01(progress);
+        Progress = progress;
         barRoot.gameObject.SetActive(progress > 0f);
 
         // Grow the fill from the left edge

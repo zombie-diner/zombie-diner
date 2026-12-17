@@ -24,6 +24,6 @@ public class Choppable : MonoBehaviour
 
     public Carryable SpawnChopped(Vector3 position, Quaternion rotation)
     {
-        return Instantiate(choppedPrefab, position, rotation);
+        return CoopSession.Spawn(choppedPrefab, position, rotation);
     }
 }

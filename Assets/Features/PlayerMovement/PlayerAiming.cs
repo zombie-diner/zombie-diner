@@ -8,6 +8,15 @@ using UnityEngine.InputSystem;
 public class PlayerAiming : MonoBehaviour
 {
     private Camera aimCamera;
+    public bool ExternalAim { get; set; }
+    internal Transform AimPivot => aimPivot;
+    internal float ExternalAimDistance { get; private set; } = -1f;
+
+    internal void SetExternalAim(Vector3 direction, float distance)
+    {
+        if (direction.sqrMagnitude > 0.01f) AimDirection = direction.normalized;
+        ExternalAimDistance = distance;
+    }
     [SerializeField] private InputActionReference aimActionReference;
     [SerializeField] private InputActionReference cursorPositionActionReference;
     [SerializeField] private InputActionReference controllerAimActionReference;
@@ -25,7 +34,6 @@ public class PlayerAiming : MonoBehaviour
 
     private void Awake()
     {
-
         aimCamera = Camera.main;
         movement = GetComponent<PlayerMovement>();
         body = GetComponent<Rigidbody>();
@@ -35,6 +43,7 @@ public class PlayerAiming : MonoBehaviour
 
     private void OnEnable()
     {
+        if (ExternalAim) return;
         aimActionReference.action.Enable();
         cursorPositionActionReference.action.Enable();
         controllerAimActionReference.action.Enable();
@@ -42,6 +51,7 @@ public class PlayerAiming : MonoBehaviour
 
     private void OnDisable()
     {
+        if (ExternalAim) return;
         aimActionReference.action.Disable();
         cursorPositionActionReference.action.Disable();
         controllerAimActionReference.action.Disable();
@@ -54,6 +64,7 @@ public class PlayerAiming : MonoBehaviour
 
     private void Update()
     {
+        if (ExternalAim) return;
         MouseAimRay = null;
         Vector2 stickInput = controllerAimActionReference.action.ReadValue<Vector2>();
         if (SignificantChange(stickInput.sqrMagnitude))

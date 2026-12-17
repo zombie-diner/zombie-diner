@@ -17,18 +17,23 @@ public class PlayerInteractor : MonoBehaviour
     private readonly List<IActionable> actionableScratch = new List<IActionable>();
 
     private PlayerCarry carry;
+    private IDamageable health;
     private PlayerAiming aiming;
 
+    public bool ExternalInput { get; set; }
+    public bool ExternalAction { get; set; }
     public bool IsPerformingAction { get; private set; }
 
     private void Awake()
     {
+        health = GetComponent<IDamageable>();
         carry = GetComponent<PlayerCarry>();
         aiming = GetComponent<PlayerAiming>();
     }
 
     private void OnEnable()
     {
+        if (ExternalInput) return;
         interactAction.action.Enable();
         interactAction.action.performed += OnInteract;
         actionInput.action.Enable();
@@ -37,6 +42,7 @@ public class PlayerInteractor : MonoBehaviour
 
     private void OnDisable()
     {
+        if (ExternalInput) return;
         interactAction.action.performed -= OnInteract;
         interactAction.action.Disable();
         IsPerformingAction = false;
@@ -45,7 +51,9 @@ public class PlayerInteractor : MonoBehaviour
     private void Update()
     {
         IsPerformingAction = false;
-        if (!actionInput.action.IsPressed()) return;
+        if (health != null && health.IsDead) return;
+        bool held = ExternalInput ? ExternalAction : actionInput.action.IsPressed();
+        if (!held) return;
 
         IActionable target = FindBestActionable();
         if (target == null) return;
@@ -54,8 +62,11 @@ public class PlayerInteractor : MonoBehaviour
         IsPerformingAction = true;
     }
 
-    private void OnInteract(InputAction.CallbackContext ctx)
+    private void OnInteract(InputAction.CallbackContext ctx) => Interact();
+
+    internal void Interact()
     {
+        if (health != null && health.IsDead) return;
         int count = Physics.OverlapSphereNonAlloc(transform.position, interactRange + 1f, nearbyBuffer);
         IInteractable target = FindBestInteractable(count);
 

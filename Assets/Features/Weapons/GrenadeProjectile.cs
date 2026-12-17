@@ -54,6 +54,7 @@ public sealed class GrenadeProjectile : MonoBehaviour
 
         SoundManager.Instance.PlayAt(blastSound, destination, SoundChannel.Sfx, 0.65f);
         Exploded?.Invoke(destination);
+        CoopSession.NotifyGrenadeExploded(destination);
         var damaged = new HashSet<IDamageable>();
         foreach (Collider collider in Physics.OverlapSphere(destination, radius,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -61,7 +62,7 @@ public sealed class GrenadeProjectile : MonoBehaviour
             if (owner != null && collider.transform.IsChildOf(owner.transform)) continue;
 
             IDamageable target = collider.GetComponentInParent<IDamageable>();
-            if (target != null && !target.IsDead && damaged.Add(target))
+            if (target != null && !target.IsDead && !CoopSession.IsFriendly(target) && damaged.Add(target))
                 target.TakeDamage(damage, owner);
         }
         Destroy(gameObject);

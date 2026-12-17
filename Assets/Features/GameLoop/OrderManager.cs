@@ -6,6 +6,7 @@ using UnityEngine;
 public class Order
 {
     public Recipe Recipe;
+    public int Id;
     public float TimeLimit;
     public float TimeLeft;
 
@@ -46,6 +47,8 @@ public class OrderManager : MonoBehaviour
 
     private readonly List<Order> open = new List<Order>();
     private bool running;
+    private int nextOrderId;
+    private readonly Dictionary<int, Order> replicatedOrders = new();
     private float nextOrderTime;
     private int currentWave;
     private bool firstOrderOfWave;
@@ -115,7 +118,7 @@ public class OrderManager : MonoBehaviour
 
     private void Update()
     {
-        if (!running) return;
+        if (CoopSession.IsClient || !running) return;
 
         // Count down every open order; ones that run out fail
         for (int i = open.Count - 1; i >= 0; i--)
@@ -166,11 +169,46 @@ public class OrderManager : MonoBehaviour
         // Open each wave with the newest dish, so a dish that just unlocked always shows up
         Recipe recipe = firstOrderOfWave ? NewestOnMenu() : menu[UnityEngine.Random.Range(0, menu.Count)];
         firstOrderOfWave = false;
-        Order order = new Order { Recipe = recipe, TimeLimit = recipe.orderTime, TimeLeft = recipe.orderTime };
+        Order order = new Order { Id = ++nextOrderId, Recipe = recipe, TimeLimit = recipe.orderTime, TimeLeft = recipe.orderTime };
 
         open.Add(order);
         OrdersStillToCome--;
         OrderAdded?.Invoke(order);
+    }
+
+    internal CoopOrder[] CaptureOrders()
+    {
+        var result = new CoopOrder[open.Count];
+        for (int i = 0; i < result.Length; i++)
+        {
+            Order order = open[i];
+            result[i] = new CoopOrder
+            {
+                id = order.Id, recipe = (byte)Array.IndexOf(recipes, order.Recipe), remaining = order.TimeLeft
+            };
+        }
+        return result;
+    }
+
+    internal void ApplyCoopOrders(CoopOrder[] orders, int coming, bool waveRunning)
+    {
+        open.Clear();
+        var next = new Dictionary<int, Order>();
+        foreach (CoopOrder state in orders)
+        {
+            if (!replicatedOrders.TryGetValue(state.id, out Order order))
+            {
+                Recipe recipe = recipes[state.recipe];
+                order = new Order { Id = state.id, Recipe = recipe, TimeLimit = recipe.orderTime };
+            }
+            order.TimeLeft = state.remaining;
+            open.Add(order);
+            next.Add(state.id, order);
+        }
+        replicatedOrders.Clear();
+        foreach (var entry in next) replicatedOrders.Add(entry.Key, entry.Value);
+        OrdersStillToCome = coming;
+        running = waveRunning;
     }
 
     private void CheckDone()

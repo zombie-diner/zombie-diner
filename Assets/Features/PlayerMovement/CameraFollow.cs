@@ -30,6 +30,8 @@ public class CameraFollow : MonoBehaviour
     private bool middlePressed;
     private bool dragged;
 
+    internal void Follow(Transform player) => target = player;
+
     private void Start()
     {
         defaultRotation = transform.rotation;

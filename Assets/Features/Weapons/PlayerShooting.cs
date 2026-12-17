@@ -41,6 +41,57 @@ public class PlayerShooting : MonoBehaviour
     public Transform PistolMount => pistolMount;
 
     private PlayerAiming aiming;
+    private bool markerVisible = true;
+    public bool ExternalInput { get; set; }
+    public bool ExternalFire { get; set; }
+    public bool LocalHud { get; set; } = true;
+    public bool VisualOnly { get; set; }
+
+    internal void SetPistolVisible(bool visible) => pistolModel.SetActive(visible);
+    internal bool PistolVisible => pistolModel.activeSelf;
+    internal void SetMarkerVisible(bool visible)
+    {
+        markerVisible = visible;
+        grenadeAimMarker.enabled = false;
+    }
+
+    internal void PlayReplicatedShot(Vector3[] starts, Vector3[] ends, bool isGrenade, bool hit, bool kill)
+    {
+        AudioClip fireClip = CurrentGun.RandomFireSound();
+        SoundManager.Instance.Play(fireClip, SoundChannel.Sfx, fireVolume);
+        TriggerMuzzleFlash();
+        HideTracers();
+        if (!isGrenade && starts != null && ends != null)
+        {
+            int count = Mathf.Min(starts.Length, ends.Length);
+            for (int i = 0; i < count; i++)
+            {
+                LineRenderer tracer = GetTracer(i);
+                tracer.SetPosition(0, starts[i]);
+                tracer.SetPosition(1, ends[i]);
+                tracer.enabled = true;
+            }
+            hideTracersTime = Time.unscaledTime + tracerTime;
+            if (kill) SoundManager.Instance.Play(killConfirmSounds, SoundChannel.Sfx, killConfirmVolume);
+            else if (hit) SoundManager.Instance.Play(hitConfirmSounds, SoundChannel.Sfx, hitConfirmVolume);
+        }
+    }
+
+    internal void PlayGunBreakFx()
+    {
+        SoundManager.Instance.Play(gunBreakSounds, SoundChannel.Sfx, gunBreakVolume);
+    }
+
+    internal void UpdateReplicatedEffects()
+    {
+        if (Time.unscaledTime >= hideTracersTime) HideTracers();
+        if (muzzleFlashLight.enabled)
+        {
+            float remaining = flashEndTime - Time.unscaledTime;
+            if (!GameSettings.FlashingLights || remaining <= 0f) muzzleFlashLight.enabled = false;
+            else muzzleFlashLight.intensity = flashIntensity * (remaining / flashDuration);
+        }
+    }
     private PlayerCarry carry;
     private IDamageable playerHealth;
 
@@ -50,6 +101,7 @@ public class PlayerShooting : MonoBehaviour
     private float hideTracersTime;
     private float flashEndTime;
     private float nextShotTime;
+    private readonly RaycastHit[] coopShotHits = new RaycastHit[32];
 
     private GunPickup HeldGun => carry != null && carry.Held != null
         ? carry.Held.GetComponent<GunPickup>()
@@ -73,24 +125,24 @@ public class PlayerShooting : MonoBehaviour
         aiming = GetComponent<PlayerAiming>();
         carry = GetComponent<PlayerCarry>();
         playerHealth = GetComponent<IDamageable>();
+        pistolModel = Instantiate(pistol.modelPrefab, pistolMount, false);
+        pistolModel.transform.localPosition = pistol.heldPosition;
+        pistolModel.transform.localRotation = Quaternion.Euler(pistol.heldRotation);
     }
 
     private void Start()
     {
-        pistolModel = Instantiate(pistol.modelPrefab, pistolMount, false);
-        pistolModel.transform.localPosition = Vector3.zero;
-        pistolModel.transform.localRotation = Quaternion.identity;
         UpdateHud(HeldGun);
     }
 
     private void OnEnable()
     {
-        attackActionReference.action.Enable();
+        if (!ExternalInput && !VisualOnly) attackActionReference.action.Enable();
     }
 
     private void OnDisable()
     {
-        attackActionReference.action.Disable();
+        if (!ExternalInput && !VisualOnly) attackActionReference.action.Disable();
         HideTracers();
         muzzleFlashLight.enabled = false;
         grenadeAimMarker.enabled = false;
@@ -98,10 +150,16 @@ public class PlayerShooting : MonoBehaviour
 
     private void Update()
     {
-        if (Time.time >= hideTracersTime) HideTracers();
+        if (VisualOnly)
+        {
+            UpdateReplicatedEffects();
+            return;
+        }
+
+        if (Time.unscaledTime >= hideTracersTime) HideTracers();
         if (muzzleFlashLight.enabled)
         {
-            float remaining = flashEndTime - Time.time;
+            float remaining = flashEndTime - Time.unscaledTime;
             if (!GameSettings.FlashingLights || remaining <= 0f) muzzleFlashLight.enabled = false;
             else muzzleFlashLight.intensity = flashIntensity * (remaining / flashDuration);
         }
@@ -114,9 +172,11 @@ public class PlayerShooting : MonoBehaviour
             pistolModel.SetActive(heldGun == null);
             UpdateHud(heldGun);
         }
+        if (ExternalInput && GameManager.Instance.State == GameState.GameOver) return;
 
         // Hold to keep firing
-        if (attackActionReference.action.IsPressed() && Time.time >= nextShotTime)
+        bool fire = ExternalInput ? ExternalFire : attackActionReference.action.IsPressed();
+        if (fire && Time.time >= nextShotTime)
         {
             GunData gun = heldGun != null ? heldGun.Gun : pistol;
             nextShotTime = Time.time + gun.fireRate;
@@ -136,13 +196,14 @@ public class PlayerShooting : MonoBehaviour
         carry.DestroyHeld();
         nextShotTime = Mathf.Max(nextShotTime, Time.time + breakDelay);
         SoundManager.Instance.Play(gunBreakSounds, SoundChannel.Sfx, gunBreakVolume);
+        CoopSession.NotifyGunBroken(this);
     }
 
     public bool CanTakeGun => carry != null && carry.Held == null;
 
     public void GiveBigGun(GunData gun)
     {
-        if (CanTakeGun) carry.Grab(Instantiate(gun.pickupPrefab).GetComponent<Carryable>());
+        if (CanTakeGun) carry.Grab(CoopSession.Spawn(gun.pickupPrefab, Vector3.zero, Quaternion.identity).GetComponent<Carryable>());
     }
 
     private void LateUpdate()
@@ -156,7 +217,7 @@ public class PlayerShooting : MonoBehaviour
     {
         GunData gun = CurrentGun;
         bool showGrenadeAim = gun.grenadeProjectile != null;
-        if (!showGrenadeAim)
+        if (!markerVisible || !showGrenadeAim)
         {
             grenadeAimMarker.enabled = false;
             return;
@@ -176,53 +237,65 @@ public class PlayerShooting : MonoBehaviour
 
     private void UpdateHud(GunPickup gun)
     {
-        string text = gun == null ? pistol.gunName : $"{gun.Gun.gunName} | {gun.Rounds} / {gun.Gun.maxAmmo}";
-        UIManager.Instance.UpdateWeapon(text);
+        if (!LocalHud) return;
+        UIManager.Instance.UpdateWeapon(FormatWeapon(gun));
     }
+
+    internal string WeaponText => FormatWeapon(HeldGun);
+
+    private string FormatWeapon(GunPickup gun) =>
+        gun == null ? pistol.gunName : $"{gun.Gun.gunName} | {gun.Rounds} / {gun.Gun.maxAmmo}";
 
     public event System.Action OnShot;
     public event System.Action OnThrow;
 
     private void Shoot(GunData gun)
     {
-        if (gun.grenadeProjectile != null) OnThrow?.Invoke();
+        bool isGrenade = gun.grenadeProjectile != null;
+        if (isGrenade) OnThrow?.Invoke();
         else OnShot?.Invoke();
         HideTracers();
 
         AudioClip fireClip = gun.RandomFireSound();
         SoundManager.Instance.Play(fireClip, SoundChannel.Sfx, fireVolume);
         TriggerMuzzleFlash();
-        if (gun.grenadeProjectile != null)
+        if (isGrenade)
         {
             Vector3 origin = MuzzlePosition;
             Vector3 impact = GetGrenadeImpact(gun);
             float duration = Mathf.Max(0.12f, Vector3.Distance(origin, impact) / gun.projectileSpeed);
-            GrenadeProjectile projectile = Instantiate(gun.grenadeProjectile, origin, Quaternion.identity);
+            GrenadeProjectile projectile = CoopSession.Spawn(gun.grenadeProjectile, origin, Quaternion.identity);
             projectile.Launch(impact, duration, gun.blastRadius, gun.damage, gameObject, gun.blastSound);
+            CoopSession.NotifyShotFired(this, isGrenade: true, hit: false, kill: false, null, null);
         }
         else
         {
             bool hitAny = false;
             bool killedAny = false;
+            var starts = new Vector3[gun.bulletsPerShot];
+            var ends = new Vector3[gun.bulletsPerShot];
             for (int i = 0; i < gun.bulletsPerShot; i++)
             {
                 float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
-                FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i, ref hitAny, ref killedAny);
+                FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i, ref hitAny, ref killedAny,
+                    out starts[i], out ends[i]);
             }
             if (killedAny) SoundManager.Instance.Play(killConfirmSounds, SoundChannel.Sfx, killConfirmVolume);
             else if (hitAny) SoundManager.Instance.Play(hitConfirmSounds, SoundChannel.Sfx, hitConfirmVolume);
-            hideTracersTime = Time.time + tracerTime;
+            hideTracersTime = Time.unscaledTime + tracerTime;
+            CoopSession.NotifyShotFired(this, isGrenade: false, hitAny, killedAny, starts, ends);
         }
     }
 
-    private void FireBullet(GunData gun, Vector3 direction, int tracerIndex, ref bool hitAny, ref bool killedAny)
+    private void FireBullet(GunData gun, Vector3 direction, int tracerIndex, ref bool hitAny, ref bool killedAny,
+        out Vector3 startPos, out Vector3 endPos)
     {
         Vector3 origin = transform.position;
         Vector3 end = GetShotEnd(origin, direction, gun.range, out RaycastHit hit);
         if (hit.collider != null)
         {
             IDamageable victim = hit.collider.GetComponentInParent<IDamageable>();
-            if (victim != null && !victim.IsDead)
+            if (victim != null && !victim.IsDead && !CoopSession.IsFriendly(victim))
             {
                 victim.TakeDamage(gun.damage, gameObject);
                 hitAny = true;
@@ -230,9 +303,11 @@ public class PlayerShooting : MonoBehaviour
             }
         }
 
+        startPos = origin + direction * 0.6f;
+        endPos = end;
         LineRenderer tracer = GetTracer(tracerIndex);
         tracer.SetPosition(0, MuzzlePosition);
-        tracer.SetPosition(1, end);
+        tracer.SetPosition(1, endPos);
         tracer.enabled = true;
     }
 
@@ -241,6 +316,11 @@ public class PlayerShooting : MonoBehaviour
     private Vector3 GetGrenadeImpact(GunData gun)
     {
         Vector3 origin = transform.position;
+        if (ExternalInput)
+        {
+            float range = aiming.ExternalAimDistance < 0f ? gun.range : Mathf.Min(gun.range, aiming.ExternalAimDistance);
+            return GetShotEnd(origin, aiming.AimDirection, range, out _);
+        }
         Plane ground = new(Vector3.up, Vector3.up * GrenadeAimHeight);
         if (!(aiming.MouseAimRay is Ray ray) || !ground.Raycast(ray, out float hitDistance))
             return GetShotEnd(origin, aiming.AimDirection, gun.range, out _);
@@ -255,6 +335,22 @@ public class PlayerShooting : MonoBehaviour
 
     private Vector3 GetShotEnd(Vector3 origin, Vector3 direction, float range, out RaycastHit hit)
     {
+        if (CoopSession.IsHost)
+        {
+            int count = Physics.SphereCastNonAlloc(origin, shotRadius, direction, coopShotHits, range,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            hit = default;
+            float closest = range;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit candidate = coopShotHits[i];
+                if (candidate.distance >= closest || candidate.collider.GetComponentInParent<Health>() != null) continue;
+                closest = candidate.distance;
+                hit = candidate;
+            }
+            return origin + direction * closest;
+        }
+
         // avoid the player's own body blocking the shot
         bool blocked = Physics.SphereCast(origin, shotRadius, direction, out hit, range,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -279,7 +375,7 @@ public class PlayerShooting : MonoBehaviour
         muzzleFlashLight.transform.position = MuzzlePosition;
         muzzleFlashLight.intensity = flashIntensity;
         muzzleFlashLight.enabled = true;
-        flashEndTime = Time.time + flashDuration;
+        flashEndTime = Time.unscaledTime + flashDuration;
     }
 
     private void HideTracers()

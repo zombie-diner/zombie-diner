@@ -25,6 +25,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float stepVolume = 0.25f;
 
     private Rigidbody playerRB;
+    private IDamageable health;
     private Transform movementCamera;
     public Vector2 MoveInput { get; private set; }
     public bool IsDashing => dashTimeRemaining > 0f;
@@ -48,6 +49,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
+        health = GetComponent<IDamageable>();
         playerRB = GetComponent<Rigidbody>();
         movementCamera = Camera.main.transform;
         dashTrail.emitting = false;
@@ -56,6 +58,15 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (health != null && health.IsDead)
+        {
+            playerRB.linearVelocity = Vector3.zero;
+            currentVelocity = Vector3.zero;
+            dashTimeRemaining = 0f;
+            dashTrail.emitting = false;
+            return;
+        }
+
         if (dashTimeRemaining > 0f)
         {
             currentVelocity = dashDirection * dashSpeed;
@@ -115,6 +126,9 @@ public class PlayerMovement : MonoBehaviour
 
     void OnDisable()
     {
+        MoveInput = Vector2.zero;
+        currentVelocity = Vector3.zero;
+        if (playerRB != null && !playerRB.isKinematic) playerRB.linearVelocity = Vector3.zero;
         moveActionReference.action.performed -= OnMovePerformed;
         moveActionReference.action.canceled -= OnMoveCanceled;
         moveActionReference.action.Disable();
@@ -139,7 +153,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnDashPerformed(InputAction.CallbackContext ctx)
     {
-        if (IsDashing || Time.time < nextDashTime) return;
+        TryDash();
+    }
+
+    internal void TryDash()
+    {
+        if ((health != null && health.IsDead) || IsDashing || Time.time < nextDashTime) return;
 
         Vector3 dir = MoveDirection;
         if (dir.sqrMagnitude > 0.01f)

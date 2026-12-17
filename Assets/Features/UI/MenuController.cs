@@ -28,6 +28,9 @@ public class MenuController : MonoBehaviour
     [SerializeField] private AudioClip closeSound;
     [SerializeField, Range(0f, 1f)] private float soundVolume = 0.6f;
 
+    public bool InStartMenu => inStartMenu;
+    public bool GameplayInputActive => !inStartMenu && !isPaused;
+    internal GameObject StartMenuPanel => startMenuPanel;
     private bool inStartMenu;
     private bool isPaused;
     private bool settingsOpen;
@@ -138,6 +141,7 @@ public class MenuController : MonoBehaviour
 
     public void StartGame()
     {
+        if (CoopSession.IsConnecting || CoopSession.IsClient) return;
         SoundManager.Instance.Play(openSound, SoundChannel.Sfx, soundVolume);
         ShowGameplay();
     }
@@ -149,7 +153,7 @@ public class MenuController : MonoBehaviour
         pauseMenuPanel.SetActive(true);
         SoundManager.Instance.Play(openSound, SoundChannel.Sfx, soundVolume);
 
-        Time.timeScale = 0f;
+        if (!CoopSession.IsOnline) Time.timeScale = 0f;
         GameManager.Instance.SetPlayerControlsEnabled(false);
 
         EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
@@ -206,7 +210,7 @@ public class MenuController : MonoBehaviour
 #endif
     }
 
-    private void ShowGameplay()
+    internal void ShowGameplay()
     {
         inStartMenu = false;
         isPaused = false;
@@ -216,6 +220,6 @@ public class MenuController : MonoBehaviour
         settingsPanel.SetActive(false);
 
         Time.timeScale = 1f;
-        GameManager.Instance.SetPlayerControlsEnabled(true);
+        GameManager.Instance.SetPlayerControlsEnabled(!CoopSession.IsClient);
     }
 }

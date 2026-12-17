@@ -12,11 +12,11 @@ public class HealthStation : ShopStation
 
     protected override bool IsNeeded(PlayerShooting player)
     {
-        return GameManager.Instance.CanHeal;
+        return player.GetComponent<Health>().CanHeal;
     }
 
     protected override void Give(PlayerShooting player)
     {
-        GameManager.Instance.HealPlayer(healAmount);
+        player.GetComponent<Health>().Heal(healAmount);
     }
 }

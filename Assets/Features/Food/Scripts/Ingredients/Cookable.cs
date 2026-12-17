@@ -49,6 +49,24 @@ public class Cookable : MonoBehaviour, IInteractable
     public float CookProgress => cookTime > 0f ? Mathf.Clamp01(cookProgress / cookTime) : 1f;
     public float BurnProgress => burnTime > 0f ? Mathf.Clamp01(burnProgress / burnTime) : 0f;
 
+    internal void ApplyCoopCooking(float cookedFraction, float burntFraction, bool isCooked, bool isBurnt)
+    {
+        cookProgress = cookTime * cookedFraction;
+        burnProgress = burnTime * burntFraction;
+        if (!cooked && isCooked)
+        {
+            cooked = true;
+            ingredient.type = cookedType;
+            Cooked?.Invoke();
+        }
+        if (!burnt && isBurnt)
+        {
+            burnt = true;
+            ingredient.type = burntType;
+            Burnt?.Invoke();
+        }
+    }
+
     private void Awake()
     {
         ingredient = GetComponent<Ingredient>();

@@ -55,10 +55,16 @@ public class PlayerAnimatorDriver : MonoBehaviour
         if (health != null) health.OnDamaged -= TriggerHit;
     }
 
+    public float? SpeedOverride { get; set; }
+
     private void Update()
     {
         float speed = 0f;
-        if (body != null)
+        if (SpeedOverride.HasValue)
+        {
+            speed = SpeedOverride.Value;
+        }
+        else if (body != null)
         {
             Vector3 v = body.linearVelocity;
             v.y = 0f;

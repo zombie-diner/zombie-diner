@@ -18,6 +18,8 @@ public sealed class GunPickup : MonoBehaviour
 
     private int rounds;
     private Carryable carryable;
+    private bool? replicaHeld;
+    internal void ApplyReplicaHeld(bool held) => replicaHeld = held;
 
     private void Awake()
     {
@@ -38,7 +40,7 @@ public sealed class GunPickup : MonoBehaviour
 
     private void ApplyPose()
     {
-        if (carryable.IsHeld)
+        if (replicaHeld ?? carryable.IsHeld)
         {
             modelTransform.localPosition = gun.heldPosition;
             modelTransform.localRotation = Quaternion.Euler(gun.heldRotation);

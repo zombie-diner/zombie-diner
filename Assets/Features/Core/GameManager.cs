@@ -41,6 +41,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float waveClearVolume = 0.7f;
 
     public float PlayerHealth { get; private set; }
+    public float MaxPlayerHealth => maxPlayerHealth;
     public bool IsPlayerDead => PlayerHealth <= 0f;
 
     public GameState State { get; private set; } = GameState.Intermission;
@@ -105,7 +106,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (State != GameState.Intermission) return;
+        if (CoopSession.IsClient || State != GameState.Intermission) return;
 
         float remaining = intermissionEndTime - Time.time;
         if (remaining <= 0f)
@@ -144,6 +145,16 @@ public class GameManager : MonoBehaviour
     private void BeginIntermission(float duration)
     {
         State = GameState.Intermission;
+        if (CoopSession.IsHost)
+        {
+            if (IsPlayerDead)
+            {
+                PlayerHealth = maxPlayerHealth;
+                player.GetComponent<Health>().SetHealth(maxPlayerHealth);
+                uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+            }
+            CoopSession.ReviveGuests(maxPlayerHealth);
+        }
         IntermissionDuration = duration;
         intermissionEndTime = Time.time + duration;
         lastCountdownShown = -1;
@@ -205,14 +216,60 @@ public class GameManager : MonoBehaviour
 
     // ---- Player ----
 
+    internal void SyncLocalPlayerHealth(float newHealth)
+    {
+        PlayerHealth = Mathf.Clamp(newHealth, 0f, maxPlayerHealth);
+        uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+        if (IsPlayerDead)
+        {
+            if (CoopSession.IsHost) player.GetComponent<CoopPlayer>().DropHeld();
+            CheckTeamDefeat();
+        }
+    }
+
     public void DamagePlayer(float amount)
     {
         if (IsPlayerDead || State == GameState.GameOver) return;
+        SyncLocalPlayerHealth(PlayerHealth - Mathf.Max(0f, amount));
+    }
 
-        PlayerHealth = Mathf.Max(0f, PlayerHealth - Mathf.Max(0f, amount));
-        uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
+    internal void CheckTeamDefeat()
+    {
+        if (IsPlayerDead && !CoopSession.HasLivingGuests)
+            GameOver(CoopSession.IsHost ? "The zombies got the team" : gameOverMessages.RandomPlayerDied());
+    }
 
-        if (IsPlayerDead) GameOver(gameOverMessages.RandomPlayerDied());
+    internal void ApplyCoopState(CoopWorldSnapshot snapshot)
+    {
+        GameState previous = State;
+        int previousWave = CurrentWave;
+        State = snapshot.state;
+        CurrentWave = snapshot.wave;
+        money = snapshot.cash;
+        OrdersServed = snapshot.served;
+        OrdersFailed = snapshot.failed;
+        GameOverReason = snapshot.reason;
+        PlayerHealth = snapshot.localHealth;
+        intermissionEndTime = Time.time + snapshot.remaining;
+
+        uiManager.UpdateCash(Money);
+        uiManager.UpdateHealth(snapshot.localHealth, maxPlayerHealth);
+        uiManager.UpdateWave(State == GameState.Intermission
+            ? $"Wave {CurrentWave + 1} in {Mathf.CeilToInt(snapshot.remaining)}"
+            : $"Wave {CurrentWave}");
+
+        if (State == GameState.Wave && (previous != State || previousWave != CurrentWave))
+        {
+            SoundManager.Instance.Play(waveStartSound, SoundChannel.Sfx, waveStartVolume);
+            OnWaveStart?.Invoke(CurrentWave);
+        }
+        if (State == GameState.Intermission && previous == GameState.Wave)
+        {
+            SoundManager.Instance.Play(waveClearSound, SoundChannel.Sfx, waveClearVolume);
+            OnIntermissionStart?.Invoke(CurrentWave + 1);
+        }
+        if (State == GameState.GameOver && previous != State) OnGameOver?.Invoke();
+
     }
 
     public bool CanHeal => State != GameState.GameOver && !IsPlayerDead && PlayerHealth < maxPlayerHealth;
@@ -247,7 +304,7 @@ public class GameManager : MonoBehaviour
 
     public void Restart(bool showStartMenu = false)
     {
-        ShowStartMenuOnLoad = showStartMenu;
+        ShowStartMenuOnLoad = showStartMenu || CoopSession.IsOnline;
         Time.timeScale = 1f;
         Scene scene = SceneManager.GetActiveScene();
 
