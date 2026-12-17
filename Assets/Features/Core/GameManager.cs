@@ -25,7 +25,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float intermissionTime = 10f;
 
     [Header("Money & Orders")]
-    [SerializeField] private int startingMoney = 0;
+    [SerializeField] private int money;
     [Tooltip("Money lost when an order runs out of time")]
     [SerializeField] private int failedOrderPenalty = 10;
     [Tooltip("Game over after this many failed orders in total. 0 = never.")]
@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
     public float IntermissionRemaining => State == GameState.Intermission ? Mathf.Max(0f, intermissionEndTime - Time.time) : 0f;
     public float IntermissionDuration { get; private set; }
     public float IntermissionProgress => IntermissionDuration > 0f ? 1f - Mathf.Clamp01(IntermissionRemaining / IntermissionDuration) : 1f;
-    public int Money { get; private set; }
+    public int Money => money;
     public int OrdersServed { get; private set; }
     public int OrdersFailed { get; private set; }
     public int MaxFailedOrders => maxFailedOrders;
@@ -66,7 +66,6 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f; // in case the last game ended paused
 
         PlayerHealth = maxPlayerHealth;
-        Money = startingMoney;
     }
 
     private void OnEnable()
@@ -181,7 +180,7 @@ public class GameManager : MonoBehaviour
 
     public void AddMoney(int amount)
     {
-        Money = Mathf.Max(0, Money + amount);
+        money = Mathf.Max(0, money + amount);
         uiManager.UpdateCash(Money);
         OnMoneyChanged?.Invoke(Money);
     }

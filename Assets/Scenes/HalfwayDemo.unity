@@ -8635,7 +8635,7 @@ MonoBehaviour:
   orderManager: {fileID: 323230622}
   firstWaveDelay: 10
   intermissionTime: 15
-  startingMoney: 40
+  money: 40
   failedOrderPenalty: 10
   maxFailedOrders: 5
   sfxSource: {fileID: 323230623}
@@ -8665,7 +8665,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 323230618}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2899cdf388bf6d34aab92cc5816f14d2, type: 3}
   m_Name: 
@@ -66605,16 +66605,16 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 323230620}
+  - {fileID: 230406068}
   - {fileID: 961739753}
+  - {fileID: 1403595624}
+  - {fileID: 786881102}
+  - {fileID: 472135801}
   - {fileID: 203844589}
   - {fileID: 1652293328}
   - {fileID: 1474443169}
-  - {fileID: 786881102}
-  - {fileID: 230406068}
-  - {fileID: 323230620}
-  - {fileID: 472135801}
   - {fileID: 112849333}
   - {fileID: 2139422087}
-  - {fileID: 1403595624}
   - {fileID: 605544386}
   - {fileID: 1859689694}
