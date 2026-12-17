@@ -4,7 +4,8 @@ using UnityEngine;
 public enum PlayerVoiceId
 {
     Mina = 0,
-    Lumine = 1
+    Lumine = 1,
+    Mina2 = 2
 }
 
 // Saved options. Loaded before the scene so audio and the gun flash read the same values.

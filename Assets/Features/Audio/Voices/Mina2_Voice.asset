@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417134379bb159c37bfa4d7823462ff8, type: 3}
+  m_Name: Mina2_Voice
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVoiceSfx
+  dash: {fileID: 11400000, guid: 0bd06e3e97a655f17b0d4a4884e50d39, type: 2}
+  lightHurt: {fileID: 11400000, guid: 3ed6c27b52ace544a8242693e6ffe49a, type: 2}
+  heavyHurt: {fileID: 11400000, guid: 2df19b2882280b382bb67f22ab645da2, type: 2}
+  death: {fileID: 11400000, guid: fa332872697b1b93a9cc50d434d892ed, type: 2}
+  select: {fileID: 11400000, guid: 2a040954d6a5c71b688116012ed5f5b7, type: 2}

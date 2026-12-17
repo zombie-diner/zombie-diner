@@ -6,8 +6,10 @@ using UnityEngine.UI;
 public class SettingsMenu : MonoBehaviour
 {
     [SerializeField] private Button minaButton;
+    [SerializeField] private Button mina2Button;
     [SerializeField] private Button lumineButton;
     [SerializeField] private GameObject minaChosen;
+    [SerializeField] private GameObject mina2Chosen;
     [SerializeField] private GameObject lumineChosen;
     [SerializeField] private Slider voiceSlider;
     [SerializeField] private Slider enemySlider;
@@ -22,12 +24,14 @@ public class SettingsMenu : MonoBehaviour
 
     [Header("Voice Preview")]
     [SerializeField] private PlayerVoiceSfx minaVoice;
+    [SerializeField] private PlayerVoiceSfx mina2Voice;
     [SerializeField] private PlayerVoiceSfx lumineVoice;
     [SerializeField, Range(0f, 1f)] private float voicePreviewVolume = 0.8f;
 
     private void Awake()
     {
         minaButton.onClick.AddListener(() => SelectVoice(PlayerVoiceId.Mina, minaVoice));
+        mina2Button.onClick.AddListener(() => SelectVoice(PlayerVoiceId.Mina2, mina2Voice));
         lumineButton.onClick.AddListener(() => SelectVoice(PlayerVoiceId.Lumine, lumineVoice));
         voiceSlider.onValueChanged.AddListener(GameSettings.SetVoiceVolume);
         enemySlider.onValueChanged.AddListener(GameSettings.SetEnemyVolume);
@@ -60,6 +64,7 @@ public class SettingsMenu : MonoBehaviour
     private void Refresh()
     {
         minaChosen.SetActive(GameSettings.Voice == PlayerVoiceId.Mina);
+        mina2Chosen.SetActive(GameSettings.Voice == PlayerVoiceId.Mina2);
         lumineChosen.SetActive(GameSettings.Voice == PlayerVoiceId.Lumine);
         voiceSlider.SetValueWithoutNotify(GameSettings.VoiceVolume);
         enemySlider.SetValueWithoutNotify(GameSettings.EnemyVolume);

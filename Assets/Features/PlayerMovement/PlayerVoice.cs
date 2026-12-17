@@ -4,6 +4,7 @@ public class PlayerVoice : MonoBehaviour
 {
     [SerializeField] private PlayerVoiceSfx voiceSfx;
     [SerializeField] private PlayerVoiceSfx lumineVoice;
+    [SerializeField] private PlayerVoiceSfx mina2Voice;
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private Health playerHealth;
 
@@ -12,8 +13,12 @@ public class PlayerVoice : MonoBehaviour
     [SerializeField] private float voiceVolume = 0.65f;
     [SerializeField] private float heavyHitThreshold = 20f;
 
-    public PlayerVoiceSfx VoiceSfx =>
-        GameSettings.Voice == PlayerVoiceId.Lumine ? lumineVoice : voiceSfx;
+    public PlayerVoiceSfx VoiceSfx => GameSettings.Voice switch
+    {
+        PlayerVoiceId.Lumine => lumineVoice,
+        PlayerVoiceId.Mina2 => mina2Voice,
+        _ => voiceSfx
+    };
 
     private void OnEnable()
     {
