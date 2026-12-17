@@ -50,6 +50,8 @@ jobs:
           # Keep Unity's Library/ warm between runs on the self-hosted runner
           clean: false
 
+      # i can't believe those Unity debug folders are real names
+      # very much like React's __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
       - name: Build ${{ matrix.platform }}
         run: |
           set -euo pipefail
@@ -70,7 +72,9 @@ jobs:
           fi
 
           test -e "$GITHUB_WORKSPACE/${{ matrix.output }}"
-          (cd "$GITHUB_WORKSPACE/Build/${{ matrix.platform }}" && zip -ry "$DIST_DIR/${{ matrix.zip }}" .)
+          (cd "$GITHUB_WORKSPACE/Build/${{ matrix.platform }}" && zip -ry "$DIST_DIR/${{ matrix.zip }}" . \
+            -x "*_BurstDebugInformation_DoNotShip/*" "*_BurstDebugInformation_DoNotShip" \
+               "*_BackUpThisFolder_ButDontShipItWithYourGame/*" "*_BackUpThisFolder_ButDontShipItWithYourGame")
 
   publish:
     needs: build
