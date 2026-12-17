@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5b84dfe15a43511b3bee9413f3932c, type: 3}
+  m_Name: GameOverMessages
+  m_EditorClassIdentifier: Assembly-CSharp::GameOverMessages
+  playerDied:
+  - 'Zombies: Eat Flesh!'
+  - You have been subject to nom-nom-nom!
+  - Getting eaten is a bad time.
+  - Stay away from the zombies.
+  - Rest in Pisces.
+  tooManyFailedOrders:
+  - You missed too many orders.
+  - Your customers lost confidence in your ability to fulfill orders.
+  - Jessie, we were supposed to cook!
+  - Bro was not cookin'.
+  - Why weren't you cookin' harder?

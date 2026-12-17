@@ -714,8 +714,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 84, y: 80}
-  m_SizeDelta: {x: 440, y: 44}
+  m_AnchoredPosition: {x: 84, y: 54}
+  m_SizeDelta: {x: 440, y: 96}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &27966087
 CanvasRenderer:
@@ -775,12 +775,12 @@ MonoBehaviour:
   m_fontSize: 26
   m_fontSizeBase: 26
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 20
+  m_fontSizeMax: 26
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -10424,6 +10424,7 @@ MonoBehaviour:
   money: 40
   failedOrderPenalty: 10
   maxFailedOrders: 5
+  gameOverMessages: {fileID: 11400000, guid: dc33b2ac5692c475f812c744f354c1b1, type: 2}
   waveStartSound: {fileID: 8300000, guid: 49e72f7b9fb7c8fb2a346f3c001e59ba, type: 3}
   waveStartVolume: 0.7
   waveClearSound: {fileID: 8300000, guid: eba2e5595c62f98518a54e8e0e353ddd, type: 3}
@@ -39393,7 +39394,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 84, y: -15}
+  m_AnchoredPosition: {x: 84, y: -64}
   m_SizeDelta: {x: 420, y: 120}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &1209997082
@@ -54964,7 +54965,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 84, y: -125}
+  m_AnchoredPosition: {x: 84, y: -174}
   m_SizeDelta: {x: 300, y: 56}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1629380156

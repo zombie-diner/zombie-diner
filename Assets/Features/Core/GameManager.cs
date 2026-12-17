@@ -31,6 +31,9 @@ public class GameManager : MonoBehaviour
     [Tooltip("Game over after this many failed orders in total. 0 = never.")]
     [SerializeField] private int maxFailedOrders = 3;
 
+    [Header("Game Over")]
+    [SerializeField] private GameOverMessages gameOverMessages;
+
     [Header("Audio")]
     [SerializeField] private AudioClip waveStartSound;
     [SerializeField] private float waveStartVolume = 0.7f;
@@ -166,7 +169,7 @@ public class GameManager : MonoBehaviour
 
         if (maxFailedOrders > 0 && OrdersFailed >= maxFailedOrders)
         {
-            GameOver("Too many orders ran out of time");
+            GameOver(gameOverMessages.RandomTooManyFailedOrders());
         }
     }
 
@@ -194,7 +197,7 @@ public class GameManager : MonoBehaviour
         PlayerHealth = Mathf.Max(0f, PlayerHealth - Mathf.Max(0f, amount));
         uiManager.UpdateHealth(PlayerHealth, maxPlayerHealth);
 
-        if (IsPlayerDead) GameOver("The zombies got you");
+        if (IsPlayerDead) GameOver(gameOverMessages.RandomPlayerDied());
     }
 
     public bool CanHeal => State != GameState.GameOver && !IsPlayerDead && PlayerHealth < maxPlayerHealth;
