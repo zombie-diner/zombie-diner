@@ -78,6 +78,7 @@ GameObject:
   - component: {fileID: 2422970178687291595}
   - component: {fileID: 7726793634298525765}
   - component: {fileID: 1939074473222333586}
+  - component: {fileID: 7843956777233679294}
   m_Layer: 0
   m_Name: ChoppingBoard
   m_TagString: Untagged
@@ -191,6 +192,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChoppingBoardProgressBar
   board: {fileID: 2422970178687291595}
   progressBar: {fileID: 7726793634298525765}
+--- !u!114 &7843956777233679294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3406727586029425353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8df98b245684b53cbbedef62b32247e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChoppingBoardAudio
+  board: {fileID: 2422970178687291595}
+  chopSounds: {fileID: 11400000, guid: 673c961e456de65bea6b5d9d698cb3b2, type: 2}
+  finishSound: {fileID: 11400000, guid: 67be9a6b18518ef9db4bbd3be54bde6f, type: 2}
+  volume: 0.7
 --- !u!1 &3899063274879942698
 GameObject:
   m_ObjectHideFlags: 0

@@ -43,6 +43,7 @@ public class Pan : MonoBehaviour, IInteractable
     private Carryable carryable;
 
     public event Action Cooked;
+    public event Action Burnt;
 
     public Cookable Contents { get; private set; }
     public bool IsEmpty => Contents == null;
@@ -97,9 +98,12 @@ public class Pan : MonoBehaviour, IInteractable
         if (IsOnStove)
         {
             bool wasCooked = Contents.IsCooked;
+            bool wasBurnt = Contents.IsBurnt;
             Contents.Cook(Time.deltaTime);
             if (!wasCooked && Contents.IsCooked)
                 Cooked?.Invoke();
+            if (!wasBurnt && Contents.IsBurnt)
+                Burnt?.Invoke();
         }
     }
 }

@@ -672,6 +672,9 @@ MonoBehaviour:
   sizzleAudio: {fileID: 1019334101995417541}
   readySound: {fileID: 8300000, guid: 937607fb932646d7a541005ced9afb2a, type: 3}
   readyVolume: 0.65
+  startCookSounds: {fileID: 11400000, guid: 8b9d67aa84a5bfb949756fea2db2e6bd, type: 2}
+  burntSound: {fileID: 11400000, guid: 172567c24f4bce252ba1f85cbf7c0879, type: 2}
+  actionVolume: 0.7
 --- !u!114 &244710254973845682
 MonoBehaviour:
   m_ObjectHideFlags: 0
