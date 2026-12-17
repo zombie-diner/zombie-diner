@@ -16,6 +16,11 @@ public class CharacterWeaponIK : MonoBehaviour
     public Vector3 LeftHandOffset;
     public float LeftHandMaxReach;
 
+    [Header("Elbow Hints")]
+    [SerializeField] private Transform rightElbowHint;
+    [SerializeField] private Transform leftElbowHint;
+    [SerializeField, Range(0f, 1f)] private float elbowHintWeight = 1f;
+
     public bool StabilizeYaw;
 
     private Animator animator;
@@ -50,17 +55,20 @@ public class CharacterWeaponIK : MonoBehaviour
     {
         if (animator == null) return;
 
-        ApplyGoal(AvatarIKGoal.RightHand, RightHandTarget, RightHandWeight, RightHandMatchRotation, Vector3.zero, 0f, null);
-        ApplyGoal(AvatarIKGoal.LeftHand, LeftHandTarget, LeftHandWeight, LeftHandMatchRotation, LeftHandOffset, LeftHandMaxReach, leftUpperArm);
+        ApplyGoal(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, RightHandTarget, rightElbowHint,
+            RightHandWeight, RightHandMatchRotation, Vector3.zero, 0f, null);
+        ApplyGoal(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, LeftHandTarget, leftElbowHint,
+            LeftHandWeight, LeftHandMatchRotation, LeftHandOffset, LeftHandMaxReach, leftUpperArm);
     }
 
-    private void ApplyGoal(AvatarIKGoal goal, Transform target, float weight, bool matchRotation,
-        Vector3 worldOffset, float maxReach, Transform shoulder)
+    private void ApplyGoal(AvatarIKGoal goal, AvatarIKHint hintGoal, Transform target, Transform hint,
+        float weight, bool matchRotation, Vector3 worldOffset, float maxReach, Transform shoulder)
     {
         if (target == null || weight <= 0.001f)
         {
             animator.SetIKPositionWeight(goal, 0f);
             animator.SetIKRotationWeight(goal, 0f);
+            animator.SetIKHintPositionWeight(hintGoal, 0f);
             return;
         }
 
@@ -78,5 +86,15 @@ public class CharacterWeaponIK : MonoBehaviour
         animator.SetIKPosition(goal, pos);
         animator.SetIKRotationWeight(goal, matchRotation ? weight : 0f);
         if (matchRotation) animator.SetIKRotation(goal, target.rotation);
+
+        if (hint != null && elbowHintWeight > 0.001f)
+        {
+            animator.SetIKHintPositionWeight(hintGoal, weight * elbowHintWeight);
+            animator.SetIKHintPosition(hintGoal, hint.position);
+        }
+        else
+        {
+            animator.SetIKHintPositionWeight(hintGoal, 0f);
+        }
     }
 }
