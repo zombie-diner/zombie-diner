@@ -27,7 +27,7 @@ MonoBehaviour:
   blastSound: {fileID: 0}
   modelPrefab: {fileID: 8973256382008097048, guid: 1731975f2d3481d73be98123bd675f14, type: 3}
   pickupPrefab: {fileID: 2211047454551093869, guid: b8879375abf69f4749c4d1129a44019a, type: 3}
-  heldPosition: {x: 0.13, y: 0.43, z: -0.65}
+  heldPosition: {x: 0.14, y: 0.26, z: -0.68}
   heldRotation: {x: 0, y: 0, z: 0}
   tablePosition: {x: 0, y: 0.3, z: 0}
   tableRotation: {x: 0, y: 35, z: 90}
