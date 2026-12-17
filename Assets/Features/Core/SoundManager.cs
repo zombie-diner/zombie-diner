@@ -26,6 +26,7 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioSource enemySource;
     [SerializeField] private AudioSource voiceSource;
+    [SerializeField] private AudioSource musicSource;
 
     [Header("3D Spatial Pool")]
     [SerializeField] private AudioMixerGroup sfxGroup;
@@ -109,7 +110,8 @@ public class SoundManager : MonoBehaviour
         SoundChannel.Sfx => sfxSource,
         SoundChannel.Enemy => enemySource,
         SoundChannel.Voice => voiceSource,
-        _ => throw new System.ArgumentOutOfRangeException(nameof(channel), channel, "Use an AudioSource routed to the Music mixer group for music.")
+        SoundChannel.Music => musicSource,
+        _ => throw new System.ArgumentOutOfRangeException(nameof(channel), channel, "Unsupported 2D sound channel.")
     };
 
     private AudioMixerGroup GetGroup(SoundChannel channel) => channel switch
