@@ -43824,6 +43824,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   holdPoint: {fileID: 1724492728}
   foodHoldPoint: {fileID: 2130359906}
+  pickupSound: {fileID: 8300000, guid: bcf597dd977b2d5428f7f80fb6e5d856, type: 3}
+  soundVolume: 1
 --- !u!114 &1474443176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52691,6 +52693,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 856682972}
     m_Modifications:
+    - target: {fileID: 3522093998419340790, guid: 323f9cabd88cc68158edf1842800ba17, type: 3}
+      propertyPath: throwAwaySound
+      value: 
+      objectReference: {fileID: 8300000, guid: cff0744796bc68544b93e7b1558c304d, type: 3}
     - target: {fileID: 5203836446766850725, guid: 323f9cabd88cc68158edf1842800ba17, type: 3}
       propertyPath: m_Name
       value: Trash Bin (19,2)

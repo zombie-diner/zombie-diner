@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Zombie Diner.slnx"
+    "dotnet.defaultSolution": "zombie-diner.slnx"
 }

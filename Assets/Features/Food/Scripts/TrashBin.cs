@@ -5,6 +5,8 @@ using UnityEngine;
 //   - anything else: throws it away
 public class TrashBin : MonoBehaviour, IInteractable
 {
+    [SerializeField] private AudioClip throwAwaySound;
+    [SerializeField] private float soundVolume = 0.65f;
     public bool CanInteract(PlayerCarry player) => player.Held != null;
 
     public void Interact(PlayerCarry player)
@@ -13,6 +15,7 @@ public class TrashBin : MonoBehaviour, IInteractable
         if (pan != null)
         {
             pan.Empty();
+            AudioSource.PlayClipAtPoint(throwAwaySound, transform.position, soundVolume);
             return;
         }
 
@@ -20,6 +23,7 @@ public class TrashBin : MonoBehaviour, IInteractable
         if (plate != null)
         {
             plate.Empty();
+            AudioSource.PlayClipAtPoint(throwAwaySound, transform.position, soundVolume);
             return;
         }
 

@@ -14,6 +14,8 @@ public class PlayerCarry : MonoBehaviour
     public Carryable Held { get; private set; }
     public PlayerShooting Shooting { get; private set; }
     public event Action OnInteractAction;
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField] private float soundVolume = 0.65f;
 
     private void Awake()
     {
@@ -34,6 +36,7 @@ public class PlayerCarry : MonoBehaviour
 
         item.PickUp(mount);
         Held = item;
+        AudioSource.PlayClipAtPoint(pickupSound, transform.position, soundVolume);
         OnInteractAction?.Invoke();
     }
 
