@@ -101,7 +101,7 @@ public class PlayerShooting : MonoBehaviour
     private float hideTracersTime;
     private float flashEndTime;
     private float nextShotTime;
-    private readonly RaycastHit[] coopShotHits = new RaycastHit[32];
+    private readonly RaycastHit[] shotHits = new RaycastHit[32];
 
     private GunPickup HeldGun => carry != null && carry.Held != null
         ? carry.Held.GetComponent<GunPickup>()
@@ -335,26 +335,26 @@ public class PlayerShooting : MonoBehaviour
 
     private Vector3 GetShotEnd(Vector3 origin, Vector3 direction, float range, out RaycastHit hit)
     {
-        if (CoopSession.IsHost)
-        {
-            int count = Physics.SphereCastNonAlloc(origin, shotRadius, direction, coopShotHits, range,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            hit = default;
-            float closest = range;
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit candidate = coopShotHits[i];
-                if (candidate.distance >= closest || candidate.collider.GetComponentInParent<Health>() != null) continue;
-                closest = candidate.distance;
-                hit = candidate;
-            }
-            return origin + direction * closest;
-        }
-
-        // avoid the player's own body blocking the shot
-        bool blocked = Physics.SphereCast(origin, shotRadius, direction, out hit, range,
+        int count = Physics.SphereCastNonAlloc(origin, shotRadius, direction, shotHits, range,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        return origin + direction * (blocked ? hit.distance : range);
+        hit = default;
+        float closest = range;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit candidate = shotHits[i];
+            if (candidate.distance >= closest || ShouldIgnoreShotHit(candidate.collider)) continue;
+            closest = candidate.distance;
+            hit = candidate;
+        }
+        return origin + direction * closest;
+    }
+
+    private static bool ShouldIgnoreShotHit(Collider col)
+    {
+        if (col.GetComponentInParent<Health>() != null) return true;
+        if (col.GetComponentInParent<Carryable>() != null) return true;
+        if (col.GetComponentInParent<IInteractable>() != null && col.bounds.max.y < 2f) return true;
+        return false;
     }
 
     // One line per bullet, made the first time it's needed
