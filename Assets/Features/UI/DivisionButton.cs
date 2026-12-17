@@ -50,7 +50,7 @@ public class DivisionButton : MonoBehaviour,
         if (UseSelectionHighlight && Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 4f)
             UseSelectionHighlight = false;
 
-        bool highlighted = isHovered || (isSelected && UseSelectionHighlight);
+        bool highlighted = UseSelectionHighlight ? isSelected : isHovered;
         float target = highlighted ? 1f : 0f;
         if (!Mathf.Approximately(fillAmount, target))
         {
@@ -77,6 +77,8 @@ public class DivisionButton : MonoBehaviour,
 
     public void OnSelect(BaseEventData eventData)
     {
+        if (eventData is AxisEventData)
+            UseSelectionHighlight = true;
         if (!isSelected && UseSelectionHighlight && Time.unscaledTime > enabledTime)
             GameManager.Instance.PlaySfx(selectSound, soundVolume);
         isSelected = true;

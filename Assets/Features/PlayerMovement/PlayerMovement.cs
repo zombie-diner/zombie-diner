@@ -30,16 +30,13 @@ public class PlayerMovement : MonoBehaviour
     public bool IsDashing => dashTimeRemaining > 0f;
     public event System.Action OnDashed;
 
-    public Vector3 MoveDirection
+    public Vector3 MoveDirection => ScreenRelativeDirection(MoveInput);
+
+    public Vector3 ScreenRelativeDirection(Vector2 input)
     {
-        get
-        {
-            Vector3 right = movementCamera != null
-                ? Vector3.ProjectOnPlane(movementCamera.right, Vector3.up).normalized
-                : Vector3.right;
-            Vector3 forward = Vector3.Cross(right, Vector3.up);
-            return right * MoveInput.x + forward * MoveInput.y;
-        }
+        Vector3 right = Vector3.ProjectOnPlane(movementCamera.right, Vector3.up).normalized;
+        Vector3 forward = Vector3.Cross(right, Vector3.up);
+        return right * input.x + forward * input.y;
     }
     private Vector3 currentVelocity;
     private Vector3 dashDirection;
@@ -52,7 +49,7 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         playerRB = GetComponent<Rigidbody>();
-        movementCamera = Camera.main?.transform;
+        movementCamera = Camera.main.transform;
         dashTrail.emitting = false;
         lastStepPosition = transform.position;
     }

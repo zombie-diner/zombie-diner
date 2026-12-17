@@ -51,6 +51,15 @@ public class MenuController : MonoBehaviour
 
     private void Update()
     {
+        if ((inStartMenu || isPaused) && EventSystem.current.currentSelectedGameObject == null &&
+            Gamepad.current != null &&
+            (Gamepad.current.leftStick.ReadValue().sqrMagnitude > 0.25f ||
+             Gamepad.current.dpad.ReadValue().sqrMagnitude > 0.25f))
+        {
+            DivisionButton.UseSelectionHighlight = true;
+            EventSystem.current.SetSelectedGameObject(inStartMenu ? playButton.gameObject : resumeButton.gameObject);
+        }
+
         if (inStartMenu || GameManager.Instance.State == GameState.GameOver) return;
 
         bool escapePressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;

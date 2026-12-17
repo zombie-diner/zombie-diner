@@ -58,7 +58,7 @@ public class PlayerAiming : MonoBehaviour
         Vector2 stickInput = controllerAimActionReference.action.ReadValue<Vector2>();
         if (SignificantChange(stickInput.sqrMagnitude))
         {
-            AimDirection = new Vector3(stickInput.x, 0f, stickInput.y).normalized;
+            AimDirection = movement.ScreenRelativeDirection(stickInput).normalized;
             return;
         }
 
