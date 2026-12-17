@@ -60,16 +60,18 @@ public class SoundManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public void Play(AudioClip clip, SoundChannel channel = SoundChannel.Sfx, float volume = 1f)
+    public void Play(AudioClip clip, SoundChannel channel = SoundChannel.Sfx, float volume = 1f, bool interrupt = false)
     {
         if (clip == null) return;
-        GetSource(channel).PlayOneShot(clip, volume);
+        AudioSource source = GetSource(channel);
+        if (interrupt) source.Stop();
+        source.PlayOneShot(clip, volume);
     }
 
-    public void Play(SfxPool pool, SoundChannel channel = SoundChannel.Sfx, float volume = 1f)
+    public void Play(SfxPool pool, SoundChannel channel = SoundChannel.Sfx, float volume = 1f, bool interrupt = false)
     {
         if (pool == null) return;
-        Play(pool.Next(), channel, volume);
+        Play(pool.Next(), channel, volume, interrupt);
     }
 
     public void PlayAt(AudioClip clip, Vector3 position, SoundChannel channel = SoundChannel.Sfx, float volume = 1f)

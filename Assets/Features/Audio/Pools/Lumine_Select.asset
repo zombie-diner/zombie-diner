@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: Lumine_Select
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 52764d22e5f9dc7a38b84447a90e00cd, type: 3}
+  - {fileID: 8300000, guid: 0795c6d5cea00969ea19ad6cf1db50d1, type: 3}
+  - {fileID: 8300000, guid: 610cd9223c96c44358fdf062e5372d61, type: 3}
+  playChance: 1
+  minInterval: 0

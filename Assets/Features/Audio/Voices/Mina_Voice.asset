@@ -16,3 +16,4 @@ MonoBehaviour:
   lightHurt: {fileID: 11400000, guid: 3ed6c27b52ace544a8242693e6ffe49a, type: 2}
   heavyHurt: {fileID: 11400000, guid: 2df19b2882280b382bb67f22ab645da2, type: 2}
   death: {fileID: 11400000, guid: 66e3ecc43196cf70cbd42e6963b32fb9, type: 2}
+  select: {fileID: 11400000, guid: 2a040954d6a5c71b688116012ed5f5b7, type: 2}

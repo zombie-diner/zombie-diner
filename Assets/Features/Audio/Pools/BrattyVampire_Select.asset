@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: BrattyVampire_Select
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 8d74223951ff3005582cce1c2c5cd482, type: 3}
+  - {fileID: 8300000, guid: 49b50d9ace2e466ef8aed314fb458170, type: 3}
+  - {fileID: 8300000, guid: 333af3c2ad75d8de6b1ba434c08a2368, type: 3}
+  - {fileID: 8300000, guid: 2c5a5c7576b1170de91c6a6ce0367c5d, type: 3}
+  - {fileID: 8300000, guid: 1c7265faf6bb4a7f4ba3af70656fbc9e, type: 3}
+  - {fileID: 8300000, guid: 18cadb7fade0015269fb9e3fb3e96254, type: 3}
+  - {fileID: 8300000, guid: abbe5ef5248562aff9b5b8443b2cd253, type: 3}
+  - {fileID: 8300000, guid: 79745e54123e9cd84a006839df075e8c, type: 3}
+  - {fileID: 8300000, guid: 98f4357a9a061456589c766cceb26e52, type: 3}
+  - {fileID: 8300000, guid: ed704f811486ed67ebaab0e885946aa9, type: 3}
+  playChance: 1
+  minInterval: 0

@@ -50072,6 +50072,9 @@ MonoBehaviour:
   flashOnChosen: {fileID: 469978584}
   backButton: {fileID: 1770465256}
   menu: {fileID: 1403595620}
+  minaVoice: {fileID: 11400000, guid: 26c59bd2448f8a278b866a1e25f70b1d, type: 2}
+  lumineVoice: {fileID: 11400000, guid: 946435073412dc849ba7700c7d34f1a2, type: 2}
+  voicePreviewVolume: 0.8
 --- !u!114 &1495107310
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -20,10 +20,15 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] private Button backButton;
     [SerializeField] private MenuController menu;
 
+    [Header("Voice Preview")]
+    [SerializeField] private PlayerVoiceSfx minaVoice;
+    [SerializeField] private PlayerVoiceSfx lumineVoice;
+    [SerializeField, Range(0f, 1f)] private float voicePreviewVolume = 0.8f;
+
     private void Awake()
     {
-        minaButton.onClick.AddListener(() => GameSettings.SetVoice(PlayerVoiceId.Mina));
-        lumineButton.onClick.AddListener(() => GameSettings.SetVoice(PlayerVoiceId.Lumine));
+        minaButton.onClick.AddListener(() => SelectVoice(PlayerVoiceId.Mina, minaVoice));
+        lumineButton.onClick.AddListener(() => SelectVoice(PlayerVoiceId.Lumine, lumineVoice));
         voiceSlider.onValueChanged.AddListener(GameSettings.SetVoiceVolume);
         enemySlider.onValueChanged.AddListener(GameSettings.SetEnemyVolume);
         sfxSlider.onValueChanged.AddListener(GameSettings.SetSfxVolume);
@@ -44,6 +49,12 @@ public class SettingsMenu : MonoBehaviour
     {
         GameSettings.Changed -= Refresh;
         GameSettings.Save();
+    }
+
+    private void SelectVoice(PlayerVoiceId voice, PlayerVoiceSfx voiceSfx)
+    {
+        GameSettings.SetVoice(voice);
+        SoundManager.Instance.Play(voiceSfx.Select, SoundChannel.Voice, voicePreviewVolume, interrupt: true);
     }
 
     private void Refresh()
