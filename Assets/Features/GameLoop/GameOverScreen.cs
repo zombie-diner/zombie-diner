@@ -47,10 +47,14 @@ public class GameOverScreen : MonoBehaviour
     private void Show()
     {
         reasonText.text = game.GameOverReason;
+        string kills = $"{game.NormalZombiesKilled}/{game.FoodZombiesKilled}/{game.ExplodingZombiesKilled}";
+        string bestKills = $"{BestStats.BestNormalKills}/{BestStats.BestFoodKills}/{BestStats.BestExplodingKills}";
         statsText.text =
             $"Reached wave {game.CurrentWave} (Best: {BestStats.BestWave})\n" +
             $"Orders served: {game.OrdersServed} (Best: {BestStats.BestOrdersServed})\n" +
-            $"Money: ${game.Money} (Best: ${BestStats.BestMoney})";
+            $"Money: ${game.Money} (Best: ${BestStats.BestMoney})\n" +
+            $"Zombies killed (N/F/E): {kills} (Best: {bestKills})\n" +
+            $"Total zombies killed: {game.TotalZombiesKilled} (Best: {BestStats.BestTotalKills})";
         panel.SetActive(true);
         SoundManager.Instance.Play(gameOverSound, SoundChannel.Music, gameOverVolume);
 

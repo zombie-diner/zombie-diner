@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: GameOverMessages
   m_EditorClassIdentifier: Assembly-CSharp::GameOverMessages
   playerDied:
-  - 'Zombies: Eat Flesh!'
-  - You have been subject to nom-nom-nom!
-  - Getting eaten is a bad time.
-  - Stay away from the zombies.
-  - Rest in Pisces.
+  - 'Zombies: Eat Flesh! Stay away from them next time.'
+  - You have been subject to nom-nom-nom! Don't get hit by zombies!
+  - Getting eaten is a bad time. Don't get hit!
+  - Stay away from the zombies next time!
+  - Rest in Pisces. You got eaten by zombies - in a bad way.
   tooManyFailedOrders:
   - You missed too many orders.
   - Your customers lost confidence in your ability to fulfill orders.

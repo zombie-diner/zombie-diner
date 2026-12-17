@@ -51,6 +51,10 @@ public class GameManager : MonoBehaviour
     public int Money => money;
     public int OrdersServed { get; private set; }
     public int OrdersFailed { get; private set; }
+    public int NormalZombiesKilled { get; private set; }
+    public int FoodZombiesKilled { get; private set; }
+    public int ExplodingZombiesKilled { get; private set; }
+    public int TotalZombiesKilled => NormalZombiesKilled + FoodZombiesKilled + ExplodingZombiesKilled;
     public int MaxFailedOrders => maxFailedOrders;
     public string GameOverReason { get; private set; }
 
@@ -75,6 +79,7 @@ public class GameManager : MonoBehaviour
         orderManager.OrderServed += HandleOrderServed;
         orderManager.OrderFailed += HandleOrderFailed;
         orderManager.WaveOrdersDone += HandleWaveOrdersDone;
+        ZombieAI.ZombieDied += HandleZombieDied;
     }
 
     private void OnDisable()
@@ -82,6 +87,7 @@ public class GameManager : MonoBehaviour
         orderManager.OrderServed -= HandleOrderServed;
         orderManager.OrderFailed -= HandleOrderFailed;
         orderManager.WaveOrdersDone -= HandleWaveOrdersDone;
+        ZombieAI.ZombieDied -= HandleZombieDied;
     }
 
     private void OnDestroy()
@@ -154,6 +160,15 @@ public class GameManager : MonoBehaviour
         BeginIntermission(intermissionTime);
     }
 
+    private void HandleZombieDied(ZombieAI zombie)
+    {
+        if (State == GameState.GameOver) return;
+
+        if (zombie is FoodZombie) FoodZombiesKilled++;
+        else if (zombie is ExplosionZombie) ExplodingZombiesKilled++;
+        else NormalZombiesKilled++;
+    }
+
     // ---- Orders & money ----
 
     private void HandleOrderServed(Order order)
@@ -218,7 +233,7 @@ public class GameManager : MonoBehaviour
 
         State = GameState.GameOver;
         GameOverReason = reason;
-        BestStats.RecordRun(CurrentWave, OrdersServed, Money);
+        BestStats.RecordRun(CurrentWave, OrdersServed, Money, NormalZombiesKilled, FoodZombiesKilled, ExplodingZombiesKilled);
 
         waveSpawner.StopWave();
         orderManager.Stop();
