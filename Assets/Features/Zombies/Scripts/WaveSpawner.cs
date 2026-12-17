@@ -14,21 +14,12 @@ public class WaveSpawner : MonoBehaviour
     [Header("Spawn Points")]
     [SerializeField] Transform[] spawnPoints;
 
-    [Header("Normal Zombies")]
-    [SerializeField] int startNormalCount = 4;
-    [SerializeField] int normalPerWave = 2;
+    [Header("Config")]
+    [SerializeField] WaveSpawnerConfig tameConfig;
+    [SerializeField] WaveSpawnerConfig oppressingConfig;
 
-    [Header("Exploding Zombies")]
-    [SerializeField] int explodingStartWave = 6;
-    [SerializeField] int explodingPerWave = 1;
-
-    [Header("Food Zombies")]
-    [SerializeField] int foodZomStartWave = 4;
-    [SerializeField] int foodZomPerWave = 1;
-
-    [Header("Pacing")]
-    [SerializeField] float spawnInterval = 1.5f;
-    [SerializeField] int maxAlive = 8;
+    WaveSpawnerConfig ActiveConfig =>
+        GameSettings.Difficulty == WaveDifficulty.Oppressing ? oppressingConfig : tameConfig;
 
     public int CurrentWave { get; private set; }
     public bool WaveActive { get; private set; }
@@ -51,7 +42,7 @@ public class WaveSpawner : MonoBehaviour
         WaveActive = true;
         BuildSpawnQueue(wave);
 
-        Debug.Log($"Wave {wave}: {NormalCount(wave)} normal, {ExplodingCount(wave)} exploding, {FoodZomCount(wave)} food");
+        Debug.Log($"Wave {wave}: {ActiveConfig.NormalCount(wave)} normal, {ActiveConfig.ExplodingCount(wave)} exploding, {ActiveConfig.FoodZomCount(wave)} food");
         OnWaveStarted?.Invoke(wave);
         spawnRoutine = StartCoroutine(SpawnLoop());
     }
@@ -75,22 +66,13 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    // ---- Wave math ----
-
-    int NormalCount(int wave) => startNormalCount + normalPerWave * (wave - 1);
-
-    int ExplodingCount(int wave) =>
-        wave < explodingStartWave ? 0 : explodingPerWave * (wave - explodingStartWave + 1);
-
-    int FoodZomCount(int wave) =>
-        wave < foodZomStartWave ? 0 : foodZomPerWave * (wave - foodZomStartWave + 1);
-
     void BuildSpawnQueue(int wave)
     {
+        WaveSpawnerConfig cfg = ActiveConfig;
         spawnQueue.Clear();
-        for (int i = 0; i < NormalCount(wave); i++) spawnQueue.Add(normalZombiePrefab);
-        for (int i = 0; i < ExplodingCount(wave); i++) spawnQueue.Add(explodingZombiePrefab);
-        for (int i = 0; i < FoodZomCount(wave); i++) spawnQueue.Add(foodZombiePrefab);
+        for (int i = 0; i < cfg.NormalCount(wave); i++) spawnQueue.Add(normalZombiePrefab);
+        for (int i = 0; i < cfg.ExplodingCount(wave); i++) spawnQueue.Add(explodingZombiePrefab);
+        for (int i = 0; i < cfg.FoodZomCount(wave); i++) spawnQueue.Add(foodZombiePrefab);
 
         // Shuffle so exploders are mixed in
         for (int i = spawnQueue.Count - 1; i > 0; i--)
@@ -102,9 +84,8 @@ public class WaveSpawner : MonoBehaviour
 
     // ---- Spawning ----
 
-    // Each wave zombies come a bit faster (never under 2s apart) and more can be alive at once (12 at most)
-    float CurrentInterval => Mathf.Max(2f, spawnInterval - 0.4f * (CurrentWave - 1));
-    int CurrentMaxAlive => Mathf.Min(12, maxAlive + (CurrentWave - 1));
+    float CurrentInterval => ActiveConfig.SpawnIntervalForWave(CurrentWave);
+    int CurrentMaxAlive => ActiveConfig.MaxAliveForWave(CurrentWave);
 
     IEnumerator SpawnLoop()
     {

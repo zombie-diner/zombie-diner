@@ -19,6 +19,10 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] private Button flashOnButton;
     [SerializeField] private GameObject flashOffChosen;
     [SerializeField] private GameObject flashOnChosen;
+    [SerializeField] private Button tameButton;
+    [SerializeField] private Button oppressingButton;
+    [SerializeField] private GameObject tameChosen;
+    [SerializeField] private GameObject oppressingChosen;
     [SerializeField] private Button backButton;
     [SerializeField] private MenuController menu;
 
@@ -39,6 +43,8 @@ public class SettingsMenu : MonoBehaviour
         musicSlider.onValueChanged.AddListener(GameSettings.SetMusicVolume);
         flashOffButton.onClick.AddListener(() => GameSettings.SetFlashingLights(false));
         flashOnButton.onClick.AddListener(() => GameSettings.SetFlashingLights(true));
+        tameButton.onClick.AddListener(() => GameSettings.SetDifficulty(WaveDifficulty.Tame));
+        oppressingButton.onClick.AddListener(() => GameSettings.SetDifficulty(WaveDifficulty.Oppressing));
         backButton.onClick.AddListener(menu.CloseSettings);
     }
 
@@ -72,5 +78,7 @@ public class SettingsMenu : MonoBehaviour
         musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
         flashOffChosen.SetActive(!GameSettings.FlashingLights);
         flashOnChosen.SetActive(GameSettings.FlashingLights);
+        tameChosen.SetActive(GameSettings.Difficulty == WaveDifficulty.Tame);
+        oppressingChosen.SetActive(GameSettings.Difficulty == WaveDifficulty.Oppressing);
     }
 }

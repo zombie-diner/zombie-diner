@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85713dca60f77d4e8a2ab610fc380292, type: 3}
+  m_Name: WaveSpawnerConfig_Tame
+  m_EditorClassIdentifier: Assembly-CSharp::WaveSpawnerConfig
+  startNormalCount: 4
+  normalPerWave: 2
+  explodingStartWave: 5
+  explodingPerWave: 1
+  foodZomStartWave: 3
+  foodZomPerWave: 1
+  spawnInterval: 6
+  intervalReductionPerWave: 0.4
+  minSpawnInterval: 2
+  maxAlive: 2
+  maxAlivePerWave: 1
+  maxAliveCap: 12
