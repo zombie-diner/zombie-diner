@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: BrattyVampire_EffortMeleeSmall
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: 9cc8f5da00bc12b16b23e3ba63e09b1a, type: 3}
+  - {fileID: 8300000, guid: c07e1d0fddb4db5ee9a784fbfbb19e6d, type: 3}
+  - {fileID: 8300000, guid: 9ef6f79a8ba3396aeba31fa5c36eb54c, type: 3}
+  - {fileID: 8300000, guid: 979d9069af77079a0a8838a7a4be2f16, type: 3}
+  - {fileID: 8300000, guid: c1438e9bc7b4d0395b319a5f1fe17f30, type: 3}
+  - {fileID: 8300000, guid: 742874bf8f068e20bafe16fb02e6ad40, type: 3}
+  playChance: 0.45
+  minInterval: 4

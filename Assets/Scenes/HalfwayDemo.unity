@@ -43628,6 +43628,7 @@ GameObject:
   - component: {fileID: 1474443176}
   - component: {fileID: 1474443178}
   - component: {fileID: 1474443179}
+  - component: {fileID: 1474443180}
   m_Layer: 0
   m_Name: TestPlayer
   m_TagString: Player
@@ -43771,8 +43772,6 @@ MonoBehaviour:
   dashDuration: 0.18
   dashCooldown: 0.65
   dashTrail: {fileID: 1422984582}
-  dashSounds: {fileID: 11400000, guid: 95a5f69ebb99ce274a60fdd84e7fc49e, type: 2}
-  dashSoundVolume: 0.6
   leftStepSounds: {fileID: 11400000, guid: 02fdfb8bf19d56188a76a8dfe8f387b6, type: 2}
   rightStepSounds: {fileID: 11400000, guid: 52631afd9a319b7a79b6507fae9c3ca4, type: 2}
   stepDistance: 1.6
@@ -43818,11 +43817,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   gameManager: {fileID: 323230619}
   hurtVignette: {fileID: 1474443176}
-  lightHurtSounds: {fileID: 11400000, guid: 4aa46d914dd22f59bacb563a9dc11b9c, type: 2}
-  heavyHurtSounds: {fileID: 11400000, guid: 78daa5bfccfcd2f829140a9d9f188a8a, type: 2}
-  heavyHitThreshold: 20
-  deathSounds: {fileID: 11400000, guid: a183e00541dd02a68a9f80d1519de53f, type: 2}
-  voiceVolume: 0.65
 --- !u!114 &1474443174
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43940,6 +43934,25 @@ MonoBehaviour:
   interactRange: 2
   interactConeAngle: 140
   aimBias: 1.2
+--- !u!114 &1474443180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1474443164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f693264e98ebeb07eb803325e752cfe4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVoice
+  voiceSfx: {fileID: 11400000, guid: 26c59bd2448f8a278b866a1e25f70b1d, type: 2}
+  playerMovement: {fileID: 1474443171}
+  playerHealth: {fileID: 1474443173}
+  gameManager: {fileID: 323230619}
+  dashVolume: 0.6
+  voiceVolume: 0.65
+  heavyHitThreshold: 20
 --- !u!4 &1475563747 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 204950017568414750, guid: c25a8b835657900f983f72f174a9cbbe, type: 3}
