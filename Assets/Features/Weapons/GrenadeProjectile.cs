@@ -16,6 +16,8 @@ public sealed class GrenadeProjectile : MonoBehaviour
     private GameObject owner;
     private AudioClip blastSound;
 
+    public event System.Action<Vector3> Exploded;
+
     public void Launch(Vector3 impact, float duration, float blastRadius, float hitDamage, GameObject shooter, AudioClip sound)
     {
         start = transform.position;
@@ -51,6 +53,7 @@ public sealed class GrenadeProjectile : MonoBehaviour
         }
 
         SoundManager.Instance.PlayAt(blastSound, destination, SoundChannel.Sfx, 0.65f);
+        Exploded?.Invoke(destination);
         var damaged = new HashSet<IDamageable>();
         foreach (Collider collider in Physics.OverlapSphere(destination, radius,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

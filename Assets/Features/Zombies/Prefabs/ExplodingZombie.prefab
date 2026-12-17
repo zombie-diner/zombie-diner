@@ -147,7 +147,7 @@ MonoBehaviour:
   zombie: {fileID: -1485532454672977584}
   bodyRenderers:
   - {fileID: 8482878821361178637}
-  explosionEffect: {fileID: 2347001352138431708, guid: a9ca8348fb035dda99c0b518615741a1, type: 3}
+  explosionEffect: {fileID: 1237870669895136310, guid: 960d5c25a2b942f4a9e1c14877178d06, type: 3}
   fusePulseColor: {r: 2.8, g: 0.55, b: 0.35, a: 1}
   fusePulseSpeed: 8
   fuseScaleMultiplier: 1.12
