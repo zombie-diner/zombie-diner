@@ -32,7 +32,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int maxFailedOrders = 3;
 
     [Header("Audio")]
-    [SerializeField] private AudioSource sfxSource; // need this to make wave sound a global sound
     [SerializeField] private AudioClip waveStartSound;
     [SerializeField] private float waveStartVolume = 0.7f;
     [SerializeField] private AudioClip waveClearSound;
@@ -128,8 +127,7 @@ public class GameManager : MonoBehaviour
         waveSpawner.StartWave(wave);
         orderManager.StartWave(wave);
         uiManager.UpdateWave($"Wave {wave}");
-        if (waveStartSound != null)
-            sfxSource.PlayOneShot(waveStartSound, waveStartVolume);
+        SoundManager.Instance.Play(waveStartSound, SoundChannel.Sfx, waveStartVolume);
 
         OnWaveStart?.Invoke(wave);
     }
@@ -149,14 +147,8 @@ public class GameManager : MonoBehaviour
 
         // Every order for this wave is finished: clear the zombies and take a break
         waveSpawner.StopWave(clearZombies: true);
-        if (waveClearSound != null)
-            sfxSource.PlayOneShot(waveClearSound, waveClearVolume);
+        SoundManager.Instance.Play(waveClearSound, SoundChannel.Sfx, waveClearVolume);
         BeginIntermission(intermissionTime);
-    }
-
-    public void PlaySfx(AudioClip clip, float volume = 1f)
-    {
-        if (clip != null) sfxSource.PlayOneShot(clip, volume);
     }
 
     // ---- Orders & money ----

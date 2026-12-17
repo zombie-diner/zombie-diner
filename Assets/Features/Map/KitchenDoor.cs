@@ -47,8 +47,8 @@ public class KitchenDoor : MonoBehaviour
 
     private void Open(int wave)
     {
-        if (target < 1f && openSound != null)
-            AudioSource.PlayClipAtPoint(openSound, transform.position, soundVolume);
+        if (target < 1f)
+            SoundManager.Instance.PlayAt(openSound, transform.position, SoundChannel.Sfx, soundVolume);
         target = 1f;
     }
 
@@ -56,8 +56,8 @@ public class KitchenDoor : MonoBehaviour
 
     private void CloseNow()
     {
-        if (target > 0f && closeSound != null)
-            AudioSource.PlayClipAtPoint(closeSound, transform.position, soundVolume);
+        if (target > 0f)
+            SoundManager.Instance.PlayAt(closeSound, transform.position, SoundChannel.Sfx, soundVolume);
         target = 0f;
     }
 

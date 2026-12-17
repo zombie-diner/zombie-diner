@@ -49,10 +49,4 @@ public class SfxPool : ScriptableObject
         lastPlayTime = Time.time;
         return clips[index];
     }
-
-    public void Play(GameManager gameManager, float volume = 1f)
-    {
-        AudioClip clip = Next();
-        if (clip != null) gameManager.PlaySfx(clip, volume);
-    }
 }

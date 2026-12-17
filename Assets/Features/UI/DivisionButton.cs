@@ -62,7 +62,7 @@ public class DivisionButton : MonoBehaviour,
     public void OnPointerEnter(PointerEventData eventData)
     {
         UseSelectionHighlight = false;
-        if (!isHovered) GameManager.Instance.PlaySfx(selectSound, soundVolume);
+        if (!isHovered) SoundManager.Instance.Play(selectSound, SoundChannel.Sfx, soundVolume);
         isHovered = true;
     }
 
@@ -72,7 +72,7 @@ public class DivisionButton : MonoBehaviour,
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        GameManager.Instance.PlaySfx(enterSound, soundVolume);
+        SoundManager.Instance.Play(enterSound, SoundChannel.Sfx, soundVolume);
     }
 
     public void OnSelect(BaseEventData eventData)
@@ -80,7 +80,7 @@ public class DivisionButton : MonoBehaviour,
         if (eventData is AxisEventData)
             UseSelectionHighlight = true;
         if (!isSelected && UseSelectionHighlight && Time.unscaledTime > enabledTime)
-            GameManager.Instance.PlaySfx(selectSound, soundVolume);
+            SoundManager.Instance.Play(selectSound, SoundChannel.Sfx, soundVolume);
         isSelected = true;
     }
 
@@ -89,7 +89,7 @@ public class DivisionButton : MonoBehaviour,
 
     public void OnSubmit(BaseEventData eventData)
     {
-        GameManager.Instance.PlaySfx(enterSound, soundVolume);
+        SoundManager.Instance.Play(enterSound, SoundChannel.Sfx, soundVolume);
     }
 
     private void ApplyVisual(float t)

@@ -138,7 +138,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
         if (target.TryGetComponent<IDamageable>(out var damageable))
         {
             damageable.TakeDamage(attackDamage, gameObject);
-            if (attackSound != null) AudioSource.PlayClipAtPoint(attackSound, transform.position, 0.45f);
+            SoundManager.Instance.PlayAt(attackSound, transform.position, SoundChannel.Enemy, 0.45f);
         }
     }
 
@@ -169,9 +169,9 @@ public class ZombieAI : MonoBehaviour, IDamageable
         {
             Damaged?.Invoke();
 
-            if (hurtSound != null && Time.time >= nextHurtSoundTime)
+            if (Time.time >= nextHurtSoundTime)
             {
-                AudioSource.PlayClipAtPoint(hurtSound, transform.position, 0.45f);
+                SoundManager.Instance.PlayAt(hurtSound, transform.position, SoundChannel.Enemy, 0.45f);
                 nextHurtSoundTime = Time.time + 0.15f;
             }
         }
@@ -188,7 +188,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
         agent.isStopped = true;
         agent.enabled = false;
 
-        if (deathSound != null) AudioSource.PlayClipAtPoint(deathSound, transform.position, 0.4f);
+        SoundManager.Instance.PlayAt(deathSound, transform.position, SoundChannel.Enemy, 0.4f);
         Died?.Invoke();
         ZombieDied?.Invoke(this);
         Destroy(gameObject, deathDestroyDelay);

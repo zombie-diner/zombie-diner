@@ -32,15 +32,14 @@ public class ChoppingBoardAudio : MonoBehaviour
 
         if (food == null || food.IsChopped) return;
 
-        if (food.ChopProgress > lastProgress && chopSounds != null)
-            chopSounds.Play(GameManager.Instance, volume);
+        if (food.ChopProgress > lastProgress)
+            SoundManager.Instance.Play(chopSounds, SoundChannel.Sfx, volume);
 
         lastProgress = food.ChopProgress;
     }
 
     private void PlayFinish()
     {
-        if (finishSound != null)
-            finishSound.Play(GameManager.Instance, volume);
+        SoundManager.Instance.Play(finishSound, SoundChannel.Sfx, volume);
     }
 }

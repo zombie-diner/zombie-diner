@@ -52,7 +52,7 @@ public class GameOverScreen : MonoBehaviour
             $"Orders served: {game.OrdersServed}\n" +
             $"Money: ${game.Money}";
         panel.SetActive(true);
-        game.PlaySfx(gameOverSound, gameOverVolume);
+        SoundManager.Instance.Play(gameOverSound, SoundChannel.Sfx, gameOverVolume);
 
         // So a controller can press the button right away
         EventSystem.current.SetSelectedGameObject(restartButton.gameObject);

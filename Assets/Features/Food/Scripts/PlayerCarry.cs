@@ -38,7 +38,7 @@ public class PlayerCarry : MonoBehaviour
 
         item.PickUp(mount);
         Held = item;
-        GameManager.Instance.PlaySfx(pickupSound, pickupVolume);
+        SoundManager.Instance.Play(pickupSound, SoundChannel.Sfx, pickupVolume);
         OnInteractAction?.Invoke();
     }
 

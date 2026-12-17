@@ -52,7 +52,7 @@ public class ExplosionZombie : ZombieAI
             fuseLit = true;
             fuseEndTime = Time.time + fuseTime;
             agent.speed = moveSpeed * fuseSpeedMultiplier;
-            if (fuseSound != null) AudioSource.PlayClipAtPoint(fuseSound, transform.position, 0.65f);
+            SoundManager.Instance.PlayAt(fuseSound, transform.position, SoundChannel.Enemy, 0.65f);
         }
         if (fuseLit && Time.time >= fuseEndTime)
         {
@@ -85,7 +85,7 @@ public class ExplosionZombie : ZombieAI
     {
         if (exploded) return;
         exploded = true;
-        if (blastSound != null) AudioSource.PlayClipAtPoint(blastSound, transform.position, 0.65f);
+        SoundManager.Instance.PlayAt(blastSound, transform.position, SoundChannel.Enemy, 0.65f);
         Exploded?.Invoke();
 
         // Hurt each player and zombie in the blast only once, even if they have several colliders

@@ -32,20 +32,18 @@ public class PanAudio : MonoBehaviour
         if (shouldSizzle && !sizzleAudio.isPlaying) sizzleAudio.Play();
         else if (!shouldSizzle && sizzleAudio.isPlaying) sizzleAudio.Stop();
 
-        if (shouldSizzle && !wasSizzling && startCookSounds != null)
-            startCookSounds.Play(GameManager.Instance, actionVolume);
+        if (shouldSizzle && !wasSizzling)
+            SoundManager.Instance.Play(startCookSounds, SoundChannel.Sfx, actionVolume);
         wasSizzling = shouldSizzle;
     }
 
     private void PlayReadySound()
     {
-        if (readySound != null)
-            AudioSource.PlayClipAtPoint(readySound, transform.position, readyVolume);
+        SoundManager.Instance.PlayAt(readySound, transform.position, SoundChannel.Sfx, readyVolume);
     }
 
     private void PlayBurnt()
     {
-        if (burntSound != null)
-            burntSound.Play(GameManager.Instance, actionVolume);
+        SoundManager.Instance.Play(burntSound, SoundChannel.Sfx, actionVolume);
     }
 }

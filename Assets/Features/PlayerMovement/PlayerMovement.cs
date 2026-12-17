@@ -92,7 +92,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 stepDistanceAccum -= stepDistance;
                 SfxPool pool = nextStepLeft ? leftStepSounds : rightStepSounds;
-                if (pool != null) pool.Play(GameManager.Instance, stepVolume);
+                SoundManager.Instance.Play(pool, SoundChannel.Sfx, stepVolume);
                 nextStepLeft = !nextStepLeft;
             }
         }
@@ -153,7 +153,7 @@ public class PlayerMovement : MonoBehaviour
         nextDashTime = Time.time + dashCooldown;
         dashTrail.emitting = true;
 
-        if (dashSounds != null) dashSounds.Play(GameManager.Instance, dashVolume);
+        SoundManager.Instance.Play(dashSounds, SoundChannel.Sfx, dashVolume);
         OnDashed?.Invoke();
     }
 

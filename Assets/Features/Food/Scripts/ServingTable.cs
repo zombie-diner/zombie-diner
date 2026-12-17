@@ -31,7 +31,7 @@ public class ServingTable : TableSlot
         {
             Debug.Log("Served: " + served.recipeName);
             OrderManager.Instance.TryServe(served);
-            if (serveSound != null) AudioSource.PlayClipAtPoint(serveSound, transform.position, 0.65f);
+            SoundManager.Instance.PlayAt(serveSound, transform.position, SoundChannel.Sfx, 0.65f);
             Served?.Invoke(served);
         }
         Destroy(item.gameObject);

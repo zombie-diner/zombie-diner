@@ -102,7 +102,7 @@ public class PlayerShooting : MonoBehaviour
         if (muzzleFlashLight.enabled)
         {
             float remaining = flashEndTime - Time.time;
-            if (remaining <= 0f) muzzleFlashLight.enabled = false;
+            if (!GameSettings.FlashingLights || remaining <= 0f) muzzleFlashLight.enabled = false;
             else muzzleFlashLight.intensity = flashIntensity * (remaining / flashDuration);
         }
         if (playerHealth != null && playerHealth.IsDead) return;
@@ -135,7 +135,7 @@ public class PlayerShooting : MonoBehaviour
     {
         carry.DestroyHeld();
         nextShotTime = Mathf.Max(nextShotTime, Time.time + breakDelay);
-        gunBreakSounds.Play(GameManager.Instance, gunBreakVolume);
+        SoundManager.Instance.Play(gunBreakSounds, SoundChannel.Sfx, gunBreakVolume);
     }
 
     public bool CanTakeGun => carry != null && carry.Held == null;
@@ -190,7 +190,7 @@ public class PlayerShooting : MonoBehaviour
         HideTracers();
 
         AudioClip fireClip = gun.RandomFireSound();
-        if (fireClip != null) GameManager.Instance.PlaySfx(fireClip, fireVolume);
+        SoundManager.Instance.Play(fireClip, SoundChannel.Sfx, fireVolume);
         TriggerMuzzleFlash();
         if (gun.grenadeProjectile != null)
         {
@@ -209,8 +209,8 @@ public class PlayerShooting : MonoBehaviour
                 float angle = Random.Range(-gun.spreadAngle, gun.spreadAngle);
                 FireBullet(gun, Quaternion.Euler(0f, angle, 0f) * aiming.AimDirection, i, ref hitAny, ref killedAny);
             }
-            if (killedAny && killConfirmSounds != null) killConfirmSounds.Play(GameManager.Instance, killConfirmVolume);
-            else if (hitAny && hitConfirmSounds != null) hitConfirmSounds.Play(GameManager.Instance, hitConfirmVolume);
+            if (killedAny) SoundManager.Instance.Play(killConfirmSounds, SoundChannel.Sfx, killConfirmVolume);
+            else if (hitAny) SoundManager.Instance.Play(hitConfirmSounds, SoundChannel.Sfx, hitConfirmVolume);
             hideTracersTime = Time.time + tracerTime;
         }
     }
@@ -275,6 +275,7 @@ public class PlayerShooting : MonoBehaviour
 
     private void TriggerMuzzleFlash()
     {
+        if (!GameSettings.FlashingLights) return;
         muzzleFlashLight.transform.position = MuzzlePosition;
         muzzleFlashLight.intensity = flashIntensity;
         muzzleFlashLight.enabled = true;

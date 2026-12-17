@@ -3,20 +3,17 @@ using UnityEngine;
 public class PlayerVoice : MonoBehaviour
 {
     [SerializeField] private PlayerVoiceSfx voiceSfx;
+    [SerializeField] private PlayerVoiceSfx lumineVoice;
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private Health playerHealth;
-    [SerializeField] private GameManager gameManager;
 
     [Header("Volumes & Thresholds")]
     [SerializeField] private float dashVolume = 0.6f;
     [SerializeField] private float voiceVolume = 0.65f;
     [SerializeField] private float heavyHitThreshold = 20f;
 
-    public PlayerVoiceSfx VoiceSfx
-    {
-        get => voiceSfx;
-        set => voiceSfx = value;
-    }
+    public PlayerVoiceSfx VoiceSfx =>
+        GameSettings.Voice == PlayerVoiceId.Lumine ? lumineVoice : voiceSfx;
 
     private void OnEnable()
     {
@@ -32,17 +29,15 @@ public class PlayerVoice : MonoBehaviour
 
     private void HandleDashed()
     {
-        if (voiceSfx.Dash != null)
-            voiceSfx.Dash.Play(gameManager, dashVolume);
+        SoundManager.Instance.Play(VoiceSfx.Dash, SoundChannel.Voice, dashVolume);
     }
 
     private void HandleHit(float amount, bool isDead)
     {
         SfxPool pool = isDead
-            ? voiceSfx.Death
-            : (amount >= heavyHitThreshold ? voiceSfx.HeavyHurt : voiceSfx.LightHurt);
+            ? VoiceSfx.Death
+            : (amount >= heavyHitThreshold ? VoiceSfx.HeavyHurt : VoiceSfx.LightHurt);
 
-        if (pool != null)
-            pool.Play(gameManager, voiceVolume);
+        SoundManager.Instance.Play(pool, SoundChannel.Voice, voiceVolume);
     }
 }

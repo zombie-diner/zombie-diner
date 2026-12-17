@@ -48,6 +48,6 @@ public abstract class ShopStation : MonoBehaviour, IInteractable
         if (!GameManager.Instance.TrySpend(Price)) return;
 
         Give(player);
-        if (purchaseSound != null) AudioSource.PlayClipAtPoint(purchaseSound, transform.position, 0.65f);
+        SoundManager.Instance.PlayAt(purchaseSound, transform.position, SoundChannel.Sfx, 0.65f);
     }
 }

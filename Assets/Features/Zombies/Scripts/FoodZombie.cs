@@ -50,7 +50,7 @@ public class FoodZombie : ZombieAI
     void Bite()
     {
         NotifyAttacked();
-        if (biteSound != null) AudioSource.PlayClipAtPoint(biteSound, transform.position, 0.45f);
+        SoundManager.Instance.PlayAt(biteSound, transform.position, SoundChannel.Enemy, 0.45f);
         bites++;
         if (bites >= bitesToFinish)
         {

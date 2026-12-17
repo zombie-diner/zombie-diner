@@ -50,7 +50,7 @@ public sealed class GrenadeProjectile : MonoBehaviour
             return;
         }
 
-        if (blastSound != null) AudioSource.PlayClipAtPoint(blastSound, destination, 0.65f);
+        SoundManager.Instance.PlayAt(blastSound, destination, SoundChannel.Sfx, 0.65f);
         var damaged = new HashSet<IDamageable>();
         foreach (Collider collider in Physics.OverlapSphere(destination, radius,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
