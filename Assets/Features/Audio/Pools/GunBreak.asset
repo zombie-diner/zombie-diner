@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cc892ea710b50b80bf17aef47279e20, type: 3}
+  m_Name: GunBreak
+  m_EditorClassIdentifier: Assembly-CSharp::SfxPool
+  clips:
+  - {fileID: 8300000, guid: a14e8c2b7f094d61b83c5e1a9d4f2071, type: 3}
+  - {fileID: 8300000, guid: b25f9d3c801a4e72c94d6f2b0e503182, type: 3}
+  - {fileID: 8300000, guid: c360ae4d912b4f83da5e703c1f614293, type: 3}
+  playChance: 1
+  minInterval: 0

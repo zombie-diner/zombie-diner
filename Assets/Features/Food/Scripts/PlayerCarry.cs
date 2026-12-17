@@ -9,6 +9,10 @@ public class PlayerCarry : MonoBehaviour
     //empty child on the left side where food/plates/pans sit so the right hand can shoot the pistol
     [SerializeField] private Transform foodHoldPoint;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField, Range(0f, 1f)] private float pickupVolume = 0.6f;
+
     public Transform HoldPoint => holdPoint;
     public Transform FoodHoldPoint => foodHoldPoint != null ? foodHoldPoint : holdPoint;
     public Carryable Held { get; private set; }
@@ -34,6 +38,7 @@ public class PlayerCarry : MonoBehaviour
 
         item.PickUp(mount);
         Held = item;
+        GameManager.Instance.PlaySfx(pickupSound, pickupVolume);
         OnInteractAction?.Invoke();
     }
 

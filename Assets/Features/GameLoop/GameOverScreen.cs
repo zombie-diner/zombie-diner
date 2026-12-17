@@ -12,6 +12,10 @@ public class GameOverScreen : MonoBehaviour
     [SerializeField] private TextMeshProUGUI statsText;
     [SerializeField] private Button restartButton;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip gameOverSound;
+    [SerializeField, Range(0f, 1f)] private float gameOverVolume = 0.8f;
+
     private GameManager game;
 
     private void Awake()
@@ -48,6 +52,7 @@ public class GameOverScreen : MonoBehaviour
             $"Orders served: {game.OrdersServed}\n" +
             $"Money: ${game.Money}";
         panel.SetActive(true);
+        game.PlaySfx(gameOverSound, gameOverVolume);
 
         // So a controller can press the button right away
         EventSystem.current.SetSelectedGameObject(restartButton.gameObject);

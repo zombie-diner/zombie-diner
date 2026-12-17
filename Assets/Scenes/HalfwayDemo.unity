@@ -5251,6 +5251,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!1 &220745798
 GameObject:
   m_ObjectHideFlags: 0
@@ -33919,6 +33922,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!4 &1166022772 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2941819135930115160, guid: 206c4484c99cba21cbb3665dcf7d64aa, type: 3}
@@ -41019,6 +41025,9 @@ MonoBehaviour:
   resumeButton: {fileID: 1165956857}
   restartButton: {fileID: 1533666127}
   mainMenuButton: {fileID: 219233663}
+  openSound: {fileID: 8300000, guid: 07a4e281d56f43c7be92b47053a586d7, type: 3}
+  closeSound: {fileID: 8300000, guid: 18b5f392e67044d8cfa3c58164b697e8, type: 3}
+  soundVolume: 0.6
 --- !u!114 &1403595621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41121,6 +41130,8 @@ MonoBehaviour:
   reasonText: {fileID: 27966088}
   statsText: {fileID: 1209997083}
   restartButton: {fileID: 1629380152}
+  gameOverSound: {fileID: 8300000, guid: 8384ffe20473606209947d90fb1520e6, type: 3}
+  gameOverVolume: 0.8
 --- !u!1001 &1403708581
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43799,7 +43810,7 @@ MonoBehaviour:
   shotRadius: 0.1
   tracerTime: 0.05
   breakDelay: 0.5
-  gunBreakSound: {fileID: 0}
+  gunBreakSounds: {fileID: 11400000, guid: d471bf5ea23c4094eb6f814d207253a4, type: 2}
   gunBreakVolume: 0.6
   pistolMount: {fileID: 1247057771}
   muzzleFlashLight: {fileID: 1430253595}
@@ -43824,6 +43835,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   holdPoint: {fileID: 1724492728}
   foodHoldPoint: {fileID: 2130359906}
+  pickupSound: {fileID: 8300000, guid: f693d170c45e42b6ad81a36f429475c6, type: 3}
+  pickupVolume: 0.6
 --- !u!114 &1474443176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45640,6 +45653,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!1001 &1535342393
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48186,6 +48202,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!1001 &1614022178
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48772,6 +48791,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!4 &1629400209 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3962340351112282854, guid: af3b049c556085e4d881fd74fdf1cfb7, type: 3}
@@ -61795,6 +61817,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   idleLeftPadding: 22
   hoverLeftPadding: 32
+  selectSound: {fileID: 8300000, guid: 29c6a4a3f78145e9d0b4d69275c7a8f9, type: 3}
+  enterSound: {fileID: 8300000, guid: 3ad7b5b4089246fae1c5e7a386d8b90a, type: 3}
+  soundVolume: 0.6
 --- !u!4 &1977643659 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3962340351112282854, guid: af3b049c556085e4d881fd74fdf1cfb7, type: 3}

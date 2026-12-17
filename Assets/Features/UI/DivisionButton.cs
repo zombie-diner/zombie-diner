@@ -7,8 +7,8 @@ using TMPro;
 // Animates a left-to-right hover/selection fill and label shift on a menu button.
 public class DivisionButton : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler,
-    IPointerDownHandler, IPointerUpHandler,
-    ISelectHandler, IDeselectHandler, IMoveHandler
+    IPointerDownHandler, IPointerUpHandler, IPointerClickHandler,
+    ISelectHandler, IDeselectHandler, IMoveHandler, ISubmitHandler
 {
     public static bool UseSelectionHighlight { get; set; }
 
@@ -24,10 +24,16 @@ public class DivisionButton : MonoBehaviour,
     [SerializeField] private float idleLeftPadding = 20f;
     [SerializeField] private float hoverLeftPadding = 28f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip selectSound;
+    [SerializeField] private AudioClip enterSound;
+    [SerializeField, Range(0f, 1f)] private float soundVolume = 0.6f;
+
     private bool isHovered;
     private bool isSelected;
     private bool isPressed;
     private float fillAmount;
+    private float enabledTime;
 
     private void OnEnable()
     {
@@ -35,6 +41,7 @@ public class DivisionButton : MonoBehaviour,
         isSelected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
         isPressed = false;
         fillAmount = 0f;
+        enabledTime = Time.unscaledTime;
         ApplyVisual(0f);
     }
 
@@ -52,13 +59,36 @@ public class DivisionButton : MonoBehaviour,
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData) { UseSelectionHighlight = false; isHovered = true; }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        UseSelectionHighlight = false;
+        if (!isHovered) GameManager.Instance.PlaySfx(selectSound, soundVolume);
+        isHovered = true;
+    }
+
     public void OnPointerExit(PointerEventData eventData)  { isHovered = false; isPressed = false; ApplyPressColor(); }
     public void OnPointerDown(PointerEventData eventData)  { isPressed = true; ApplyPressColor(); }
     public void OnPointerUp(PointerEventData eventData)    { isPressed = false; ApplyPressColor(); }
-    public void OnSelect(BaseEventData eventData)          { isSelected = true; }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        GameManager.Instance.PlaySfx(enterSound, soundVolume);
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        if (!isSelected && UseSelectionHighlight && Time.unscaledTime > enabledTime)
+            GameManager.Instance.PlaySfx(selectSound, soundVolume);
+        isSelected = true;
+    }
+
     public void OnDeselect(BaseEventData eventData)        { isSelected = false; isPressed = false; ApplyPressColor(); }
     public void OnMove(AxisEventData eventData)            { UseSelectionHighlight = true; }
+
+    public void OnSubmit(BaseEventData eventData)
+    {
+        GameManager.Instance.PlaySfx(enterSound, soundVolume);
+    }
 
     private void ApplyVisual(float t)
     {

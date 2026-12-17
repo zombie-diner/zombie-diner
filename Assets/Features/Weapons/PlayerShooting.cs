@@ -16,7 +16,7 @@ public class PlayerShooting : MonoBehaviour
     [Header("Out of ammo")]
     [Tooltip("Seconds before the pistol can fire after a gun runs out")]
     [SerializeField, Min(0f)] private float breakDelay = 0.5f;
-    [SerializeField] private AudioClip gunBreakSound;
+    [SerializeField] private SfxPool gunBreakSounds;
     [SerializeField, Range(0f, 1f)] private float gunBreakVolume = 0.6f;
 
     [Header("Gun mount point")]
@@ -127,7 +127,7 @@ public class PlayerShooting : MonoBehaviour
     {
         carry.DestroyHeld();
         nextShotTime = Mathf.Max(nextShotTime, Time.time + breakDelay);
-        if (gunBreakSound != null) GameManager.Instance.PlaySfx(gunBreakSound, gunBreakVolume);
+        gunBreakSounds.Play(GameManager.Instance, gunBreakVolume);
     }
 
     public bool CanTakeGun => carry != null && carry.Held == null;

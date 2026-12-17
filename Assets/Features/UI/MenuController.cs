@@ -19,6 +19,11 @@ public class MenuController : MonoBehaviour
     [SerializeField] private Button restartButton;
     [SerializeField] private Button mainMenuButton;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
+    [SerializeField, Range(0f, 1f)] private float soundVolume = 0.6f;
+
     private bool inStartMenu;
     private bool isPaused;
 
@@ -85,6 +90,7 @@ public class MenuController : MonoBehaviour
 
     public void StartGame()
     {
+        GameManager.Instance.PlaySfx(openSound, soundVolume);
         ShowGameplay();
     }
 
@@ -93,6 +99,7 @@ public class MenuController : MonoBehaviour
         if (inStartMenu) return;
         isPaused = true;
         pauseMenuPanel.SetActive(true);
+        GameManager.Instance.PlaySfx(openSound, soundVolume);
 
         Time.timeScale = 0f;
         GameManager.Instance.SetPlayerControlsEnabled(false);
@@ -102,6 +109,7 @@ public class MenuController : MonoBehaviour
 
     public void ResumeGame()
     {
+        GameManager.Instance.PlaySfx(closeSound, soundVolume);
         ShowGameplay();
     }
 
@@ -117,6 +125,7 @@ public class MenuController : MonoBehaviour
 
     public void QuitGame()
     {
+        GameManager.Instance.PlaySfx(closeSound, soundVolume);
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
