@@ -21,6 +21,10 @@ public class PlayerShooting : MonoBehaviour
 
     [Header("Gun mount point")]
     [SerializeField] private Transform pistolMount;
+     // this controls only where the muzzle flash is
+     // so that the tracer looks right. but it's not used
+     // for the actual shot because we don't like point blank missing
+    [SerializeField] private Transform pistolMuzzle;
 
     [Header("Muzzle Flash")]
     [SerializeField] private Light muzzleFlashLight;
@@ -50,6 +54,10 @@ public class PlayerShooting : MonoBehaviour
     private GunPickup HeldGun => carry != null && carry.Held != null
         ? carry.Held.GetComponent<GunPickup>()
         : null;
+
+    private Vector3 MuzzlePosition => HeldGun != null
+        ? HeldGun.MuzzlePoint.position
+        : pistolMuzzle.position;
 
     public GunData CurrentGun
     {
@@ -186,7 +194,7 @@ public class PlayerShooting : MonoBehaviour
         TriggerMuzzleFlash();
         if (gun.grenadeProjectile != null)
         {
-            Vector3 origin = transform.position;
+            Vector3 origin = MuzzlePosition;
             Vector3 impact = GetGrenadeImpact(gun);
             float duration = Mathf.Max(0.12f, Vector3.Distance(origin, impact) / gun.projectileSpeed);
             GrenadeProjectile projectile = Instantiate(gun.grenadeProjectile, origin, Quaternion.identity);
@@ -223,7 +231,7 @@ public class PlayerShooting : MonoBehaviour
         }
 
         LineRenderer tracer = GetTracer(tracerIndex);
-        tracer.SetPosition(0, origin + direction * 0.6f);
+        tracer.SetPosition(0, MuzzlePosition);
         tracer.SetPosition(1, end);
         tracer.enabled = true;
     }
@@ -267,7 +275,7 @@ public class PlayerShooting : MonoBehaviour
 
     private void TriggerMuzzleFlash()
     {
-        muzzleFlashLight.transform.position = transform.position + aiming.AimDirection * 0.7f + Vector3.up * 0.1f;
+        muzzleFlashLight.transform.position = MuzzlePosition;
         muzzleFlashLight.intensity = flashIntensity;
         muzzleFlashLight.enabled = true;
         flashEndTime = Time.time + flashDuration;

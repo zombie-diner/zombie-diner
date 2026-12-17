@@ -7,12 +7,14 @@ public sealed class GunPickup : MonoBehaviour
     [SerializeField] private Transform modelTransform;
     [SerializeField] private Transform rightGrip;
     [SerializeField] private Transform leftGrip;
+    [SerializeField] private Transform muzzlePoint;
 
     public GunData Gun => gun;
     public int Rounds => rounds;
     public bool IsEmpty => rounds <= 0;
     public Transform RightGrip => rightGrip;
     public Transform LeftGrip => leftGrip;
+    public Transform MuzzlePoint => muzzlePoint;
 
     private int rounds;
     private Carryable carryable;
