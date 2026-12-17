@@ -218,6 +218,7 @@ public class GameManager : MonoBehaviour
 
         State = GameState.GameOver;
         GameOverReason = reason;
+        BestStats.RecordRun(CurrentWave, OrdersServed, Money);
 
         waveSpawner.StopWave();
         orderManager.Stop();

@@ -48,9 +48,9 @@ public class GameOverScreen : MonoBehaviour
     {
         reasonText.text = game.GameOverReason;
         statsText.text =
-            $"Reached wave {game.CurrentWave}\n" +
-            $"Orders served: {game.OrdersServed}\n" +
-            $"Money: ${game.Money}";
+            $"Reached wave {game.CurrentWave} (Best: {BestStats.BestWave})\n" +
+            $"Orders served: {game.OrdersServed} (Best: {BestStats.BestOrdersServed})\n" +
+            $"Money: ${game.Money} (Best: ${BestStats.BestMoney})";
         panel.SetActive(true);
         SoundManager.Instance.Play(gameOverSound, SoundChannel.Music, gameOverVolume);
 
