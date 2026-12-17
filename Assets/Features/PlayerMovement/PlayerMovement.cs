@@ -15,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float dashDuration = 0.12f;
     [SerializeField] private float dashCooldown = 0.65f;
     [SerializeField] private TrailRenderer dashTrail;
+    [SerializeField] private SfxPool dashSounds;
+    [SerializeField, Range(0f, 1f)] private float dashVolume = 0.7f;
 
     [Header("Footsteps")]
     [SerializeField] private SfxPool leftStepSounds;
@@ -154,6 +156,7 @@ public class PlayerMovement : MonoBehaviour
         nextDashTime = Time.time + dashCooldown;
         dashTrail.emitting = true;
 
+        if (dashSounds != null) dashSounds.Play(GameManager.Instance, dashVolume);
         OnDashed?.Invoke();
     }
 

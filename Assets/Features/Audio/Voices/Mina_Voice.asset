@@ -15,4 +15,4 @@ MonoBehaviour:
   dash: {fileID: 11400000, guid: 0bd06e3e97a655f17b0d4a4884e50d39, type: 2}
   lightHurt: {fileID: 11400000, guid: 3ed6c27b52ace544a8242693e6ffe49a, type: 2}
   heavyHurt: {fileID: 11400000, guid: 2df19b2882280b382bb67f22ab645da2, type: 2}
-  death: {fileID: 11400000, guid: fa332872697b1b93a9cc50d434d892ed, type: 2}
+  death: {fileID: 11400000, guid: 66e3ecc43196cf70cbd42e6963b32fb9, type: 2}

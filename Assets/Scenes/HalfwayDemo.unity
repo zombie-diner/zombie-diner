@@ -43772,6 +43772,8 @@ MonoBehaviour:
   dashDuration: 0.18
   dashCooldown: 0.65
   dashTrail: {fileID: 1422984582}
+  dashSounds: {fileID: 11400000, guid: 08e413f579232abd3ba056069aa3584c, type: 2}
+  dashVolume: 0.25
   leftStepSounds: {fileID: 11400000, guid: 02fdfb8bf19d56188a76a8dfe8f387b6, type: 2}
   rightStepSounds: {fileID: 11400000, guid: 52631afd9a319b7a79b6507fae9c3ca4, type: 2}
   stepDistance: 1.6
