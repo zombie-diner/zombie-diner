@@ -80,6 +80,7 @@ public sealed class CoopSession : MonoBehaviour
     private InputAction fireAction, chopAction, interactAction;
     private ushort clientInteractSeq;
     private bool previousRunInBackground;
+    private bool wasHostAddressFocused;
     private bool reopenLobby;
 
     internal static bool HasLivingGuests
@@ -201,6 +202,7 @@ public sealed class CoopSession : MonoBehaviour
         joinButton.onClick.AddListener(Join);
         startMatchButton.onClick.AddListener(menu.StartGame);
         backButton.onClick.AddListener(Back);
+        hostAddress.shouldActivateOnSelect = false;
 
         if (!string.IsNullOrEmpty(nextMenuMessage))
         {
@@ -241,14 +243,43 @@ public sealed class CoopSession : MonoBehaviour
 
     private void Back()
     {
-        if (IsOnline)
+        if (isHost)
+        {
+            if (!menu.InStartMenu)
+            {
+                SendDisconnect();
+                GameManager.Instance.Restart(showStartMenu: true);
+                return;
+            }
+
+            SendDisconnect();
+            for (int i = 0; i < guests.Length; i++)
+                if (guests[i] != null) RemoveGuest(i);
+            pendingRemovedIds.Clear();
+            StopDiscovery();
+            transport?.Dispose();
+            transport = null;
+            isHost = false;
+            SetLobbyControls(showSetup: true, showStartMatch: false);
+            SetStatus("");
+            Select(hostButton);
+            StartClientDiscovery();
+            return;
+        }
+
+        if (clientReady)
         {
             SendDisconnect();
             GameManager.Instance.Restart(showStartMenu: true);
             return;
         }
 
-        if (IsConnecting) FailClient("");
+        if (IsConnecting)
+        {
+            FailClient("");
+            return;
+        }
+
         StopDiscovery();
         SetStatus("");
         coopOptions.SetActive(false);
@@ -404,13 +435,18 @@ public sealed class CoopSession : MonoBehaviour
             OpenLobby();
         }
 
-        if (coopOptions.activeInHierarchy && !hostAddress.isFocused &&
+        if (coopOptions.activeInHierarchy &&
             (Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
              Gamepad.current?.buttonEast.wasPressedThisFrame == true))
         {
-            Back();
+            if (hostAddress.isFocused || wasHostAddressFocused)
+                hostAddress.DeactivateInputField();
+            else
+                Back();
+            wasHostAddressFocused = hostAddress.isFocused;
             return;
         }
+        wasHostAddressFocused = hostAddress.isFocused;
 
         if (isHost)
         {
