@@ -131,10 +131,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZombieVisuals
   zombie: {fileID: -1485532454672977584}
   animator: {fileID: 4944567042992179546}
-  bodyRenderers:
-  - {fileID: 8482878821361178637}
-  hitFlashColor: {r: 2.4, g: 1.4, b: 1.4, a: 1}
-  hitFlashDuration: 0.1
   hitAnimCooldown: 0.35
 --- !u!114 &6859411847929464016
 MonoBehaviour:
@@ -149,7 +145,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionZombieVisuals
   zombie: {fileID: -1485532454672977584}
-  visuals: {fileID: 8546186888130497491}
+  bodyRenderers:
+  - {fileID: 8482878821361178637}
   explosionEffect: {fileID: 2347001352138431708, guid: a9ca8348fb035dda99c0b518615741a1, type: 3}
   fusePulseColor: {r: 2.8, g: 0.55, b: 0.35, a: 1}
   fusePulseSpeed: 8

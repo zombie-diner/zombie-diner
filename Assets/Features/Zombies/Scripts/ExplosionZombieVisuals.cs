@@ -3,7 +3,7 @@ using UnityEngine;
 public class ExplosionZombieVisuals : MonoBehaviour
 {
     [SerializeField] private ExplosionZombie zombie;
-    [SerializeField] private ZombieVisuals visuals;
+    [SerializeField] private Renderer[] bodyRenderers;
     [SerializeField] private GameObject explosionEffect;
 
     [Header("Fuse Pulse")]
@@ -11,10 +11,14 @@ public class ExplosionZombieVisuals : MonoBehaviour
     [SerializeField] private float fusePulseSpeed = 8f;
     [SerializeField] private float fuseScaleMultiplier = 1.12f;
 
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+    private MaterialPropertyBlock propertyBlock;
     private Vector3 baseScale;
 
     private void Awake()
     {
+        propertyBlock = new MaterialPropertyBlock();
         baseScale = transform.localScale;
     }
 
@@ -33,8 +37,17 @@ public class ExplosionZombieVisuals : MonoBehaviour
         if (zombie.IsDead || !zombie.IsFuseLit) return;
 
         float t = Mathf.PingPong(Time.time * fusePulseSpeed, 1f);
-        visuals.SetTint(Color.Lerp(Color.white, fusePulseColor, t));
+        SetTint(Color.Lerp(Color.white, fusePulseColor, t));
         transform.localScale = baseScale * Mathf.Lerp(1f, fuseScaleMultiplier, t);
+    }
+
+    private void SetTint(Color color)
+    {
+        propertyBlock.SetColor(BaseColorId, color);
+        for (int i = 0; i < bodyRenderers.Length; i++)
+        {
+            bodyRenderers[i].SetPropertyBlock(propertyBlock);
+        }
     }
 
     private void HandleExploded()
