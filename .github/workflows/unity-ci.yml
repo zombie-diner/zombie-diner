@@ -1,0 +1,111 @@
+name: Unity CI
+
+on:
+  push:
+    branches: [main, codex/coop]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/unity-ci.yml'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unity-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, Linux, X64, unity-ci]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - platform: linux
+            target: Linux64
+            flag: -buildLinux64Player
+            output: Build/linux/ZombieDiner.x86_64
+            zip: ZombieDiner-Linux-x64.zip
+          - platform: windows
+            target: Win64
+            flag: -buildWindows64Player
+            output: Build/windows/ZombieDiner.exe
+            zip: ZombieDiner-Windows-x64.zip
+          - platform: macos
+            target: OSXUniversal
+            flag: -buildOSXUniversalPlayer
+            output: Build/macos/ZombieDiner.app
+            zip: ZombieDiner-macOS.zip
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          # Keep Unity's Library/ warm between runs on the self-hosted runner
+          clean: false
+
+      - name: Build ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          DIST_DIR="$GITHUB_WORKSPACE/Build/dist-${{ github.run_id }}"
+          rm -rf "$GITHUB_WORKSPACE/Build/${{ matrix.platform }}"
+          mkdir -p "$GITHUB_WORKSPACE/Build/${{ matrix.platform }}" "$DIST_DIR"
+
+          CMD=(unity-editor -batchmode -nographics -quit
+            -projectPath "$GITHUB_WORKSPACE"
+            -buildTarget "${{ matrix.target }}"
+            "${{ matrix.flag }}" "$GITHUB_WORKSPACE/${{ matrix.output }}"
+            -logFile -)
+
+          if command -v xvfb-run >/dev/null 2>&1; then
+            xvfb-run -a "${CMD[@]}"
+          else
+            "${CMD[@]}"
+          fi
+
+          test -e "$GITHUB_WORKSPACE/${{ matrix.output }}"
+          (cd "$GITHUB_WORKSPACE/Build/${{ matrix.platform }}" && zip -ry "$DIST_DIR/${{ matrix.zip }}" .)
+
+  publish:
+    needs: build
+    if: ${{ (needs.build.result == 'success' || needs.build.result == 'failure') && !cancelled() }}
+    runs-on: [self-hosted, Linux, X64, unity-ci]
+
+    steps:
+      - name: Check for built zips
+        id: check
+        run: |
+          shopt -s nullglob
+          DIST_DIR="$GITHUB_WORKSPACE/Build/dist-${{ github.run_id }}"
+          zips=("$DIST_DIR"/*.zip)
+          echo "dist_dir=$DIST_DIR" >> "$GITHUB_OUTPUT"
+          echo "has_files=$([ ${#zips[@]} -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Determine release tag
+        id: release_meta
+        if: steps.check.outputs.has_files == 'true'
+        run: |
+          SAFE_BRANCH=$(echo "${{ github.ref_name }}" | tr '/ ' '--')
+          echo "tag=latest-${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        if: steps.check.outputs.has_files == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: Latest (${{ github.ref_name }})
+          body: |
+            Automated rolling build from `${{ github.ref_name }}` (`${{ github.sha }}`).
+          prerelease: ${{ github.ref_name != 'main' }}
+          make_latest: ${{ github.ref_name == 'main' }}
+          files: ${{ steps.check.outputs.dist_dir }}/*.zip
+
+      - name: Clean up run zips
+        if: always()
+        run: rm -rf "$GITHUB_WORKSPACE/Build/dist-${{ github.run_id }}"
