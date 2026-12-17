@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1019268678591670754}
   - component: {fileID: 1052665296146260032}
   - component: {fileID: 6013443669787219165}
+  - component: {fileID: 4821015605706144838}
   m_Layer: 0
   m_Name: FoodZombie
   m_TagString: Untagged
@@ -101,9 +102,30 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 7fd57bef2beb4d65b785b67d675b43c0, type: 3}
   hurtSound: {fileID: 8300000, guid: 773e4f5c680c4500819f64053ba5cb5f, type: 3}
   deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
+  hitCollider: {fileID: 1019268678591670754}
+  deathDestroyDelay: 1.8
   bitesToFinish: 4
   attackPlayersWhenNoFood: 1
   biteSound: {fileID: 8300000, guid: d4af25db3b884dd195956547668602d3, type: 3}
+--- !u!114 &4821015605706144838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100051642356186307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ed2c69a7dffbaf14a80d2c268fb3fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieVisuals
+  zombie: {fileID: 6013443669787219165}
+  animator: {fileID: 2583110311594755693}
+  bodyRenderers:
+  - {fileID: 9158079570827875233}
+  hitFlashColor: {r: 2.4, g: 1.4, b: 1.4, a: 1}
+  hitFlashDuration: 0.1
+  hitAnimCooldown: 0.35
 --- !u!1001 &8265117474685565948
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -168,13 +190,27 @@ PrefabInstance:
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: d01c68e69a8362c65b3fa50d6047f375, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 4f3916ad791d9b5be828caaff62a2379, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d01c68e69a8362c65b3fa50d6047f375, type: 3}
+--- !u!95 &2583110311594755693 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: d01c68e69a8362c65b3fa50d6047f375, type: 3}
+  m_PrefabInstance: {fileID: 8265117474685565948}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8446819895068122135 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d01c68e69a8362c65b3fa50d6047f375, type: 3}
+  m_PrefabInstance: {fileID: 8265117474685565948}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &9158079570827875233 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 985039636553574493, guid: d01c68e69a8362c65b3fa50d6047f375, type: 3}
   m_PrefabInstance: {fileID: 8265117474685565948}
   m_PrefabAsset: {fileID: 0}

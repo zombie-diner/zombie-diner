@@ -26,24 +26,20 @@ public class ExplosionZombie : ZombieAI
     [Tooltip("If checked, shooting it dead also sets it off")]
     public bool explodeOnDeath = true;
 
-    [Tooltip("Optional particle effect or sound object spawned at the blast")]
-    public GameObject explosionEffect;
     [SerializeField] private AudioClip fuseSound;
     [SerializeField] private AudioClip blastSound;
+
+    public bool IsFuseLit => fuseLit;
+    public event System.Action Exploded;
 
     private bool fuseLit;
     private float fuseEndTime;
     private bool exploded;
-    private Renderer rend;
-    private Color baseColor;
 
     protected override void Awake()
     {
         base.Awake();
         agent.stoppingDistance = 0f;
-        //look at
-        rend = GetComponentInChildren<Renderer>();
-        if (rend != null) baseColor = rend.material.color;
     }
 
     protected override void Update() 
@@ -58,29 +54,15 @@ public class ExplosionZombie : ZombieAI
             agent.speed = moveSpeed * fuseSpeedMultiplier;
             if (fuseSound != null) AudioSource.PlayClipAtPoint(fuseSound, transform.position, 0.65f);
         }
-        if (fuseLit)
+        if (fuseLit && Time.time >= fuseEndTime)
         {
-            Blink();
-
-            if (Time.time >= fuseEndTime)
-            {
-                Explode();
-                Die();
-            }
+            Explode();
+            Die();
         }
     }
 
     protected override void Attack()
     {
-    }
-
-    // Flash between the normal color and red so players can see it's about to blow
-    void Blink()
-    {
-        if (rend == null) return;
-
-        float t = Mathf.PingPong(Time.time * 8f, 1f);
-        rend.material.color = Color.Lerp(baseColor, Color.red, t);
     }
 
     protected override void Die()
@@ -93,6 +75,10 @@ public class ExplosionZombie : ZombieAI
             Explode();
         }
         base.Die();
+        if (exploded)
+        {
+            Destroy(gameObject);
+        }
     }
 
     void Explode()
@@ -100,12 +86,7 @@ public class ExplosionZombie : ZombieAI
         if (exploded) return;
         exploded = true;
         if (blastSound != null) AudioSource.PlayClipAtPoint(blastSound, transform.position, 0.65f);
-
-        if (explosionEffect != null)
-        {
-            GameObject effect = Instantiate(explosionEffect, transform.position, Quaternion.identity);
-            Destroy(effect, 5f);
-        }
+        Exploded?.Invoke();
 
         // Hurt each player and zombie in the blast only once, even if they have several colliders
         HashSet<Transform> hitPlayers = new HashSet<Transform>();

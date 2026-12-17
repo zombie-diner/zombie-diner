@@ -23,9 +23,17 @@ public class ZombieAI : MonoBehaviour, IDamageable
     [SerializeField] private AudioClip hurtSound;
     [SerializeField] private AudioClip deathSound;
 
+    [Header("Death")]
+    [SerializeField] private Collider hitCollider;
+    [SerializeField] private float deathDestroyDelay = 1.8f;
+
     //new: lets a future wave manager know how many zombies are alive and when one dies
     public static int AliveCount { get; private set; }
     public static event System.Action<ZombieAI> ZombieDied;
+
+    public event System.Action Attacked;
+    public event System.Action Damaged;
+    public event System.Action Died;
 
     protected NavMeshAgent agent; //new protected
     protected Transform target; //new protected
@@ -38,6 +46,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
     protected bool isDead;
 
     public bool IsDead => isDead;
+    public float CurrentSpeed => agent.enabled ? agent.velocity.magnitude : 0f;
     public void TakeDamage(float amount, GameObject source) => TakeDamage(amount);
 
     protected virtual void Awake() //new protected virtual
@@ -54,7 +63,7 @@ public class ZombieAI : MonoBehaviour, IDamageable
     //new
     protected virtual void OnDestroy()
     {
-        AliveCount--;
+        if (!isDead) AliveCount--;
     }
 
     protected virtual void Update() //new protected virtual
@@ -125,11 +134,17 @@ public class ZombieAI : MonoBehaviour, IDamageable
 
     protected virtual void Attack() //new protected virtual
     {
+        NotifyAttacked();
         if (target.TryGetComponent<IDamageable>(out var damageable))
         {
             damageable.TakeDamage(attackDamage, gameObject);
             if (attackSound != null) AudioSource.PlayClipAtPoint(attackSound, transform.position, 0.45f);
         }
+    }
+
+    protected void NotifyAttacked()
+    {
+        Attacked?.Invoke();
     }
 
     //new: the ONE place zombies hurt a player. Zombie types call this too, so when the
@@ -150,10 +165,15 @@ public class ZombieAI : MonoBehaviour, IDamageable
         {
             Die();
         }
-        else if (amount > 0f && hurtSound != null && Time.time >= nextHurtSoundTime)
+        else if (amount > 0f)
         {
-            AudioSource.PlayClipAtPoint(hurtSound, transform.position, 0.45f);
-            nextHurtSoundTime = Time.time + 0.15f;
+            Damaged?.Invoke();
+
+            if (hurtSound != null && Time.time >= nextHurtSoundTime)
+            {
+                AudioSource.PlayClipAtPoint(hurtSound, transform.position, 0.45f);
+                nextHurtSoundTime = Time.time + 0.15f;
+            }
         }
     }
 
@@ -163,9 +183,15 @@ public class ZombieAI : MonoBehaviour, IDamageable
         if (isDead) return;
 
         isDead = true;
+        AliveCount--;
+        hitCollider.enabled = false;
+        agent.isStopped = true;
+        agent.enabled = false;
+
         if (deathSound != null) AudioSource.PlayClipAtPoint(deathSound, transform.position, 0.4f);
+        Died?.Invoke();
         ZombieDied?.Invoke(this);
-        Destroy(gameObject);
+        Destroy(gameObject, deathDestroyDelay);
     }
 
     //new: tables and counters aren't walkable, so aim for the closest walkable spot

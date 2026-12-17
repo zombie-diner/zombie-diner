@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 3804986624944985355}
   - component: {fileID: 3859514874423969962}
   - component: {fileID: -1485532454672977584}
+  - component: {fileID: 8546186888130497491}
+  - component: {fileID: 6859411847929464016}
   m_Layer: 0
   m_Name: ExplodingZombie
   m_TagString: Untagged
@@ -101,6 +103,8 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 7fd57bef2beb4d65b785b67d675b43c0, type: 3}
   hurtSound: {fileID: 8300000, guid: 773e4f5c680c4500819f64053ba5cb5f, type: 3}
   deathSound: {fileID: 8300000, guid: f43f9328143843ab81a3b0c81354ecfb, type: 3}
+  hitCollider: {fileID: 3804986624944985355}
+  deathDestroyDelay: 1.8
   triggerRadius: 3
   fuseTime: 1.2
   fuseSpeedMultiplier: 1.5
@@ -111,9 +115,45 @@ MonoBehaviour:
     m_Bits: 4294967295
   damagesZombies: 1
   explodeOnDeath: 1
-  explosionEffect: {fileID: 0}
   fuseSound: {fileID: 8300000, guid: 63c7005f78d14feaa02126bd40f01f0c, type: 3}
   blastSound: {fileID: 8300000, guid: bba85873319c4a778f8de735bffed0b7, type: 3}
+--- !u!114 &8546186888130497491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1643383582622799606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ed2c69a7dffbaf14a80d2c268fb3fc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieVisuals
+  zombie: {fileID: -1485532454672977584}
+  animator: {fileID: 4944567042992179546}
+  bodyRenderers:
+  - {fileID: 8482878821361178637}
+  hitFlashColor: {r: 2.4, g: 1.4, b: 1.4, a: 1}
+  hitFlashDuration: 0.1
+  hitAnimCooldown: 0.35
+--- !u!114 &6859411847929464016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1643383582622799606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a8470b49aef48197897d78db241f58d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExplosionZombieVisuals
+  zombie: {fileID: -1485532454672977584}
+  visuals: {fileID: 8546186888130497491}
+  explosionEffect: {fileID: 2347001352138431708, guid: a9ca8348fb035dda99c0b518615741a1, type: 3}
+  fusePulseColor: {r: 2.8, g: 0.55, b: 0.35, a: 1}
+  fusePulseSpeed: 8
+  fuseScaleMultiplier: 1.12
 --- !u!1001 &1581946744749929675
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -166,6 +206,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 54959ef016bc752558f5595557e86a9f, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 20abc79d96496597285d62745ee6e393, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 54959ef016bc752558f5595557e86a9f, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -174,5 +222,15 @@ PrefabInstance:
 --- !u!4 &1332657930337178400 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 54959ef016bc752558f5595557e86a9f, type: 3}
+  m_PrefabInstance: {fileID: 1581946744749929675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4944567042992179546 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 54959ef016bc752558f5595557e86a9f, type: 3}
+  m_PrefabInstance: {fileID: 1581946744749929675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8482878821361178637 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6939213006707190982, guid: 54959ef016bc752558f5595557e86a9f, type: 3}
   m_PrefabInstance: {fileID: 1581946744749929675}
   m_PrefabAsset: {fileID: 0}

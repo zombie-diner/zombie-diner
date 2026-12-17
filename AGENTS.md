@@ -18,6 +18,8 @@ Project rules for AI coding agents working in `zombie-diner` (Unity 6).
 - **Do not** auto-spawn missing managers or UI canvases in `Start()` (e.g., `if (FindAnyObjectByType<X>() == null) new GameObject(...).AddComponent<X>()`). Put them in the scene and wire them properly.
 
 ## 4. Keep Separation of Concerns Clean (No Test-Scene Hacks in Production Code)
+- Keep gameplay scripts focused on gameplay logic, state properties, and C# events—**do not** mix `Animator`, `Renderer`/`MaterialPropertyBlock`, VFX, UI, or `AudioClip` playback into core gameplay components.
+- Put visuals, audio, and UI in separate sibling components that reference the gameplay component via `[SerializeField]`, subscribe to its events, and read its state (follow the `Pan` / `PanAudio` / `PanProgressBar` and `ZombieAI` / `ZombieVisuals` pattern).
 - Keep components focused on one responsibility without baking standalone/test-scene bypasses into gameplay scripts (e.g., no "free if `GameManager.Instance == null`" shop fallbacks, no "auto-start unless `UseGameManagerControl()` is called" toggles).
 - Remove temporary debug GameObjects (`DebugTools`, `// TEMP` test scripts) from playable scenes like `HalfwayDemo.unity`.
 
